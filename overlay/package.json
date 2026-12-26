@@ -1,7 +1,7 @@
 {
   "name": "blackflow-guide",
   "productName": "BlackflowGuide",
-  "version": "0.17.1",
+  "version": "0.18.0",
   "description": "명일방주 흑류수해 길잡이 오버레이 (비공식 팬 제작)",
   "author": "gerudarudal",
   "main": "main.js",
@@ -24,6 +24,8 @@
       "scan.js",
       "sense.js",
       "track.js",
+      "tab.html",
+      "tab-preload.js",
       "winapi.js",
       "preload.js",
       "scan-preload.js",

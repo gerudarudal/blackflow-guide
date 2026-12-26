@@ -58,6 +58,11 @@ const MAPREAD = (() => {
     const f = [dl, sl, al, dp(box(cd)), dl / (bl + 10), sl / (bc + 4), al / (bl + 10), sc, sc / (bl + 10), sd, ge, ge / (bl + 10), dl / nz, bl / 50, bc / 20, Math.log1p(Math.max(dl, 0)), Math.log1p(Math.max(al, 0))];
     if (path.dbg) path.f = f; path.dark = bl; return 1 / (1 + Math.exp(-(f.reduce((s, v, i) => s + v * EW[i], 0) + EB)));
   }
+  // 한 칸에서 옆 칸으로 가는 길이 배경보다 얼마나 밝은지
+  function glow(I, x, y, dx, dy, p, up) {
+    const R = []; for (let i = 0; i < 14; i++) { const t = up ? 0.4 + 0.22 * i / 13 : 0.38 + 0.28 * i / 13, cx = x + dx * t * p, cy = y + dy * t * p; let m = 0; const bg = []; for (let j = 0; j <= 40; j++) { const s = (-0.2 + j * 0.01) * p, v = lum(I, cx + (dy ? s : 0), cy + (dx ? s : 0)); if (j < 7 || j > 33) bg.push(v); else if (j >= 8 && j < 33) m = Math.max(m, v); } bg.sort((a, b) => a - b); R.push(m - bg[7]); }
+    return R.sort((a, b) => a - b)[7];
+  }
   // 모양을 모르는 구역: 이름과 빈칸 고리로 칸을, 밝은 띠로 길을 찾는다. 앞서 본 화면과 겹치는 이름으로 좌표를 맞춘다
   function free(labels, texts, I, L, hint, panel, right, seenAt) {
     const W = I.width, H = I.height, out = { L, k: 1, free: true, panel, items: panel ? itemsOf(texts, W, H) : null }; let g = lattice(labels, H), old = hint && hint.L === L && hint.cells ? hint : null;
@@ -117,6 +122,9 @@ const MAPREAD = (() => {
     const roads = []; for (const [x, y] of b.m.a) for (const [q, r] of [[x + 1, y], [x, y + 1]]) { if (!b.m.cells.has(q + ',' + r) || !seen(x - b.sx, y - b.sy) || !seen(q - b.sx, r - b.sy)) continue; const v = path(I, X(x - b.sx), Y(y - b.sy), X(q - b.sx), Y(r - b.sy), g.p); if (path.dark > 5) roads.push([x + ',' + y, q + ',' + r, +v.toFixed(3)]); }
     const people = all2.map(([x, y]) => { const px = X(x - b.sx), py = Y(y - b.sy); return { k: x + ',' + y, v: px > 0 && px < W && py > 0 && py < H ? person(I, px, py, g.p) : 0 }; }).sort((a, c) => c.v - a.v);
     const pos = people[0].v > 0.3 && people[0].v > people[1].v * 1.4 ? people[0].k : null;
+    // 걸어서 갈 수 있는 길은 게임이 밝게 켠다. 현재 위치에 붙은 길은 그 밝기로 정한다. 바로 위 길은 'YOU ARE HERE' 표시와 겹쳐서 다른 방법으로는 믿을 수 없다
+    if (pos) { const [x, y] = pos.split(',').map(Number), px = X(x - b.sx), py = Y(y - b.sy), D = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([q, r]) => { const n = [x + q, y + r]; return b.m.cells.has(n.join()) && seen(n[0] - b.sx, n[1] - b.sy) ? { n: n.join(), up: r > 0, v: glow(I, px, py, q, -r, g.p, r > 0) } : null; }).filter(Boolean), on = Math.max(0, ...D.map(d => d.v)) >= 60;
+      for (const d of D) { const i = roads.findIndex(q => q[0] === pos && q[1] === d.n || q[1] === pos && q[0] === d.n), others = D.some(o => o !== d && o.v >= 40); if (on && others && d.v < 6) { if (i >= 0) roads[i][2] = 0.01; else roads.push([pos, d.n, 0.01]); } else if (on && others && d.v >= 60) { if (i >= 0) roads[i][2] = 0.99; } else if (d.up && i >= 0) roads.splice(i, 1); } }
     for (const [x, y] of b.m.a) { const k = x + ',' + y; if (!nodes[k] && seen(x - b.sx, y - b.sy) && (rg(x - b.sx, y - b.sy) > 7 || k === pos)) nodes[k] = 'emp'; }
     const mk = {}, icons = [], vis = []; for (const [x, y] of b.m.a) { const c = x - b.sx, r = y - b.sy; if (!seen(c, r)) continue; const [v, n] = mark(I, X(c), Y(r), g.p, g.p > H * 0.19, nodes[x + ',' + y]); vis.push(x + ',' + y); if (v > 0.55) icons.push(x + ',' + y + n + v.toFixed(2)); if (v > 0.72) mk[x + ',' + y] = n; }
     const badges = {}; for (const [x, y] of all2) { const k = x + ',' + y, c = x - b.sx, r = y - b.sy; if (BADGE[nodes[k]] && seen(c, r)) { const v = badge(I, X(c), Y(r), g.p, g.p > H * 0.19, nodes[k]); if (v) badges[k] = v; } }
