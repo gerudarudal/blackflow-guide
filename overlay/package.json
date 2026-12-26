@@ -3,7 +3,7 @@
   "productName": "BlackflowGuide",
   "version": "0.15.7",
   "description": "명일방주 흑류수해 길잡이 오버레이 (비공식 팬 제작)",
-  "author": "blackflow-guide",
+  "author": "gerudarudal",
   "main": "main.js",
   "dependencies": {
     "koffi": "3.5.1"
@@ -57,7 +57,18 @@
       "target": "zip",
       "icon": "icon.png"
     },
-    "artifactName": "${productName}-${version}.${ext}"
+    "artifactName": "${productName}-${version}.${ext}",
+    "extraFiles": [
+      {
+        "from": "../LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "../licenses",
+        "to": "licenses"
+      }
+    ],
+    "copyright": "Copyright (c) 2026 gerudarudal"
   },
   "devDependencies": {
     "electron": "^45.8.2",
@@ -67,5 +78,6 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win zip --x64"
-  }
+  },
+  "license": "SEE LICENSE IN LICENSE"
 }

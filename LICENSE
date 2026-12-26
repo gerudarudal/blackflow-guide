@@ -1,0 +1,43 @@
+BlackflowGuide
+Copyright (c) 2026 gerudarudal. All rights reserved.
+
+[한국어]
+
+이 저장소에서 gerudarudal이 만든 코드, 디자인, 글의 권리는 모두 gerudarudal에게 있습니다.
+
+허용하는 것
+- 배포된 프로그램을 개인이 비상업적으로 내려받아 쓰는 것
+- 이 저장소의 코드를 읽어 보는 것
+- GitHub 서비스 약관이 이용자에게 허용하는 범위의 이용(보기, 저장소 포크)
+
+미리 서면으로 허락받지 않으면 할 수 없는 것
+- 코드나 디자인의 전부 또는 일부를 복사하거나 고쳐서 다른 곳에 쓰는 것
+- 프로그램이나 코드를 다시 배포하거나 판매하는 것
+- 이것을 바탕으로 한 프로그램을 만들어 배포하는 것
+
+이 프로그램은 있는 그대로 제공되며 어떤 보증도 하지 않습니다. 사용해서 생긴 문제에 대해 관련 법이 허용하는 범위에서 책임지지 않습니다.
+
+[English]
+
+All rights reserved. You may download and run released builds for personal,
+non-commercial use, and view the source code. You may not copy, modify,
+redistribute, sell, or create derivative works from any part of the original
+work of gerudarudal without prior written permission, except as permitted by
+the GitHub Terms of Service or by applicable law. Provided "as is", without
+warranty of any kind.
+
+[제3자 구성 요소 / Third-party components]
+
+위 제한은 아래 구성 요소에는 적용되지 않습니다. 각각의 라이선스를 따르며 원문은
+licenses 폴더에 있습니다. The restrictions above do not apply to these
+components, which remain under their own licenses (see the licenses folder).
+
+- arknights-blacksea-route, 맵 구조 자료 (MIT)
+- PaddleOCR PP-OCRv4, 글자 검출 모델 (Apache-2.0)
+- EasyOCR korean_g2, 글자 인식 모델 (Apache-2.0)
+- ONNX Runtime Web (MIT)
+- Koffi (MIT)
+- Pretendard, Barlow Condensed (SIL OFL 1.1)
+
+게임의 이름, 용어, 그림에 대한 권리는 Hypergryph와 각 권리자에게 있습니다.
+비공식 팬 제작 도구이며 Hypergryph, Yostar와 관계가 없습니다.

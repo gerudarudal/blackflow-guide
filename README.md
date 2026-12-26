@@ -24,7 +24,18 @@
 
 게임 창을 캡처해 내 컴퓨터 안에서만 글자와 그림을 인식합니다. 게임 메모리를 읽거나, 파일을 고치거나, 키보드와 마우스를 대신 누르지 않습니다. 그래도 외부 도구를 쓰는 데 따른 판단과 책임은 사용자에게 있습니다.
 
-## 실행
+## 내려받아 쓰기
+
+1. [Releases](https://github.com/gerudarudal/blackflow-guide/releases/latest)에서 `BlackflowGuide-버전.zip`을 받습니다.
+2. 압축을 풉니다. 압축 파일 안에서 바로 실행하면 동작하지 않습니다.
+3. `BlackflowGuide.exe`를 실행합니다. 설치는 필요 없습니다.
+4. 명일방주를 켜고 흑류수해 맵을 열면 자동으로 읽습니다. 자세한 사용법은 앱의 **사용법** 탭에 있습니다.
+
+처음 실행할 때 Windows가 "PC 보호" 창을 띄울 수 있습니다. 코드 서명을 하지 않은 프로그램이라 나오는 안내입니다. 이 저장소의 Releases에서 받은 파일이 맞는지 확인한 뒤 **추가 정보 > 실행**을 누르세요.
+
+지우려면 폴더를 삭제하면 됩니다. 저장된 기록은 `%APPDATA%\BlackflowGuide`에 있습니다.
+
+## 소스에서 실행
 
 [Node.js](https://nodejs.org)가 필요합니다.
 
@@ -63,6 +74,10 @@ python make.py
 - 맵 자료 일부는 실제 화면과 대조하지 못했습니다. 화면에 보이는 길과 다르면 앱이 화면을 우선합니다.
 - 비밀통로는 밟는 순간 반대편으로 옮겨지는 것으로 계산합니다. 짝이 되는 통로가 화면에 보여야 경로에 넣습니다.
 
+## 라이선스
+
+코드는 공개되어 있지만 **오픈소스가 아닙니다.** 프로그램은 개인이 비상업적으로 자유롭게 쓸 수 있지만, 코드와 디자인을 허락 없이 복사, 수정, 재배포할 수 없습니다. 자세한 내용은 [`LICENSE`](LICENSE)를 보세요. 함께 들어 있는 다른 사람의 라이브러리, 모델, 글꼴, 맵 자료는 [각자의 라이선스](licenses)를 따릅니다.
+
 ## 출처
 
 - 맵 구조: [arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) (MIT)
@@ -71,4 +86,4 @@ python make.py
 - 글자 인식: PaddleOCR PP-OCRv4, EasyOCR korean_g2 (Apache 2.0), ONNX Runtime Web (MIT)
 - 글꼴: Pretendard, Barlow Condensed (SIL OFL 1.1)
 
-자세한 고지는 [`overlay/LICENSE.txt`](overlay/LICENSE.txt)에 있습니다. 게임의 이름, 용어, 그림에 대한 권리는 Hypergryph와 각 권리자에게 있습니다. 아이콘 인식용 데이터(`icons.bin`, `bands.bin`, `marks.json`)는 게임 그림에서 만든 것입니다.
+라이선스 원문은 [`licenses`](licenses) 폴더에 있습니다. 게임의 이름, 용어, 그림에 대한 권리는 Hypergryph와 각 권리자에게 있습니다. 아이콘 인식용 데이터(`icons.bin`, `bands.bin`, `marks.json`)는 게임 그림에서 만든 것입니다.
