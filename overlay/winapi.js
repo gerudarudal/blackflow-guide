@@ -9,6 +9,7 @@ const f = {
   text: u.func('int __stdcall GetWindowTextW(intptr_t, _Out_ uint16_t*, int)'), cls: u.func('int __stdcall GetClassNameW(intptr_t, _Out_ uint16_t*, int)'),
   pid: u.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t, _Out_ uint32_t*)'), fg: u.func('intptr_t __stdcall GetForegroundWindow()'),
   client: u.func('int __stdcall GetClientRect(intptr_t, _Out_ RECT*)'), rect: u.func('int __stdcall GetWindowRect(intptr_t, _Out_ RECT*)'), toScreen: u.func('int __stdcall ClientToScreen(intptr_t, _Inout_ POINT*)'),
+  key: u.func('int16_t __stdcall GetAsyncKeyState(int)'),
   show: u.func('int __stdcall ShowWindow(intptr_t, int)'),
   attr: d.func('int32_t __stdcall DwmGetWindowAttribute(intptr_t, uint32_t, _Out_ RECT*, uint32_t)'),
   open: k.func('intptr_t __stdcall OpenProcess(uint32_t, int, uint32_t)'), close: k.func('int __stdcall CloseHandle(intptr_t)'), image: k.func('int __stdcall QueryFullProcessImageNameW(intptr_t, uint32_t, _Out_ uint16_t*, _Inout_ uint32_t*)')
@@ -42,4 +43,4 @@ function info(h) {
 }
 // 우리 보조창을 포커스를 빼앗지 않고 다시 편다
 const unminimize = buf => f.show(buf.readBigInt64LE(0), 4);
-module.exports = { unminimize, list, findGame, info, foreground: () => f.fg(), pidOf };
+module.exports = { unminimize, list, findGame, info, foreground: () => f.fg(), pressed: () => f.key(1) < 0, pidOf };

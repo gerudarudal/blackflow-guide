@@ -25,8 +25,18 @@ const SENSE = (() => {
   function box(T, hits, W, H) {
     if (!has(T, /비우기/, t => t.x > W * 0.55 && t.x < W * 0.72 && t.y > H * 0.75)) return null; const got = {}, L = hits.filter(h => h.k === '부품' && h.x + h.w / 2 < 0.6 && h.y < 0.85); for (const h of L) { const n = near(h.n, parts, 0.15); if (n) got[byName[n]] = (got[byName[n]] || 0) + 1; } return { n: L.length, got, sell: has(T, /판매/, t => t.x > W * 0.7 && t.y > H * 0.75), limit: has(T, /초과/), tiles: L.map(h => ({ n: h.n, x: h.x, y: h.y + h.h / 2 })) };
   }
+  // 가공품 하나를 내야 하는 이벤트: 화면에 이름이 보이는 가공품을 모두 찾는다
+  const like = (s, p) => { for (let i = 0; i + p.length <= s.length; i++) { let d = 0; for (let j = 0; j < p.length && d < 2; j++) if (s[i + j] !== p[j]) d++; if (d < (p.length > 4 ? 2 : 1)) return true; } return false; };
+  const COST = /가공품1개를쓰고/;
+  function spare(T, hits, W, H, e, hot) {
+    if (!(e && e.o.some(o => COST.test(o.r.replace(/\s/g, ''))) || hot && !e)) return null; if (has(T, /구매|이동방식|판매/)) return null;
+    const out = [], put = (n, x, y) => { if (!out.some(o => o.n === n && Math.abs(o.x - x) < 0.05 && Math.abs(o.y - y) < 0.05)) out.push({ n, x, y }); }, q = s => s.replace(/[\s'‘’]/g, '');
+    for (const h of hits) if (h.k === '부품') put(h.n, h.x, h.y + h.h / 2); const all = [...parts, '꼬마 팔계'];
+    for (const t of T) { const s = q(t.s), n = all.find(p => like(s, q(p))); if (n) put(n, t.x / W, t.y / H); }
+    return e || out.length > 1 ? out : null;
+  }
   const broke = (T, W, H) => has(T, /가공품이파괴/, t => t.x > W * 0.75 && t.y < H * 0.4) || has(T, /파괴$/, t => t.x > W * 0.8 && t.y < H * 0.4);
-  const read = (T, hits, W, H) => { const o = {}, e = event(T, W, H), g = gain(T, W, H), s = shop(T, W, H), b = box(T, hits, W, H); if (e) o.event = e; if (g) o.gain = g; if (s) o.shop = s; if (b) o.box = b; if (broke(T, W, H)) o.broke = true; return o; };
+  const read = (T, hits, W, H, hot) => { const o = {}, e = event(T, W, H), g = gain(T, W, H), s = shop(T, W, H), b = box(T, hits, W, H); if (e) o.event = e; if (g) o.gain = g; if (s) o.shop = s; if (b) o.box = b; if (!g && !s && !b) { const p = spare(T, hits, W, H, e, hot); if (p) o.spare = p; } if (broke(T, W, H)) o.broke = true; return o; };
   return { init, read };
 })();
 if (typeof module !== 'undefined') module.exports = SENSE;

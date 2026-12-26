@@ -78,6 +78,14 @@ const MAPREAD = (() => {
   function icon(I, x, y, R, name) { const a = []; let m = 0; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { let v = 0; for (const o of [0.25, 0.75]) for (const q of [0.25, 0.75]) v += lum(I, x + ((i + o) / 8 - 1) * R - 0.5, y + ((j + q) / 8 - 1) * R - 0.5); a.push(v); m += v; } m /= 256; let s = 0, n = 0; for (let i = 0; i < 256; i++) { const v = a[i] - m; n += v * v; s += v * marks[name][i] / 300; } return n < 256 * 900 ? 0 : s / Math.sqrt(n); }
   // 아이콘 자리는 노드 크기에 따라 다르다
   function mark(I, x, y, p, zoomed, t) { const R = I.height / 720 * (zoomed ? 23.5 : 16), q = zoomed ? 0.86 : 1, [fx, fy] = t === 'end' || t === 'boss' ? [0.35, 0.35] : t && t !== 'emp' ? [0.188, 0.162] : [0.212, 0.212]; let best = [0, '']; for (const n of ['wolf', 'acorn']) for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) { const v = icon(I, x + fx * q * p + dx * R / 16, y - fy * q * p + dy * R / 16, R, n); if (v > best[0]) best = [v, n]; } return best; }
+  // 엔딩 표식: 정보원, 눈물의 취락, 득과 실(문명), 무의미한 부검, 5층 운명의 암시. 노드 종류마다 나올 수 있는 것만 인정한다
+  const BADGE = { enc: ['informant', 'tears'], gain: ['ram'], fight: ['wolf'], fate: ['raven', 'acorn', 'informant', 'tears', 'ram', 'wolf'] };
+  function badge(I, x, y, p, zoomed, t) {
+    if (!BADGE[t]) return null; const R = I.height / 720 * (zoomed ? 23.5 : 16), q = zoomed ? 0.86 : 1, cx = x + 0.188 * q * p, cy = y - 0.162 * q * p; let b = [0, ''];
+    for (let dx = -4; dx <= 4; dx++) for (let dy = -4; dy <= 4; dy++) for (const s of [0.6, 0.68]) { const a = []; let m = 0; for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const v = lum(I, cx + dx * R / 16 + ((i + 0.5) / 8 - 1) * R * s, cy + dy * R / 16 + ((j + 0.5) / 8 - 1) * R * s); a.push(v); m += v; } m /= 256; let n = 0; for (const v of a) n += (v - m) ** 2; if (n < 256 * 900) continue; n = Math.sqrt(n) * 1000;
+      for (const g in marks.badge) { const T = marks.badge[g]; let v = 0; for (let i = 0; i < 256; i++) v += (a[i] - m) * T[i]; if (v / n > b[0]) b = [v / n, g]; } }
+    return b[0] > 0.62 && BADGE[t].includes(b[1]) ? b[1] : null;
+  }
   // hint: {L, k, nodes, firm} 앞서 확인한 이 층의 맵
   function read(texts, I, hint, dbg) {
     const W = I.width, H = I.height, L = floorOf(texts, W, H); if (!L) return null;
@@ -111,9 +119,10 @@ const MAPREAD = (() => {
     const pos = people[0].v > 0.3 && people[0].v > people[1].v * 1.4 ? people[0].k : null;
     for (const [x, y] of b.m.a) { const k = x + ',' + y; if (!nodes[k] && seen(x - b.sx, y - b.sy) && (rg(x - b.sx, y - b.sy) > 7 || k === pos)) nodes[k] = 'emp'; }
     const mk = {}, icons = [], vis = []; for (const [x, y] of b.m.a) { const c = x - b.sx, r = y - b.sy; if (!seen(c, r)) continue; const [v, n] = mark(I, X(c), Y(r), g.p, g.p > H * 0.19, nodes[x + ',' + y]); vis.push(x + ',' + y); if (v > 0.55) icons.push(x + ',' + y + n + v.toFixed(2)); if (v > 0.72) mk[x + ',' + y] = n; }
+    const badges = {}; for (const [x, y] of all2) { const k = x + ',' + y, c = x - b.sx, r = y - b.sy; if (BADGE[nodes[k]] && seen(c, r)) { const v = badge(I, X(c), Y(r), g.p, g.p > H * 0.19, nodes[k]); if (v) badges[k] = v; } }
     const alts = [...new Set(cand.filter(c => c.s > b.s - 6).map(c => c.m.k))];
     const tie = cand.some(c => c !== b && c.m === b.m && c.s > b.s - 4), weak = b.m.a.map(c => c.join()).filter(k => nodes[k] === 'emp' && k !== pos && !mk[k] && (([x, y]) => rg(x - b.sx, y - b.sy) < 14)(k.split(',').map(Number)));
-    const out = { L, k: b.m.k, tie, weak, sure: !g.reg && (!n2 || b.s - n2.s >= 5), few: !!g.reg, byk: Object.fromEntries([...cand].reverse().map(c => [c.m.k, +(c.s - b.s).toFixed(1)])), alts, roads, marks: mk, vis, cells: all2.map(c => c.join()), ext: xs.size ? { cells: [...xs], edges: extE } : null, margin: n2 ? +(b.s - n2.s).toFixed(1) : 99, score: +b.s.toFixed(1), off: b.off, nodes, pos, panel, geo: { ox: X(-b.sx) / W, oy: Y(-b.sy) / H, px: g.p / W, py: g.p / H }, items: panel ? itemsOf(texts, W, H) : null };
+    const out = { L, k: b.m.k, tie, weak, sure: !g.reg && (!n2 || b.s - n2.s >= 5), few: !!g.reg, byk: Object.fromEntries([...cand].reverse().map(c => [c.m.k, +(c.s - b.s).toFixed(1)])), alts, roads, badges, marks: mk, vis, cells: all2.map(c => c.join()), ext: xs.size ? { cells: [...xs], edges: extE } : null, margin: n2 ? +(b.s - n2.s).toFixed(1) : 99, score: +b.s.toFixed(1), off: b.off, nodes, pos, panel, geo: { ox: X(-b.sx) / W, oy: Y(-b.sy) / H, px: g.p / W, py: g.p / H }, items: panel ? itemsOf(texts, W, H) : null };
     if (dbg) { out.icons = icons; out.people = people.slice(0, 3).map(q => q.k + ':' + q.v.toFixed(2)); out.second = n2 && n2.m.k; out.rings = b.m.a.filter(([x, y]) => !at.has((x - b.sx) + ',' + (y - b.sy)) && seen(x - b.sx, y - b.sy)).map(([x, y]) => Math.round(rg(x - b.sx, y - b.sy))); out.empties = []; for (let x = 0; x <= b.m.W; x++) for (let y = 0; y <= b.m.H; y++) if (!b.m.cells.has(x + ',' + y) && seen(x - b.sx, y - b.sy) && !at.has((x - b.sx) + ',' + (y - b.sy))) out.empties.push(Math.round(rg(x - b.sx, y - b.sy))); }
     return out;
   }

@@ -56,11 +56,26 @@ const OCR = (() => {
   // 정해진 이름들 가운데 가장 가까운 것 (r: 허용 비율)
   const cache = new Map();
   function nearest(text, names, r) { const j = jamo(clean(text)); if (j.length < 4) return null; let b = null, bd = 99; for (const n of names) { let q = cache.get(n); if (!q) cache.set(n, q = jamo(clean(n))); const max = Math.floor(q.length * r), d = dist(j, q, max); if (d <= max && d < bd) { bd = d; b = n; } } return b; }
+  // 이름이 두 줄로 나뉜 것은 이어 붙여 한 번만 맞춘다 (둘째 줄이 다른 소장품 이름과 같을 수 있다)
+  function join(L) {
+    for (const p of L) { if (p.m && p.m.d === 0) continue; const h = p.b.h, q = L.find(q => q !== p && Math.abs(q.b.x - p.b.x) < h * 0.9 && q.b.y - (p.b.y + h) > -h * 0.5 && q.b.y - (p.b.y + h) < h * 0.9 && q.b.h / h > 0.7 && q.b.h / h < 1.45); if (!q) continue;
+      const m = match(p.s + q.s); if (!m || p.m && p.m.it !== m.it && p.m.d <= m.d || m.it.len < clean(p.s).length + clean(q.s).length * 0.5) continue; p.m = null; q.m = m; }
+  }
   async function scan(src, W, H) {
-    const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < W * 0.3).slice(0, 80), hits = [], texts = [];
+    const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < W * 0.3).slice(0, 80), hits = [], texts = [], L = [];
     const rest = () => new Promise(f => setTimeout(f)); await rest(); let n = 0; // 읽는 도중에도 화면 표시와 위치 확인이 멈추지 않게 한다
-    for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await read(src, b), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); if (m) hits.push({ x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H, n: m.it.n, t: m.it.t, g: m.it.g, k: m.it.k, d: m.it.d }); }
+    for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await read(src, b), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); L.push({ b, s, m }); } join(L);
+    for (const { b, m } of L) if (m) hits.push({ x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H, n: m.it.n, t: m.it.t, g: m.it.g, k: m.it.k, d: m.it.d });
     return { hits, texts };
   }
   return { init, scan, match, nearest, read };
 })();
+// 글자 인식은 오래 걸리므로 따로 돌린다. 그동안에도 표시가 끊기지 않고, 맵이 움직이면 바로 알아챈다
+if (typeof document === 'undefined' && typeof importScripts === 'function') {
+  importScripts('ort/ort.wasm.min.js'); onmessage = async ({ data: { i, k, a } }) => { try { const r = await OCR[k](...a); a[0] instanceof ImageBitmap && a[0].close(); postMessage({ i, r }); } catch (e) { postMessage({ i, e: String(e && e.message || e) }); } };
+} else if (typeof document !== 'undefined') {
+  const w = new Worker('ocr.js'), P = new Map(); let n = 0; w.onmessage = ({ data: { i, r, e } }) => { const [f, g] = P.get(i); P.delete(i); e === undefined ? f(r) : g(new Error(e)); }; w.onerror = e => { for (const [, g] of P.values()) g(new Error('ocr worker ' + e.message)); P.clear(); };
+  const ask = (k, a, t = []) => new Promise((f, g) => { P.set(++n, [f, g]); w.postMessage({ i: n, k, a }, t); });
+  OCR.init = (...a) => ask('init', a); OCR.scan = async (c, W, H) => { const b = await createImageBitmap(c); return ask('scan', [b, W, H], [b]); };
+  OCR.read = (c, b) => { const x = Math.floor(b.x), y = Math.floor(b.y), t = new OffscreenCanvas(Math.ceil(b.x + b.w) - x + 1, Math.ceil(b.y + b.h) - y + 1); t.getContext('2d').drawImage(c, -x, -y); const m = t.transferToImageBitmap(); return ask('read', [m, { x: b.x - x, y: b.y - y, w: b.w, h: b.h }], [m]); };
+}

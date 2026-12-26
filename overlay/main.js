@@ -120,10 +120,12 @@ function feed() {
 }
 
 // 물음표나 설명 위에 마우스가 있을 때만 클릭을 받는다. 게임이 마우스 신호를 독차지해도 되도록 커서 위치를 직접 본다
-let areas = [], over = -1, solid = false; const shots = {};
+let areas = [], over = -1, solid = false, held = false; const shots = {};
 function pointer() {
   if (!alive(scan)) return; let i = -1;
   if (areas.length && scan.isVisible() && game.active) { const p = screen.getCursorScreenPoint(), b = scan.getBounds(), x = p.x - b.x, y = p.y - b.y; for (let k = areas.length - 1; k >= 0 && i < 0; k--) { const [l, t, w, h] = areas[k]; if (x >= l && x < l + w && y >= t && y < t + h) i = k; } }
+  // 게임 안을 누르면 맵이 움직일 수 있어서, 화면이 바뀌기 전에 표시를 먼저 감추게 한다
+  if (api && api.pressed && scan.isVisible()) { let d = false; try { d = api.pressed(); } catch {} if (d !== held) { const p = screen.getCursorScreenPoint(), b = scan.getBounds(), inside = p.x >= b.x && p.y >= b.y && p.x < b.x + b.width && p.y < b.y + b.height; if (!d) { held = false; scan.webContents.send('press', false); } else if (i < 0 && inside && game.active) { held = true; scan.webContents.send('press', true); } } }
   if (i === over) return; over = i; const s = i >= 0; if (s !== solid) { solid = s; scan.setIgnoreMouseEvents(!s); if (s) scan.moveTop(); } scan.webContents.send('over', i);
 }
 
@@ -166,7 +168,7 @@ function menus() {
 }
 const command = argv => { const has = a => argv.includes('--bf-' + a); if (has('quit')) app.quit(); else if (has('tier')) setTier(!cfg.tier); else if (has('dock')) setDock(!cfg.dock); else if (has('reset')) reset(); else show(); };
 
-const SERVE = { 'scan.html': 'text/html; charset=utf-8', 'scan.js': 'text/javascript; charset=utf-8', 'ocr.js': 'text/javascript; charset=utf-8', 'mapread.js': 'text/javascript; charset=utf-8', 'barread.js': 'text/javascript; charset=utf-8', 'icons.bin': 'application/octet-stream', 'bands.bin': 'application/octet-stream', 'sense.js': 'text/javascript; charset=utf-8', 'events.json': 'application/json', 'nodeinfo.json': 'application/json', 'items.json': 'application/json', 'maps.json': 'application/json', 'marks.json': 'application/json', 'ort/ort.wasm.min.js': 'text/javascript', 'ort/ort-wasm-simd-threaded.mjs': 'text/javascript', 'ort/ort-wasm-simd-threaded.wasm': 'application/wasm', 'models/det.onnx': 'application/octet-stream', 'models/korean_rec.onnx': 'application/octet-stream', 'models/chars.json': 'application/json', 'fonts/barlow-600.woff2': 'font/woff2' };
+const SERVE = { 'scan.html': 'text/html; charset=utf-8', 'scan.js': 'text/javascript; charset=utf-8', 'ocr.js': 'text/javascript; charset=utf-8', 'track.js': 'text/javascript; charset=utf-8', 'mapread.js': 'text/javascript; charset=utf-8', 'barread.js': 'text/javascript; charset=utf-8', 'icons.bin': 'application/octet-stream', 'bands.bin': 'application/octet-stream', 'sense.js': 'text/javascript; charset=utf-8', 'events.json': 'application/json', 'nodeinfo.json': 'application/json', 'items.json': 'application/json', 'maps.json': 'application/json', 'marks.json': 'application/json', 'ort/ort.wasm.min.js': 'text/javascript', 'ort/ort-wasm-simd-threaded.mjs': 'text/javascript', 'ort/ort-wasm-simd-threaded.wasm': 'application/wasm', 'models/det.onnx': 'application/octet-stream', 'models/korean_rec.onnx': 'application/octet-stream', 'models/chars.json': 'application/json', 'fonts/barlow-600.woff2': 'font/woff2' };
 protocol.registerSchemesAsPrivileged([{ scheme: 'bf', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.commandLine.appendSwitch('enable-features', 'AllowWgcWindowCapturer');
 app.setAppUserModelId('kr.fan.blackflowguide');

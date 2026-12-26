@@ -18,6 +18,7 @@ button[aria-pressed=true]{background:var(--ink);color:#0f1011;border-color:var(-
 small{font-size:13px;color:var(--dim)}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 main{max-width:1320px;margin:auto;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#end{border:1px solid var(--line);background:var(--up);margin:8px 0}#end.ask{padding:10px 12px}#end h2{margin:0 0 8px}#end .es{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#end button{text-align:left}#end .es button{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;height:auto;white-space:normal}#end .es b{font:600 26px/1 var(--num);color:var(--go)}#end small{display:block;color:var(--dim);font-weight:400;line-height:1.35}#end .eh{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;padding:6px 10px;white-space:normal;font-weight:500}#end .eh span{flex:1}#end .eh em{flex:none;font-style:normal;font-size:12px;color:var(--dim)}#end .eh b{flex:none;background:#b99aff;color:#0f1011;padding:1px 8px;font-size:13px}#end ul{list-style:none;margin:0;padding:0 10px 6px}#end li button{display:flex;gap:10px;width:100%;border:0;background:none;padding:6px 0;height:auto;white-space:normal}#end i{flex:none;width:18px;height:18px;border:2px solid var(--dim);margin-top:2px}#end [aria-pressed=true]{background:none;color:inherit}#end [aria-pressed=true] i{background:#b99aff;border-color:#b99aff}#end>button[data-e]{margin:0 10px 10px}
 </style></head><body><main>
 <style>
 #tabs{gap:2px;margin-right:auto;margin-left:16px}@media(max-width:600px){#tabs{margin-left:0}}
@@ -57,6 +58,7 @@ body.help main>p,body.help #shapes,body.help #work,body.help main>details,body.h
 <div><h2>맵 읽는 법</h2><div class="lg"><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#f5f6f7" stroke="#f5f6f7" stroke-width="2"/><path d="M13 15h14l-7 12z" fill="#0f1011"/></svg><span>현재 위치<small>지금 서 있는 칸</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#17181a" stroke="#45c4ff" stroke-width="2"/><text x="20" y="26" text-anchor="middle" style="font:600 17px var(--num);fill:#45c4ff">6</text></svg><span>노드와 점수<small>숫자가 클수록 들를 가치가 높아요</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#ff5a47" stroke="#ff5a47" stroke-width="2"/><text x="20" y="26" text-anchor="middle" style="font:600 17px var(--num);fill:#0f1011">9</text></svg><span>속이 찬 노드<small>9점 이상이라 되도록 들를 곳</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="#e4e7ea" stroke="#e4e7ea" stroke-width="2"/><text x="20" y="24" text-anchor="middle" style="font:600 10px var(--num);fill:#0f1011">출구</text></svg><span>출구<small>들어가면 이 층이 끝나요</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L37 20L20 37L3 20Z" fill="none" stroke="#8a9097" stroke-width="2" stroke-dasharray="4 4"/><text x="20" y="26" text-anchor="middle" style="font:600 17px var(--num);fill:#a7acb3">?</text></svg><span>물음표<small>아직 입력하지 않은 칸</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 20h34" stroke="#23b8ff" stroke-width="5"/></svg><span>실선<small>길을 따라 걷기</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 20h36" stroke="#23b8ff" stroke-width="5" stroke-dasharray="8 5"/></svg><span>점선<small>가공품을 써서 이동</small></span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="10" y="10" width="20" height="20" fill="#23b8ff"/><text x="20" y="26" text-anchor="middle" style="font:600 17px var(--num);fill:#0f1011">1</text></svg><span>파란 숫자<small>이동하는 순서</small></span></div></div><div class="co"><span><i style="background:#ff8a4d"></i>전투</span><span><i style="background:#45c4ff"></i>비전투</span><span><i style="background:#ffd500"></i>상점</span><span><i style="background:#b99aff"></i>기이한 공간</span><span><i style="background:#ffb300"></i>이상원</span></div></div>
 <div><h2>버프 탭</h2><dl>
 <dt>항상 적용되는 버프</dt><dd>가진 소장품의 효과를 종류별로 합친 값이에요. 직군 효과는 '모든 아군' 값에 더해서 보세요. 소장품만 계산하고 부품, 환경, 난이도 효과는 넣지 않아요.</dd>
+<dt>목표 엔딩</dt><dd>새 판을 시작하면 어떤 엔딩을 노릴지 물어봐요. 고르면 재료가 나오는 노드에 ★를 붙이고 그쪽으로 길을 안내해요. 재료를 얻으면 소장품을 읽어 자동으로 체크하고, 게임의 이벤트 화면에서는 골라야 할 선택지를 표시해요.</dd>
 <dt>분대</dt><dd>분대 효과도 합쳐요. 앱에서는 게임 화면의 분대 아이콘을 읽어 자동으로 골라요. 문명개화 분대면 이상원의 행동력 +2도 경로 계산에 넣어요.</dd>
 <dt>쌓이는 효과</dt><dd>용병의 장신구나 원형 제단처럼 중첩되는 소장품은 +를 눌러 횟수를 맞추세요.</dd>
 <dt>이미 쓴 효과</dt><dd>희망처럼 얻을 때 끝난 효과, 정해진 층이 지난 효과, 없어진 소장품이 모여요.</dd></dl></div>
@@ -68,6 +70,7 @@ body.help main>p,body.help #shapes,body.help #work,body.help main>details,body.h
 <dt>이 층의 노드 점수 고치기</dt><dd>맨 아래에 있어요. 추천이 내 생각과 다르면 점수를 직접 바꾸세요. 비우면 그 노드를 피해 가요.</dd></dl></div><!--APP2-->
 </section>
 <p><small id="hint"></small></p>
+<section id="end" aria-live="polite"></section>
 <div id="shapes" role="group" aria-label="맵 모양"></div>
 <style>
 #work{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px;align-items:start}
@@ -118,7 +121,7 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px
 #vals input{width:76px;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:0;padding:0 8px;font-size:16px}details p{max-width:70ch;margin:6px 0}</style>
 <details><summary>이 층의 노드 점수 고치기</summary><p><small>기본 점수는 Team Keo 영상의 노드 가치 순위를 숫자로 바꾼 값입니다. 상인, 부감 포인트, 미지의 신비와 위협은 순위에 없어 층별 설명을 보고 정했습니다. 비워 두면 그 노드를 피해 갑니다.</small></p><div id="vals"></div><p><button id="vreset">기본 점수로</button></p></details>
 <details><summary>아직 반영하지 않은 것과 출처</summary>
-<p>3~5층은 왼쪽 구역 모양만 자료가 있습니다. 엔딩용 소장품을 얻으면 열리는 오른쪽 구역은 PC 앱이 화면에서 읽어 그립니다. 꼬마 팔계(무작위 이동), 개념체 효과, 3번 엔딩용 6층 맵은 빠져 있습니다. 5층은 맵 모양 6개의 시작 위치를 아직 모릅니다. 떠돌이 '주민'은 움직일 때마다 위치가 바뀌니 다시 칠해 주세요.</p>
+<p>3~5층은 왼쪽 구역 모양만 자료가 있습니다. 엔딩용 소장품을 얻으면 열리는 오른쪽 구역은 PC 앱이 화면에서 읽어 그립니다. 꼬마 팔계(무작위 이동), 개념체 효과, 4번 엔딩의 재료는 빠져 있습니다. 5층은 맵 모양 6개의 시작 위치를 아직 모릅니다. 떠돌이 '주민'은 움직일 때마다 위치가 바뀌니 다시 칠해 주세요.</p>
 <p>노드 가치, 가공품 등급, 층별 요령은 Team Keo의 <a href="https://www.youtube.com/watch?v=yfiQpR57Ofc">1편</a>, <a href="https://www.youtube.com/watch?v=cobqsQg5NVk">3편</a>, <a href="https://www.youtube.com/watch?v=Xlts2Vz0Pu8">4편</a>을, 노드와 부품 이름, 소장품 효과는 <a href="https://terra-archive.net/rogue?future=1&amp;topic=is6">테라 아카이브</a>를 참고했습니다.</p>
 <p>맵 구조와 중국 서버 점수는 <a href="https://github.com/kamisamax9/arknights-blacksea-route">arknights-blacksea-route</a>(Copyright © 2026 The arknights-blacksea-route Authors, MIT License)를 바탕으로 했습니다. 비공식 팬 도구이며 Hypergryph, Yostar와 관련이 없습니다.</p>
 <details><summary>MIT License 전문</summary><p><small>__MIT__</small></p></details></details>
@@ -192,7 +195,8 @@ const sample=()=>{const b=fresh(2,4);Object.assign(b.n,{'0,3':'emp','1,3':'unk',
 let S={L:2,k:{2:4},b:{'2-4':sample()},items:{eng:3},root2:false,save:'0.3',goal:'exit',pre:'base',v:{},brush:'unk',sample:true},hist=[],res=null,worker=null,tick=0;
 const ok=s=>s&&s.b&&M[s.L]&&s.items;
 const id=()=>S.L+'-'+(S.k[S.L]||1),B=()=>S.b[id()]||(S.b[id()]=fresh(S.L,S.k[S.L]||1));
-const val=t=>{const o=S.v[S.L+t];if(o!==undefined)return o;const out=S.goal==='exit'&&S.L<6,LL=S.L===7?Math.min(6,Math.max(3,S.run||4)):S.L;if(OUT.includes(t))return out?0:t==='trail'?0:null;const k=KEO[S.pre]?.[t];if(k!==undefined)return Array.isArray(k)?k[LL-1]:k;if(t==='root'&&!S.root2)return S.pre==='cn'?T.emg[4][LL-1]:KEO[S.pre].root;return T[t][4][LL-1]};
+const ex=()=>S.goal==='exit'&&(S.L<6||S.L===6&&(S.k[6]||1)==2); // 6층은 3번 엔딩 맵에만 보스 칸이 있다
+const val=t=>{const o=S.v[S.L+t];if(o!==undefined)return o;const out=ex(),LL=S.L===7?Math.min(6,Math.max(3,S.run||4)):S.L;if(OUT.includes(t))return out?0:t==='trail'?0:null;const k=KEO[S.pre]?.[t];if(k!==undefined)return Array.isArray(k)?k[LL-1]:k;if(t==='root'&&!S.root2)return S.pre==='cn'?T.emg[4][LL-1]:KEO[S.pre].root;return T[t][4][LL-1]};
 // 숨바꼭질 도토리가 붙은 칸에 더하는 점수
 const acorn=()=>S.pre==='cn'?12:8,has=k=>!!B().m?.[k]&&!B().done.includes(k);
 const tell=(w,v)=>{const o=window.overlay;if(o)o.do(w,v)},hint=()=>tell('hint',S.k[S.L]&&!S.sample?{L:S.L,k:S.k[S.L],nodes:B().n,firm:!!B().a,cells:Object.keys(B().ext?.c||{})}:null);
@@ -200,29 +204,57 @@ const tell=(w,v)=>{const o=window.overlay;if(o)o.do(w,v)},hint=()=>tell('hint',S
 // 캔낫: 1층은 들르고, 2~3층은 아껴 둔다. 4층은 비싼 소장품(16)을 살 수 있을 때, 5~6층은 팔 부품까지 합쳐 8 이상이면 모두 들른다. 비경 상인은 층마다 한 번
 const isShop=t=>t==='shop'||t==='secret',visitShop=(b,k)=>{if(isShop(b.n[k]))(b.sv||(b.sv={}))[k]=S.goldNow??0};
 const shopRule=k=>{const b=B(),t=b.n[k];if(!isShop(t))return null;const been=b.sv||{},was=c=>been[c]!==undefined||b.done.includes(c);if(was(k))return'off';
- const again=Object.keys(b.n).some(c=>c!==k&&b.n[c]===t&&was(c)),g=S.goldNow,LL=S.L===7?S.run||4:S.L;if(S.v[S.L+t]!==undefined)return'free';
+ const again=Object.keys(b.n).some(c=>c!==k&&b.n[c]===t&&was(c)),g=S.goldNow,LL=S.L===7?S.run||4:S.L;if(S.v[S.L+t]!==undefined)return'free';if(t==='shop'&&wantE().some(q=>q.t==='shop')&&g!==0)return'once';
  if(t==='secret')return again||g!=null&&g+(S.est||0)<8?'skip':'once';
  if(LL===1)return again&&!(g>=12)?'skip':g>=12?'free':'once';if(LL<4)return'skip';if(LL===4)return g==null||g>=16?'free':'skip';return g==null||g+(S.est||0)>=8?'free':'skip'};
 // 떠돌이 주민이 보이면 거점이 하나 숨어 있다(3층 제외). 주민은 처음에 거점에서 5칸 안에 있고 내가 움직일 때마다 1칸씩 움직이므로, 거리로 후보를 좁혀 그만큼 점수를 더한다
 const lair=()=>{const b=B(),g=G[id()],rs=Object.entries(b.rs||{});if(![2,4,5].includes(S.L)||!rs.length||Object.values(b.n).includes('base')||!Object.values(b.n).includes('roam'))return[];const h=Object.keys(b.n).filter(k=>b.n[k]==='haz'&&!b.done.includes(k)),c=h.filter(k=>rs.every(([p,t])=>walk(g,p,k)<=4+t));return c.length?c:h};
-const more=k=>{if(B().n[k]!=='haz')return 0;const c=lair();return c.includes(k)?Math.round((val('base')-val('haz'))/c.length*2)/2:0};
+// ---------- 목표 엔딩 ----------
+// 조건: 테라 아카이브의 엔딩 달성 조건. 재료가 있을 수 있는 노드에 점수를 더해 길을 그쪽으로 끌고 간다
+const END={1:['강제 재가동','특별한 재료 없이 5층 보스를 이겨요'],2:['차원 재구축','전술판 α와 β를 모으고 5층 운명의 암시로'],3:['얽힘, 조화','앞서 출발에서 고동치는 비콘을 얻어 6층으로']};
+const NEED={2:[{id:'b',n:'전술판 β',f:[1,3],at:'교활한 상인',pick:'각뿔 1개로 구매',t:'shop'},{id:'a',n:'전술판 α',f:[2,4],at:"우연한 만남 '정보원'",pick:'난 메이랜더 소속이야',t:'enc',g:'informant'}],3:[{id:'c',n:'고동치는 비콘',f:[2,4],at:'앞서 출발',pick:'나무의 근원을 알아본다',t:'ahead'}]};
+const SOFT={tears:["우연한 만남 '눈물의 취락'",'가진 것을 모두 털어 도와준다'],ram:['득과 실',"'문명'을 복원한다"],wolf:["작전 '무의미한 부검'",'']};
+const EL=()=>S.L===7?S.run||4:S.L,hasR=n=>rel().some(e=>!e.q&&RL[e.i].n===n),gotE=q=>hasR(q.n)||!!S.eg?.[q.id];
+const wantE=()=>(NEED[S.end]||[]).filter(q=>!gotE(q)&&EL()>=q.f[0]&&EL()<=q.f[1]&&!(q.id==='c'&&S.eg?.sent));
+const readyE=()=>!!NEED[S.end]&&NEED[S.end].every(gotE);
+// 5층에서 2번 엔딩 보스로 가는 운명의 암시(표식이 붙은 것)
+const doorE=k=>S.end===2&&S.L===5&&readyE()&&B().n[k]==='fate'&&(!!B().bd?.[k]||!Object.keys(B().bd||{}).some(c=>B().n[c]==='fate'));
+const endMore=k=>{if(!(S.end>1)||k===B().pos||B().done.includes(k))return 0;const b=B(),t=b.n[k];if(doorE(k))return 40;if(S.end===2&&S.L===5&&t==='fate')return 0;
+ if(S.end===3&&gotE(NEED[3][0])&&SOFT[b.bd?.[k]])return 6;let v=0;for(const q of wantE()){if(t===q.t&&(!q.g||b.bd?.[k]===q.g)&&!(q.t==='shop'&&(b.sv||{})[k]!==undefined))v=40;
+  else if(t==='unk'&&!Object.keys(b.n).some(c=>b.n[c]===q.t&&(!q.g||b.bd?.[c]===q.g))){const s=M[S.L]?.[S.k[S.L]||1]?.s?.join(),d=s?walk(G[id()],s,k):0,ok=q.t==='ahead'?!s||d>=2&&d<=4:q.t==='shop'?!s||d>=[0,2,3,3][S.L]&&d<=[0,4,5,8][S.L]:true;if(ok){const n=Object.keys(b.n).filter(c=>b.n[c]==='unk').length;v=Math.max(v,Math.max(3,Math.min(10,Math.round(24/n))))}}}return v};
+const more=k=>endMore(k)+lairMore(k);
+const lairMore=k=>{if(B().n[k]!=='haz')return 0;const c=lair();return c.includes(k)?Math.round((val('base')-val('haz'))/c.length*2)/2:0};
 const shopWhy=()=>{if(S.goldNow!=null&&S.goldNow+(S.est||0)<8&&Object.values(B().n).some(isShop))return`각뿔 ${S.goldNow}개${S.est?`에 팔 부품 ${S.est}어치`:''}로는 소장품을 못 사서 상점을 뺐어요. `;const LL=S.L===7?S.run||4:S.L,b=B(),h=Object.keys(b.n).some(k=>b.n[k]==='shop'&&shopRule(k)==='skip');return h?LL===1?'캔낫 상점은 이미 들렀어요. 각뿔이 12개 이상 남아야 다른 상점도 추천해요. ':LL<4?`${LL}층 캔낫 상점은 뺐어요. 각뿔은 비경 상인과 다음 층을 위해 아끼는 편이 좋아요. `:LL===4?'4층 캔낫 상점은 각뿔이 16개 이상일 때만 추천해요. ':'살 돈이 8각뿔도 안 돼서 상점을 뺐어요. ':''};
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
-const persist=()=>{try{localStorage.setItem('blackflow1',JSON.stringify(S))}catch(e){}};
-const act=f=>{push();S.sample=false;f();all()};
+// ---------- 인식 기록: 저장할 때마다 바로 전 상태와 견줘 달라진 것을 적는다 ----------
+let snap0=null,byHand=false;
+const snapOf=()=>{const c={};let q=0;for(const e of rel()){if(e.q)q++;else{const n=RL[e.i].n;c[n]=(c[n]||0)+1}}const b=S.b[id()]||{};return{c,q,miss:S.miss||0,relC:S.relC,g:S.goldNow,it:{...S.items},p:S.parts?.[0],pos:b.pos,ap:b.ap,n:{...b.n},key:id(),run:S.run,band:S.band}};
+const logDiff=()=>{if(!window.onLog||S.sample)return;const a=snap0,b=snapOf();snap0=b;if(!a)return;const o=[],add=(k,t,v='',x='')=>o.push({k,t,v,x,h:byHand,at:Date.now()});
+ const fresh=a.run&&b.run<a.run;if(fresh)add('map','새 판 시작');else if(b.run&&b.run!==a.run)add('map',`${b.run}층 도착`);
+ if(b.band!==a.band&&b.band!=null)add('map',`분대: ${BANDS[b.band][0]}`);
+ if(!fresh){if(a.key===b.key&&a.pos&&b.pos&&a.pos!==b.pos){const t=a.n[b.pos];add('map',`${T[t]?T[t][0].split(' (')[0]:'다음 칸'}(으)로 이동`.replace(/\(으\)로/,(m,i,w)=>{const c=w.charCodeAt(i-1)-44032,j=c>=0?c%28:0;return j&&j!==8?'으로':'로'}),a.ap!==b.ap&&b.ap!=null?`행동력 ${a.ap} → ${b.ap}`:'')}else if(a.key===b.key&&a.ap!==b.ap&&a.ap!=null&&b.ap!=null)add('map','행동력',`${a.ap} → ${b.ap}`)}
+ const up=[],dn=[];for(const n of new Set([...Object.keys(a.c),...Object.keys(b.c)])){const d=(b.c[n]||0)-(a.c[n]||0);for(let i=0;i<Math.abs(d);i++)(d>0?up:dn).push(n)}
+ if(!fresh){let q=b.q-a.q;if(up.length>3&&!a.relC)add('get',`소장품 ${up.length}개 읽음`);else for(const n of up){if(dn.length&&b.relC===a.relC)add('fix',`${dn.shift()} → ${n}`,'이름 고침');else if(q<0){q++;add('fix',n,'이름 확인')}else add('get',n,'소장품 획득',(RL.find(r=>r.n===n)||{}).t)}
+  for(const n of dn)add('use',n,'소장품 소모');for(;q>0;q--)add('ask','소장품 획득','이름 확인 중');if(b.miss>a.miss)add('ask',`소장품 ${b.miss}개를 못 읽었어요`,'버프 탭에서 추가')}
+ for(const i of ITEMS){const x=a.it[i[0]]||0,y=b.it[i[0]]||0,n=i[1].replace(/'/g,'');if(y>x)add('get',n,`가공품 획득, ${y}번 남음`);else if(y<x&&!fresh)add('use',n,y?`사용, ${y}번 남음`:'다 씀')}
+ if(b.g!=null&&a.g!=null&&b.g!==a.g&&!fresh)add('gold',`각뿔 ${a.g} → ${b.g}`,(b.g>a.g?'+':'−')+Math.abs(b.g-a.g));
+ if(b.p!=null&&a.p!=null&&b.p!==a.p&&!fresh)add('part',`부품 ${a.p}개 → ${b.p}개`,(b.p>a.p?'+':'−')+Math.abs(b.p-a.p));
+ if(o.length)window.onLog(o)};
+const persist=()=>{logDiff();try{localStorage.setItem('blackflow1',JSON.stringify(S))}catch(e){}};
+const act=f=>{push();S.sample=false;byHand=true;try{f();all()}finally{byHand=false}};
 // 비밀통로는 두 개가 짝이다. 두 곳을 다 알 때만 서로 잇는다
 // 한쪽을 밟으면 바로 반대편에 서게 되므로, 화면의 새 위치가 통로면 실제로 밟은 칸은 그 짝이다
 const warpOf=n=>{const p=Object.keys(n||{}).filter(k=>n[k]==='port');return p.length===2?{[p[0]]:p[1],[p[1]]:p[0]}:{}};
 function run(){
  const b=B(),g=G[id()],keys=Object.keys(g.c),ix=Object.fromEntries(keys.map((k,i)=>[k,i]));res=null;tell('route',null);if(worker){worker.terminate();worker=null}
  if(!b.pos){panel();return}
- const wp=warpOf(b.n);const cells=keys.map(k=>{const t=b.n[k],sr=shopRule(k),v=t?sr==='off'||sr==='skip'?0:val(t)===null?null:val(t)+more(k):0;return{clear:t==='base',resid:t==='roam',grp:sr==='once'&&!has(k)&&k!==b.pos?t:'',pen:sr==='skip'&&!has(k)?2.5:0,off:sr==='off'&&k!==b.pos&&!has(k),noBack:sr==='off'&&k===b.pos,x:g.c[k][0],y:g.c[k][1],kind:t||'',v:Math.max(v||0,0)+(has(k)?acorn():0),g:t==='view'?1:t==='root'&&S.root2?2:0,block:(v===null||t==='port'&&!wp[k])&&k!==b.pos,stop:S.goal==='exit'&&S.L<6&&OUT.includes(t),done:b.done.includes(k)}});
+ const wp=warpOf(b.n);const door=keys.some(doorE);const cells=keys.map(k=>{const t=b.n[k],sr=shopRule(k),v=t?sr==='off'||sr==='skip'?0:t==='fate'&&S.end===2&&S.L===5&&readyE()?(b.bd?.[k]?0:7)+more(k):val(t)===null?null:val(t)+more(k):0;return{clear:t==='base',resid:t==='roam',grp:sr==='once'&&!has(k)&&k!==b.pos?t:'',pen:sr==='skip'&&!has(k)?2.5:0,off:sr==='off'&&k!==b.pos&&!has(k),noBack:sr==='off'&&k===b.pos,x:g.c[k][0],y:g.c[k][1],kind:t||'',v:Math.max(v||0,0)+(has(k)?acorn():0),g:t==='view'?1:t==='root'&&S.root2?2:0,block:(v===null||t==='port'&&!wp[k])&&k!==b.pos,stop:door?ex()&&doorE(k)&&(!!b.bd?.[k]):ex()&&OUT.includes(t),done:b.done.includes(k)}});
  const adj=keys.map(()=>[]);for(const[p,q]of g.E){adj[ix[p]].push(ix[q]);adj[ix[q]].push(ix[p])}
  const items=S.itemQ?[]:ITEMS.filter(i=>S.items[i[0]]>0).map(i=>({id:i[0],n:S.items[i[0]],cost:i[5]*+S.save,...i[4]}));
  const me=++tick;const w=worker=new Worker(URL.createObjectURL(new Blob([$('solver').textContent+';onmessage=e=>postMessage(plan(e.data))'])));
- w.onmessage=e=>{if(me!==tick)return;res=e.data;res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to}}w.terminate();worker=null;draw();panel();if(b.pos)tell('route',{L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+more(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({to:s.to,land:s.land,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]:''}))})};
+ w.onmessage=e=>{if(me!==tick)return;res=e.data;res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to;const e=s.gain>0?endMore(s.to):0;s.gain-=e;res.gain-=e;s.end=e>=6&&(e>=40||SOFT[b.bd?.[s.to]])?S.end:0}}w.terminate();worker=null;draw();panel();if(lastSp)advise(lastSp);if(b.pos)tell('route',{end:S.end>1?{n:S.end,name:END[S.end][0],pick:[...NEED[S.end].map(q=>q.pick),...(S.end===2?['증거를 확보하고, 기계를 전부 압수한다!']:Object.values(SOFT).map(x=>x[1]).filter(Boolean))],buy:S.end===2&&!gotE(NEED[2][0])?'전술판 β':''}:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({end:s.end||0,to:s.to,land:s.land,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]:''}))})};
  w.onerror=()=>{if(me!==tick)return;res={err:1};panel()};
- w.postMessage({cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:S.goal==='exit'&&S.L<6});panel();
+ w.postMessage({cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:ex()&&(!door||keys.some(k=>doorE(k)&&b.bd?.[k]))});panel();
 }
 const U=100,name=k=>{const t=B().n[k];return t?T[t][0]:'입력 안 한 칸'};
 function draw(){
@@ -232,10 +264,10 @@ function draw(){
  const route=res&&res.path||[];let at=b.pos;const num={};
  route.forEach((s,i)=>{const x1=X(at),y1=Y(at),x2=X(s.to),y2=Y(s.to);
   h+=s.it?`<path class="r j" d="M${x1} ${y1}L${x2} ${y2}"/>`:`<path class="r" d="M${x1} ${y1}L${x2} ${y2}"/>`;(num[s.to]=num[s.to]||[]).push(i+1);at=s.to;if(s.land){h+=`<path class="r j" d="M${X(at)} ${Y(at)}L${X(s.land)} ${Y(s.land)}"/>`;at=s.land;(num[at]=num[at]||[]).push(i+1)}});
- for(const k in g.c){const ac=has(k),t=b.n[k]==='emp'&&ac?'enc':b.n[k],x=X(k),y=Y(k),sr=shopRule(k),v0=b.n[k]?sr==='off'||sr==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+more(k):0,v=ac&&v0!==null?v0+acorn():v0,done=b.done.includes(k),me=k===b.pos;
+ for(const k in g.c){const ac=has(k),t=b.n[k]==='emp'&&ac?'enc':b.n[k],x=X(k),y=Y(k),sr=shopRule(k),v0=b.n[k]?sr==='off'||sr==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k):0,v=ac&&v0!==null?v0+acorn():v0,done=b.done.includes(k),me=k===b.pos;
   h+=`<g class="n" tabindex="0" role="button" data-k="${k}" aria-label="${esc((me?'현재 위치, ':'')+name(k)+', 가로 '+(g.c[k][0]+1)+' 세로 '+(H-g.c[k][1]+1))}"><rect x="${x-46}" y="${y-44}" width="92" height="96" fill="transparent"/>`+
   (()=>{const s=me?27:t==='emp'?9:26,top=t&&v>=9&&!done,out=t&&OUT.includes(t);return`<path class="c" d="M${x} ${y-s}L${x+s} ${y}L${x} ${y+s}L${x-s} ${y}Z" fill="${me?'#f5f6f7':t==='emp'?'#6b7076':top||out&&v!==null?T[t][2]:'#17181a'}" stroke="${me?'#f5f6f7':t?T[t][2]:'#8a9097'}" stroke-width="2.5" ${t||me?'':'stroke-dasharray="4 4"'} opacity="${done&&!me?.35:1}"/>`+
-  (me?`<path d="M${x-9} ${y-7}h18l-9 15z" fill="#0f1011"/>`:t==='emp'?'':`<text class="v${out?' w':''}" x="${x}" y="${y+(out?5:7)}" style="fill:${top||out&&v!==null?'#0f1011':t?T[t][2]:'#a7acb3'}">${t?(t==='port'&&v!==null?'⇄':done?'✓':v===null?'✕':out&&S.goal==='exit'&&S.L<6?'출구':v):'?'}</text>`)})()+
+  (me?`<path d="M${x-9} ${y-7}h18l-9 15z" fill="#0f1011"/>`:t==='emp'?'':`<text class="v${out?' w':''}" x="${x}" y="${y+(out?5:7)}" style="fill:${top||out&&v!==null?'#0f1011':t?T[t][2]:'#a7acb3'}">${t?(endMore(k)>=40?'★':t==='port'&&v!==null?'⇄':done?'✓':v===null?'✕':out&&ex()?'출구':v):'?'}</text>`)})()+
   (ac?`<circle cx="${x+27}" cy="${y-22}" r="8" fill="#c98b3c" stroke="#141516" stroke-width="2"/>`:'')+`<text x="${x}" y="${y+44}">${me?'현재 위치':ac&&b.n[k]==='emp'?'도토리':t&&t!=='emp'?esc(T[t][0].split(' (')[0]):''}</text>`+
   (num[k]?`<rect x="${x+10}" y="${y-36}" width="${num[k].length>1?30:20}" height="20" fill="#23b8ff" stroke="#141516" stroke-width="2"/><text class="k" x="${x+(num[k].length>1?25:20)}" y="${y-20}" style="fill:#0f1011">${num[k].join('·')}</text>`:'')+`</g>`}
  svg.innerHTML=h;
@@ -252,7 +284,7 @@ function panel(){
  if(!r.path.length){$('next').textContent=b.ap?'더 얻을 점수가 없어요':'행동력을 다 썼어요';$('note').textContent=!b.ap?'다음 층을 골라 주세요.':ITEMS.some(i=>S.items[i[0]])?'':'걸어서 갈 수 있는 길이 막혀 있어요. 가공품이 있다면 게임에서 부품 상자를 한 번 열어 주세요. 다시 찾아 드려요.';return}
  const f=r.path[0];$('score').textContent=`다음 이동 · 이 경로로 ${+r.gain.toFixed(1)}점`;$('next').textContent=`${dir(b.pos,f.to)} · ${move(f)}`;
  $('steps').innerHTML=r.path.map((s,i)=>`<li><b>${i+1}</b><span>${esc(move(s))}</span><small>${s.gain?'+'+s.gain+'점 · ':''}행동력 ${s.ap}</small></li>`).join('');
- $('note').textContent=(r.cut?'경우의 수가 많아 2.5초 안에 찾은 가장 좋은 경로입니다. 더 나은 길이 있을 수 있어요. ':'')+(r.noexit?'지금 행동력으로는 출구에 닿지 않아 추격전을 하게 됩니다. ':'')+(r.through?'들른 상점을 지나지 않으면 출구에 갈 수 없어서, 그냥 지나가는 칸으로 넣었어요. ':shopWhy())+(c=>c.length?c.length===1?`'미지의 위협' 1곳이 '주민' 거점일 가능성이 높아서 점수를 올렸어요. `:`'미지의 위협' ${c.length}곳 중 하나가 '주민' 거점일 수 있어서 점수를 올렸어요. `:'')(lair())+'새 노드가 드러나면 칠해 주세요. 바로 다시 계산합니다.';
+ $('note').textContent=(r.cut?'경우의 수가 많아 2.5초 안에 찾은 가장 좋은 경로입니다. 더 나은 길이 있을 수 있어요. ':'')+(r.noexit?'지금 행동력으로는 출구에 닿지 않아 추격전을 하게 됩니다. ':'')+(r.through?'들른 상점을 지나지 않으면 출구에 갈 수 없어서, 그냥 지나가는 칸으로 넣었어요. ':shopWhy())+(c=>c.length?c.length===1?`'미지의 위협' 1곳이 '주민' 거점일 가능성이 높아서 점수를 올렸어요. `:`'미지의 위협' ${c.length}곳 중 하나가 '주민' 거점일 수 있어서 점수를 올렸어요. `:'')(lair())+(Object.keys(b.n).some(k=>endMore(k)>=40)&&!r.path.some(p=>endMore(p.to)>=40)?`엔딩 ${S.end}에 필요한 노드가 보이는데 출구까지 가면서는 못 들러요. 꼭 들르려면 아래에서 '행동력을 다 쓰고 추격전 하기'를 고르세요. `:'')+'새 노드가 드러나면 칠해 주세요. 바로 다시 계산합니다.';
 }
 // ---------- 버프: 가진 소장품의 효과를 합친다 ----------
 const RL=__RELICS__;
@@ -286,23 +318,23 @@ function buff(){
  const R=rel(),u=sumUp(),n=R.length,un=Math.max(0,(S.relC??n)-n),box=(t,h,c='')=>`<section class="${c}"><h2>${t}</h2>${h}</section>`,order=['모든 아군','근거리','원거리','뱅가드','가드','디펜더','스나이퍼','캐스터','메딕','서포터','스페셜리스트','소환물','랜덤 1명','적','탐험'];
  $('b-n').textContent=n||'';
  const total=order.filter(w=>u.g[w]).map(w=>`<div class="grp"><b>${w}</b><div class="tiles">${Object.keys(ST).filter(k=>u.g[w][k]).map(k=>{const c=u.g[w][k],v=ST[k][1]==='%'&&c.m!==1?((1+c.a/100)*c.m-1)*100:c.a;return Math.abs(v)<.005?'':`<div class="${bad(k,v)?'bad':''}"><small>${ST[k][0]}</small><strong>${plus(+v.toFixed(1)==v?v:+v.toFixed(ST[k][1]==='%'?1:2))}<i>${ST[k][1]}</i></strong></div>`}).join('')}</div></div>`).join('');
- let h=`<div class="top"><div><strong>${S.relC??n}</strong><span>개 보유${S.relC!=null&&!S.miss&&!un?'<small>게임 화면과 같아요</small>':''}</span></div><select id="b-band" aria-label="분대"><option value="">분대 고르기</option>${opt(BANDS.map((x,i)=>[i,x[0]]),S.band)}</select></div>`;
- if(S.miss)h+=`<p class="warn">소장품 ${S.miss}개가 없어졌는데 어떤 건지 게임 화면에서 안 보여요. 아래 '가진 소장품'에서 지워 주세요.</p>`;
- if(window.overlay)h+=box('소장품은 이렇게 읽어요',`<p>게임 <b>맵 화면 맨 아래</b>의 소장품 아이콘을 보고 자동으로 채워요. 따로 누를 것은 없어요. 화면에 보이는 최근 4~6개까지만 읽을 수 있어서, 처음부터 켜 두면 빠짐없이 모여요.</p><p class="rd"><b>${S.barAt?ago(S.barAt)+' 읽음':'아직 못 읽었어요'}</b><small>${S.barAt?`게임에 ${S.relC??'?'}개, 이름을 아는 것 ${n}개`:'게임에서 맵을 열어 주세요'}</small></p>`,'how');
- if(un){const c=[...seenAt].sort((p,q)=>q[1]-p[1]).map(([nm])=>RL.findIndex(r=>r.n===nm)).filter(i=>i>=0&&!R.some(e=>e.i===i)).slice(0,6);h+=box(`이름을 모르는 소장품 ${un}개`,`<p>이만큼은 아래 합계에 빠져 있어요. ${c.length?'최근 화면에서 본 것 중에 얻은 게 있으면 누르세요.':"아래 '가진 소장품'에서 이름으로 추가해 주세요."}</p>${c.length?`<div class="cand">${c.map(i=>`<button data-add="${i}">+ ${esc(RL[i].n)}</button>`).join('')}</div>`:''}`,'unk')}
- {const q=R.filter(e=>e.q).length;if(q)h+=`<p class="warn">아이콘이 비슷해서 확인이 필요한 소장품이 ${q}개 있어요. 아래 '가진 소장품'에서 골라 주세요.</p>`}
+ let h='';const short=un+(S.miss||0)+R.filter(e=>e.q).length;
  if(!n&&S.band==null)h+=box('아직 소장품이 없어요',`<p>${window.overlay?'게임 화면 아래의 소장품 칸을 읽어서 자동으로 채워요.':'얻은 소장품을 아래에서 추가하면 효과를 합쳐서 보여 줘요.'}</p>`);
- if(total)h+=box('항상 적용되는 버프',total,'sum');
+ if(total)h+=box('항상 적용되는 버프'+(short?` <button class="sh" data-go="1">소장품 ${short}개 확인 필요</button>`:''),total,'sum');
  if(u.stack.length)h+=box('쌓이는 효과',u.stack.map(([nm,s,c,ix,x])=>`<div class="ln"><div>${s.k==='zone'?'새 구역에 들어갈 때마다 '+s.e.map(say1).join(', '):esc(x||'')+(s.e.length&&nm!=='살생부'&&!s.base?` · 1중첩당 ${s.e.map(say1).join(', ')}`:'')}<small>${esc(nm)} · ${s.k==='zone'?'들어간 구역':esc(s.t)}</small></div><div class="num"><button data-st="${ix}" data-d="-1" aria-label="${esc(nm)} 중첩 줄이기">−</button><output>${c}</output><button data-st="${ix}" data-d="1" aria-label="${esc(nm)} 중첩 늘리기">+</button></div></div>`).join(''));
  if(u.cond.length)h+=box('조건이 맞을 때',u.cond.map(([x,nm,ix,t])=>`<div class="ln"><div>${esc(x)}<small>${esc(nm)}</small></div>${ix!=null?`<button data-off="${ix}">${esc(t)}</button>`:''}</div>`).join(''));
  if(u.pend.length)h+=box('다음에 모집하거나 랭크업하는 오퍼',u.pend.map(([nm,x,ix,off])=>`<div class="ln${off?' dim':''}"><div>${esc(x)}<small>${esc(nm)}${off?' · 이미 모집했어요':''}</small></div><button data-off="${ix}">${off?'되돌리기':'모집했어요'}</button></div>`).join(''));
+ h+=`<div class="top"><div><strong>${S.relC??n}</strong><span>개 보유${S.relC!=null&&!S.miss&&!un?'<small>게임 화면과 같아요</small>':''}</span></div><select id="b-band" aria-label="분대"><option value="">분대 고르기</option>${opt(BANDS.map((x,i)=>[i,x[0]]),S.band)}</select></div>`;
+ if(S.miss)h+=`<p class="warn">소장품 ${S.miss}개가 없어졌는데 어떤 건지 게임 화면에서 안 보여요. 아래 '가진 소장품'에서 지워 주세요.</p>`;
+ if(un){const c=[...seenAt].sort((p,q)=>q[1]-p[1]).map(([nm])=>RL.findIndex(r=>r.n===nm)).filter(i=>i>=0&&!R.some(e=>e.i===i)).slice(0,6);h+=box(`이름을 모르는 소장품 ${un}개`,`<p>이만큼은 위 합계에 빠져 있어요. ${c.length?'최근 화면에서 본 것 중에 얻은 게 있으면 누르세요.':"아래 '가진 소장품'에서 이름으로 추가해 주세요."}</p>${c.length?`<div class="cand">${c.map(i=>`<button data-add="${i}">+ ${esc(RL[i].n)}</button>`).join('')}</div>`:''}`,'unk')}
+ {const q=R.filter(e=>e.q).length;if(q)h+=`<p class="warn">아이콘이 비슷해서 확인이 필요한 소장품이 ${q}개 있어요. 아래 '가진 소장품'에서 골라 주세요.</p>`}
  const ns=Object.keys(u.now).map(k=>`${ST[k][0]} ${plus(u.now[k])}`),gone=S.gone||[];
  if(ns.length||u.done.length||gone.length)h+=box('이미 쓴 효과',(ns.length?`<div class="ln dim"><div>${ns.join(', ')}<small>얻을 때 한 번 적용</small></div></div>`:'')+u.done.map(([nm,t,ix,b])=>`<div class="ln dim"><div>${esc(nm)}<small>${esc(t)}</small></div>${b?`<button data-off="${ix}">되돌리기</button>`:''}</div>`).join('')+gone.map((x,j)=>`<div class="ln dim"><div>${esc(RL[x.i].n)}<small>${x.f}층에서 없어짐</small></div><button data-back="${j}">되돌리기</button></div>`).join(''));
  h+=box('가진 소장품',`<p style="margin:4px 0 0"><small>색이 찬 등급은 Team Keo, 테두리만 있는 등급은 추정이에요.</small></p><div class="ad"><input id="b-add" list="b-l" placeholder="이름으로 추가" aria-label="소장품 추가"></div>`+R.map((e,ix)=>{const r=RL[e.i],t=(r.t||'').split('|').pop();return`<div class="ln"><b class="t${r.g?' g':''}" style="--c:${{G:'#ff4b4b',S:'#ffa91f',A:'#ffe14d',B:'#4cc6ff',C:'#c3ccd3'}[t[0]]||'#959ca3'}">${t||'–'}</b><div>${e.q?`<select data-q="${ix}" aria-label="소장품 고르기">${opt(e.q.map(i=>[i,RL[i].n]),e.i)}</select><small>아이콘이 비슷해요. 맞는지 골라 주세요</small>`:esc(r.n)}${r.v?`<select data-v="${ix}" aria-label="${esc(r.n)} 종류">${opt([[0,'기본'],[1,'α'],[2,'β'],[3,'γ']],e.v||0)}</select>`:''}</div><button data-rm="${ix}" aria-label="${esc(r.n)} 지우기">✕</button></div>`}).join(''),'own');
  const f=document.activeElement?.id==='b-add';$('b-body').innerHTML=h;if(f)$('b-add').focus();
 }
 const gone=e=>{(S.gone||(S.gone=[])).unshift({i:e.i,f:floorNow()});S.gone.length=Math.min(S.gone.length,30)},count=()=>{if(S.relC!=null)S.miss=Math.max(0,rel().length-S.relC)};
-$('buff').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;e.stopPropagation();const R=rel();
+$('buff').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;e.stopPropagation();if(d.go){document.querySelector('#buff .top').scrollIntoView({block:'start',behavior:'smooth'});return}const R=rel();
  if(d.add)act(()=>{R.push({i:+d.add,f:floorNow(),m:1});count()});else if(d.rm)act(()=>{const[x]=R.splice(+d.rm,1);if(S.miss)gone(x);if(S.miss)S.miss--;else if(S.relC!=null)S.relC=null});
  else if(d.st)act(()=>{const x=R[d.st],s=RL[x.i].s,p=s.step||1;x.n=Math.max(0,Math.min(s.max||9,(x.n||0)+p*d.d))});
  else if(d.off)act(()=>{R[d.off].off=!R[d.off].off});else if(d.back)act(()=>{const[x]=S.gone.splice(+d.back,1);R.push({i:x.i,f:x.f});count()})});
@@ -331,7 +363,7 @@ const mini=(L,k)=>{const g=G[L+'-'+k],P=Object.values(g.c),W=Math.max(...P.map(p
 function ui(){
  const L=S.L,cur=S.k[L]||1;
  $('floors').innerHTML=[1,2,3,4,5,6,...(S.b['7-1']?.ext?[7]:[])].map(i=>`<button data-l="${i}" aria-pressed="${i==L}" aria-label="${i===7?'미태동의 요람':i+'층'}">${i===7?'요람':'0'+i}</button>`).join('');
- $('hint').textContent=L==7?'미태동의 요람은 게임 화면에서 읽은 칸만 보여 줘요.':L==6?'6층은 4번 엔딩용 맵만 있습니다. 여기서는 가공품이 하나당 한 번만 쓰이니 횟수를 개수로 맞춰 주세요.':L<3?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치입니다.':L<5?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치이고, %는 기이한 공간이 나올 확률이 높은 모양입니다.':'게임 화면과 같은 맵 모양을 고르세요. 시작 위치가 없는 모양은 직접 찍어 주세요.';
+ $('hint').textContent=L==7?'미태동의 요람은 게임 화면에서 읽은 칸만 보여 줘요.':L==6?'게임 화면과 같은 맵 모양을 고르세요. 모양 2가 3번 엔딩의 원류 교차지점입니다.':L<3?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치입니다.':L<5?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치이고, %는 기이한 공간이 나올 확률이 높은 모양입니다.':'게임 화면과 같은 맵 모양을 고르세요. 시작 위치가 없는 모양은 직접 찍어 주세요.';
  $('shapes').innerHTML=L==7?'':Object.keys(M[L]).sort((a,b)=>(M[L][a].c||'')<(M[L][b].c||'')?-1:(M[L][a].c||'')>(M[L][b].c||'')?1:a-b).map(k=>{const c=M[L][k].c,o=ODDS[L]?.[c];return`<button data-s="${k}" aria-pressed="${k==cur}">${mini(L,k)}<span>${c?L+c:'모양 '+k}${o?` · <b>${o}%</b>`:''}</span></button>`}).join('');
  $('brush').innerHTML=`<button data-b="pos" aria-pressed="${S.brush==='pos'}"><i style="background:#f5f6f7"></i><span>현재 위치<small>YOU ARE HERE</small></span></button>`+Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<button data-b="${t}" aria-pressed="${S.brush===t}"><i style="background:${T[t][2]}"></i><span>${T[t][0]}<small>${T[t][1]}</small></span></button>`).join('')+`<button data-b="del" aria-pressed="${S.brush==='del'}"><span>지우개</span></button>`;
  $('ap').textContent=B().ap;$('gold').value=S.goldNow??'';$('root2').checked=S.root2;$('goal').value=S.goal;$('pre').value=S.pre;$('save').value=S.save;{const t=TIPS[L],s=t[t.length-1];$('tips').innerHTML=t.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');$('tl').href=YT(V3,s);$('th').textContent=(L==7?'미태동의 요람':L+'층')+' 운영 요령'}$('undo').disabled=!hist.length;
@@ -339,13 +371,21 @@ function ui(){
  $('items').innerHTML=[...ITEMS].sort((p,q)=>(S.items[q[0]]>0)-(S.items[p[0]]>0)).map(i=>`<div class="it"><div>${esc(i[1])} <b class="t" style="background:${{S:'#ffa91f',A:'#ffe14d',B:'#4cc6ff',C:'#c3ccd3'}[i[2]]||'#959ca3'}">${i[2]}</b><small>${i[3]}</small></div><div class="num"><button data-i="${i[0]}" data-d="-1" aria-label="${esc(i[1])} 줄이기">−</button><output>${S.items[i[0]]||0}</output><button data-i="${i[0]}" data-d="1" aria-label="${esc(i[1])} 늘리기">+</button></div></div>`).join('');
  $('vals').innerHTML=Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<label>${T[t][0]}<input id="v-${t}" type="number" min="0" step="0.5" placeholder="회피" value="${val(t)??''}"></label>`).join('');
 }
-function all(){const f=document.activeElement,q=f&&f.dataset&&Object.keys(f.dataset).length?Object.entries(f.dataset).map(([a,v])=>`[data-${a}="${v}"]`).join(''):null;res=null;build(id());const sx=$('shapes').scrollLeft;ui();buff();$('shapes').scrollLeft=sx;draw();run();hint();persist();if(q)document.querySelector(q)?.focus({preventScroll:true})}
+// 목표 엔딩을 고르는 칸. 고른 뒤에는 지금 할 일만 한 줄로 보인다
+const todoE=()=>{const L=EL(),w=wantE(),late=(NEED[S.end]||[]).filter(q=>!gotE(q)&&L>q.f[1]&&!(q.id==='c'&&S.eg?.sent>=L-1));if(!(S.end>1))return'5층 보스를 이기면 돼요. 가장 점수가 높은 길로 안내할게요.';if(S.end===3&&L===6)return'기형 증후군 보스를 이기면 끝이에요.';if(late.length)return`놓친 재료: ${late.map(q=>q.n).join(', ')}. 이번 판은 엔딩 1(강제 재가동)로 안내할게요. 이미 얻었다면 눌러서 체크하세요.`;
+ if(w.length)return w.map(q=>`${q.at}에서 ${q.n} 얻기${L===q.f[1]?' (이번 층이 마지막)':''}`).join(', ');if(S.end===3&&!gotE(NEED[3][0])&&S.eg?.sent)return'오퍼레이터를 보냈어요. 다음 층에서 고동치는 비콘을 받아요.';
+ if(S.end===2)return readyE()?L===5?'운명의 암시 3곳 가운데 표식이 붙은 곳으로 가세요.':'재료를 다 모았어요. 5층 운명의 암시로 가면 돼요.':'이번 층에는 재료가 없어요. '+NEED[2].filter(q=>!gotE(q)).map(q=>`${q.f[0]}층부터 ${q.at}`).join(', ');
+ return readyE()?'비콘을 얻었어요. 5층 보스를 꼭 이겨야 6층으로 가요.':'2층부터 앞서 출발을 찾으세요.'};
+const endUI=()=>{const o=$('end'),open=o.dataset.open==='1';if(!S.end){o.className='ask';o.innerHTML=`<h2>이번 판은 어떤 엔딩을 노릴까요?</h2><div class="es">${[1,2,3].map(i=>`<button data-e="${i}"><b>${i}</b><span>${END[i][0]}<small>${END[i][1]}</small></span></button>`).join('')}</div>`;return}
+ o.className='';o.innerHTML=`<button class="eh" data-eo="1" aria-expanded="${open}"><b>엔딩 ${S.end} ${END[S.end][0]}</b><span>${esc(todoE())}</span><em>${open?'접기':'자세히'}</em></button>`+(open?`<ul>${(NEED[S.end]||[]).map(q=>`<li><button data-eg="${q.id}" aria-pressed="${gotE(q)}"><i></i><span>${q.n}<small>${q.f[0]}~${q.f[1]}층 ${esc(q.at)}. ${q.id==='b'?q.pick:`'${q.pick}' 선택`}</small></span></button></li>`).join('')}${S.end===2?"<li><small>5층 운명의 암시에서 '증거를 확보하고, 기계를 전부 압수한다!'를 고르세요. 고동치는 비콘이 있으면 안 돼요.</small></li>":S.end===3?`<li><small>비콘을 얻은 뒤 들르면 마지막 보스가 약해져요: ${Object.values(SOFT).map(x=>esc(x[0])).join(', ')}</small></li>`:''}${S.end>1?'<li><small>엔딩 1을 한 번 깬 뒤부터 재료가 나와요.</small></li>':''}</ul><button data-e="0">엔딩 다시 고르기</button>`:'')};
+function all(){const f=document.activeElement,q=f&&f.dataset&&Object.keys(f.dataset).length?Object.entries(f.dataset).map(([a,v])=>`[data-${a}="${v}"]`).join(''):null;res=null;build(id());const sx=$('shapes').scrollLeft;ui();endUI();buff();$('shapes').scrollLeft=sx;draw();run();hint();persist();if(q)document.querySelector(q)?.focus({preventScroll:true})}
 const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':Math.floor(m/60)+'시간 전'};
 const paint=k=>{if(S.brush==='pos')act(()=>{const b=B();b.pos=k;if(!b.done.includes(k))b.done.push(k);visitShop(b,k)});else if(S.brush==='del')act(()=>{delete B().n[k];if(B().m)delete B().m[k]});else act(()=>{const b=B();b.n[k]=S.brush;if(k!==b.pos){b.done=b.done.filter(x=>x!==k);if(b.sv)delete b.sv[k]}})};
 $('map').onclick=e=>{const g=e.target.closest('.n');if(g)paint(g.dataset.k)};
 $('map').onkeydown=e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();paint(g.dataset.k)}};
 document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.l){S.L=+d.l;if(T[S.brush]&&T[S.brush][3]>S.L)S.brush='unk';S.sample=false;all()}else if(d.s){S.k[S.L]=+d.s;S.sample=false;if(!B().pos)S.brush='pos';all()}else if(d.b){S.brush=d.b;ui();persist();document.querySelector(`[data-b="${d.b}"]`).focus()}
+ else if(d.e!==undefined)act(()=>{S.end=+d.e;$('end').dataset.open=''});else if(d.eo){const o=$('end');o.dataset.open=o.dataset.open==='1'?'':'1';endUI()}else if(d.eg)act(()=>{(S.eg||(S.eg={}))[d.eg]=!gotE(NEED[S.end].find(q=>q.id===d.eg))})
  else if(d.i)act(()=>{S.itemQ=false;S.items[d.i]=Math.max(0,Math.min(9,(S.items[d.i]||0)+ +d.d))})});
 $('ap-').onclick=()=>act(()=>{B().ap=Math.max(0,B().ap-1);B().hand=1});$('ap+').onclick=()=>act(()=>{B().ap=Math.min(15,B().ap+1);B().hand=1});
 $('undo').onclick=()=>{if(hist.length){S=JSON.parse(hist.pop());all()}};
@@ -371,33 +411,55 @@ const spend=(key,mv,ap)=>{
  if(c.length>1&&drop!=null){const f=c.filter(i=>drop<=0?i[4].free:!i[4].free);if(f.length)c=f}
  if(c.length===1)use1(c[0][0]);else{S.itemQ=true;brokeAt=0;usedAt=Date.now();usedUp++;lastMv.used=1}};
 const RANK={GOD:100,'S+':92,S:88,'S-':84,'A+':76,A:70,'A-':64,'B+':58,B:52,'B-':46,'C+':40,C:34,'C-':20,'D+':18,D:14,F:6},PARTS=__PARTS__;
-// 부품 상자가 넘칠 때 버릴 것: Team Keo 등급이 낮은 것부터. 값이 오른 자연물과 다음 이동에 쓸 가공품은 남긴다
-const toDrop=(tiles,n)=>{const need=res?.path?.find(s=>s.it)?.it,L=S.run||S.L,hold={};return tiles.map(t=>{const p=PARTS[t.n];if(!p)return null;const g=p.t.includes('|')?p.t.split('|')[L>3?1:0]:p.t;let s=t.n==='마른 이끼'?5:RANK[g]??40,why=p.t.includes('|')||g?`${g}등급`:'';const move=ITEMS.find(i=>i[1].replace(/'/g,'')===t.n.replace(/'/g,''));
-  if(t.p>=6&&!move){s=Math.max(s,Math.min(95,30+t.p*2));why+=`, 판매가 ${t.p}`}if(move&&need===move[0]&&!hold[need]){hold[need]=1;s+=60}return{...t,s,why,d:p.d}}).filter(Boolean).sort((a,b)=>a.s-b.s||(a.p||0)-(b.p||0)).slice(0,n)};
-const readSense=x=>{
- if(x.tiles){const n=x.over>0?x.over:0,l=n?toDrop(x.tiles,n):[];tell('drop',l.map((t,i)=>({n:t.n,x:t.x,y:t.y,t:(x.sell?'팔기 ':'버리기 ')+(i+1)})));window.onDrop?.(l,n,x.sell)}else window.onDrop?.([],0);
+// 부품을 남길 가치. 지금 경로에 쓰이면 꼭 남기고, 안 쓰이는 것은 다른 층에서도 쓸모 있는지와 판매가로 줄을 세운다
+const plain=n=>n.replace(/'/g,''),FREED=['일회용 제트팩','구조적 원리',"'간이 리모컨'"],TRIG={'새 모형':['fight','emg'],'개 모형':null,'물고기 모형':1,'도색된 리베리':['fight','emg'],'도색된 페로':['wish'],'도색된 에기르':['gain']},GROW={'피버섯':r=>2*r.f,'안개 회전초':r=>r.n,'향수 열매':r=>-2*r.n};
+const judge=(list,gadget)=>{const L=S.run||S.L,b=B(),path=!S.sample&&!S.itemQ&&res?.path?.length?res.path:null,ty=k=>b.n[k],last=L>=(S.end===3?6:5),jump=path?path.map((s,i)=>s.it?[i,ty(s.to)]:0).filter(Boolean):[],R=path?{n:path.length,f:path.filter(s=>['fight','emg'].includes(ty(s.to))).length}:{n:0,f:0},shop=path&&path.some(s=>isShop(ty(s.to))),sec=path?path.findIndex(s=>ty(s.to)==='secret'):-1,held={},num={};
+ for(const t of list){const m=ITEMS.find(i=>plain(i[1])===plain(t.n));if(m)num[m[0]]=(num[m[0]]||0)+1}
+ return list.map(t=>{const q=PARTS[t.n];if(!q)return null;const g=q.t.includes('|')?q.t.split('|')[L>3?1:0]:q.t,m=ITEMS.find(i=>plain(i[1])===plain(t.n)),o=(s,why,v)=>({...t,s:s+(t.p||0)*.01,why,v:v||(s>=100?'use':s>=60?'keep':'free')});let s=RANK[g]??40;
+  if(gadget&&!m&&t.n!=='꼬마 팔계')return null;
+  if(m){const id=m[0],at=path?path.findIndex(x=>x.it===id):-1,need=path?Math.ceil(path.filter(x=>x.it===id).length/USES[id]):0;if(at>=0&&(held[id]=(held[id]||0)+1)<=need)return o(100+s*.5,`경로 ${at+1}번 칸으로 갈 때 써요`);
+   const left=(S.items[id]||0)/num[id],few=USES[id]>1&&left>0&&left<USES[id];if(id==='spring')return o(path?4:50,path?'이 층에서만 쓸 수 있는데 경로에 없어요':'이 층에서만 쓸 수 있어요');
+   if(last&&path)return o(s*.15+(FREED.includes(t.n)?10:0),'마지막 층인데 경로에 없어요');if(FREED.includes(t.n))return o(s,path?'경로엔 없지만 다음 층에서 귀해요':'어느 층에서든 귀해요');if(few)s-=12;
+   return o(s,(path?at>=0?'경로에 쓸 것 말고 하나 더 있어요':'경로에 없어요':`${g}등급`)+(few?`, ${Math.round(left)}번 남음`:''))}
+  if(t.n==='꼬마 팔계')return o(18,'이 층에서만 쓸 수 있고 도착할 곳이 무작위예요');
+  if(t.n in TRIG){const w=TRIG[t.n],h=jump.find(([,k])=>w===1||(w?w.includes(k):!['fight','emg','boss','roam','base','narrow'].includes(k)));return h?o(110,`경로 ${h[0]+1}번 칸에서 효과가 나와요`):path?o(8+s*.1,'경로에서 효과가 나오지 않아요'):o(s*.5,`${g}등급`)}
+  if(t.n==='씨앗')return sec>=0?o(112,`경로 ${sec+1}번 칸 비경 상인에게 맡겨요`):last&&path?o(5,'심을 곳이 경로에 없어요'):o(62,'비경 상인에게 맡겨서 키워요');
+  if(last&&path&&!shop)return o(6,'팔 상점이 경로에 없어요');
+  const gr=GROW[t.n]&&path?GROW[t.n](R):0,v=t.p!=null?t.p+gr:null;if(t.n==='마른 이끼')s=5;if(v!=null&&v>=6)s=Math.max(s,Math.min(98,30+v*2));
+  return o(s,(t.p!=null?`판매가 ${t.p}`:`${g}등급`)+(gr?`, 이 경로에서 ${gr>0?'+':'−'}${Math.abs(gr)}`:''))}).filter(Boolean).sort((a,b)=>a.s-b.s)};
+const myParts=()=>{const l=(S.bx||[]).filter(t=>{const m=ITEMS.find(i=>plain(i[1])===plain(t.n));return!m}),g=[];for(const i of ITEMS)for(let k=0,c=Math.ceil((S.items[i[0]]||0)/USES[i[0]]);k<c;k++){const n=Object.keys(PARTS).find(n=>plain(n)===plain(i[1]));if(n)g.push({n})}return[...g,...l]};
+const V={use:'경로에 씀',keep:'아끼기',free:'버려도 됨'},rows=l=>l.reduce((o,t)=>{const e=o.find(e=>e.n===t.n&&e.why===t.why);e?e.c++:o.push({...t,c:1});return o},[]).map(t=>({n:t.n+(t.c>1?` ×${t.c}`:''),v:t.v,vt:V[t.v],why:t.why,d:PARTS[t.n].d}));
+const partList=()=>{const l=myParts();return{l:rows(judge(l)),old:S.bxAt,left:S.parts?S.parts[0]-l.length:0}};
+let lastSp=null;const advise=x=>{
+ if(x.tiles?.length){const k=x.tiles.map(t=>({n:t.n,...(t.p!=null?{p:t.p}:{})}));if(JSON.stringify(k)!==JSON.stringify(S.bx)){S.bx=k;S.bxAt=Date.now();persist()}}
+ if(x.tiles&&x.over>0){const l=judge(x.tiles).slice(0,x.over);tell('drop',l.map((t,i)=>({n:t.n,x:t.x,y:t.y,t:(x.sell?'팔기 ':'버리기 ')+(i+1)})));window.onDrop?.({h:`부품 상자가 ${x.over}칸 넘쳤어요. 이걸 ${x.sell?'파세요':'버리세요'}`,l:rows(l),tip:!x.sell})}
+ else if(x.spare){const on=x.spare.length>0,l=judge(on?x.spare:myParts().filter(t=>plain(t.n)!==plain('꼬마 팔계')),true),f=l[0];tell('drop',!f?[]:on?l.map((t,i)=>({n:t.n,x:t.x,y:t.y,t:i?t.v==='use'?'경로에 필요':`${i+1}순위`:'이걸 쓰세요',c:i?t.v==='use'?'#0a84c9':'#4a4f55':'',best:!i,say:i?t.v==='use'?`${t.n}: 경로에 써야 해요`:t.v==='keep'?`${t.n}: 아껴 두세요`:`${i+1}순위: ${t.n}`:`★ 이걸 고르세요: ${t.n}`})):[{opt:1,n:f.n,t:f.n}]);window.onDrop?.(f?{h:f.v==='use'?`모두 경로에 쓰는 가공품이에요. 그나마 ${f.n}부터 쓰세요`:`가공품 하나를 써야 해요. ${f.n}부터 쓰세요`,l:rows(l)}:null)}
+ else{if(x.tiles||x.event)tell('drop',[]);window.onDrop?.(null)}};
+const readSense=x=>{lastSp=x.spare||x.tiles&&x.over>0?x:null;advise(x);
  const old0=JSON.stringify([S.items,S.itemQ]);if(x.broke&&Date.now()-usedAt>8e3){brokeAt=Date.now();if(lastMv&&!lastMv.used&&Date.now()-lastMv.at<3e4&&!S.b[lastMv.key]?.a?.mv&&G[lastMv.key])spend(lastMv.key,lastMv.mv,lastMv.ap)}if(x.shopNow){const b=B();if(b.pos&&isShop(b.n[b.pos])){visitShop(b,b.pos);persist()}}let msg='';
  for(const id of x.gain||[]){const i=ITEMS.find(i=>i[0]===id);S.items[id]=Math.min(9,(S.items[id]||0)+USES[id]);msg=`새 가공품: ${i[1]} · ${i[3]} · ${USES[id]}번 사용`}
  if(x.box){S.itemsAt=Date.now();if(x.box.full){boxAt=Date.now();S.itemQ=false}}if(x.box)for(const[id]of ITEMS){const n=x.box.got[id]||0,cur=S.items[id]||0;if(!n&&x.box.full)S.items[id]=0;else if(n&&!cur)S.items[id]=n*USES[id];else if(n>cur)S.items[id]=n;else if(n&&x.box.full&&cur>n*USES[id])S.items[id]=n*USES[id]}
  if(JSON.stringify([S.items,S.itemQ])!==old0)all();return msg};
+const BT=['enc','gain','fight','fate'];
 const KEEP=['base','shop','secret','port','fate',...OUT]; // 주민이 들어가지 않는 노드
 const readMap=m=>{
  if(m.quick){m.nodes={};m.marks={};m.weak=[];m.vis=[]}
  const old=JSON.stringify(S),L=m.L,k=m.k,zone=L===7;if(zone&&lastL!==7&&!m.quick){const q=S.b['7-1'],same=q&&q.run===S.run&&Object.keys(m.nodes).filter(c=>q.n[c]===m.nodes[c]).length>Object.keys(m.nodes).length*.5;if(!same)S.b['7-1']={...fresh(7,1),run:S.run}}if(zone&&m.moved)S.b['7-1']={...fresh(7,1),run:S.run,ap:S.b['7-1']?.ap??4};
- if(S.sample||!zone&&S.run&&L<S.run){S.b={};S.k={};S.items={};S.ai={};if(S.run&&L<S.run){if(!(Date.now()-S.barAt<15e3))S.goldNow=S.est=null;S.gone=[];S.rel=S.relC<=6?rel().map(e=>({i:e.i,...(e.q?{q:e.q}:{}),f:L})):[];if(!S.rel.length)S.relC=null;S.miss=0;S.run=0}S.sample=false;hist=[]}
+ if(S.sample||!zone&&S.run&&L<S.run){S.b={};S.k={};S.items={};S.ai={};S.end=0;S.eg={};if(S.run&&L<S.run){if(!(Date.now()-S.barAt<15e3))S.goldNow=S.est=null;S.gone=[];S.bx=null;S.rel=S.relC<=6?rel().map(e=>({i:e.i,...(e.q?{q:e.q}:{}),f:L})):[];if(!S.rel.length)S.relC=null;S.miss=0;S.run=0}S.sample=false;hist=[]}
  if(!zone&&S.run&&L>S.run)for(const e of rel())if(RL[e.i].s?.k==='zone')e.n=(e.n||0)+L-S.run;
  if(!zone){if(S.run&&L!==S.run)S.items.spring=0;S.run=L}const moved=lastL!==L||S.k[L]!==k;lastL=L;S.k[L]=k;if(moved)S.L=L;const key=L+'-'+k,start=M[L][k].s?.join();let b=S.b[key]||(S.b[key]=fresh(L,k));
- if(m.pos&&m.pos===start&&m.ap>=AP[L]&&b.done.length>1){b=S.b[key]=fresh(L,k);if(L===1){S.items={};S.ai={}}}
+ if(m.pos&&m.pos===start&&m.ap>=AP[L]&&b.done.length>1){b=S.b[key]=fresh(L,k);if(L===1){S.items={};S.ai={};S.end=0;S.eg={}}}
  for(const c in m.marks)m.nodes[c]??='emp';
  if(m.ext){const x=b.ext||(b.ext={c:{},e:{}});for(const c of m.ext.cells)x.c[c]=1;for(const[p,q,v]of m.ext.edges){const i=x.e[p+'|'+q]?p+'|'+q:x.e[q+'|'+p]?q+'|'+p:p+'|'+q,o=x.e[i]||(x.e[i]=[0,0]);if(o[1]>=8){o[0]*=.75;o[1]*=.75}o[0]=+(o[0]+v).toFixed(2);o[1]++}build(key)}
- const a=b.a||(b.a={n:{}}),ai=S.ai||(S.ai={});
+ const pre={...b.n};const a=b.a||(b.a={n:{}}),ai=S.ai||(S.ai={});
  for(const c in m.nodes){let t=m.nodes[c];if(m.marks[c]==='wolf'&&!KEEP.includes(t))t='roam'; // 주민이 차지한 노드는 원래 노드 대신 주민 전투가 된다
   const was=b.n[c];if(m.weak.includes(c)&&was&&was!=='emp'&&was!=='roam')continue;if(a.n[c]!==t){a.n[c]=b.n[c]=t;if(t==='roam'&&c!==m.pos)b.done=b.done.filter(x=>x!==c)}}
  for(const c of m.vis)if(a.n[c]==='roam'&&m.marks[c]!=='wolf')a.n[c]=b.n[c]='emp';
+ if(m.badges){const o=b.bd||{};b.bd={};for(const c in b.n)if(m.badges[c]||o[c]&&!(m.vis.includes(c)&&!BT.includes(b.n[c])))b.bd[c]=m.badges[c]||o[c]}
  for(const c in m.marks)if(m.marks[c]==='wolf'&&G[key].c[c]&&!(b.rs||(b.rs={}))[c])b.rs[c]=b.done.length;
  for(const c in m.marks)if(m.marks[c]==='acorn')(b.m||(b.m={}))[c]=1;for(const c in b.m)if(m.vis.includes(c)&&m.marks[c]!=='acorn'&&++b.m[c]>2)delete b.m[c];
  if(m.roads&&roads(key,m.roads))build(key);
- if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={from:b.pos,to:m.pos,gear:gearNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
+ if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={from:b.pos,to:m.pos,gear:gearNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}if(pre[m.pos]==='ahead'&&S.end===3&&!gotE(NEED[3][0]))(S.eg||(S.eg={})).sent=L;a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
 
  if(a.mv&&m.ap==null&&!a.mv.g&&b.ap!=null){ // 숫자가 가려졌으면 움직인 거리로 계산한다. 다음에 읽히면 그 값으로 바꾼다
   const v=a.mv,[x1,y1]=G[key].c[v.from],[x2,y2]=G[key].c[warpOf(b.n)[v.to]||v.to],d=walk(G[key],v.from,v.to,b.n),j=S.L===L&&res?.path?res.path.findIndex(s=>(s.land||s.to)===v.to):-1,c=d>1?ITEMS.filter(i=>S.items[i[0]]>0&&COV[i[4].cov](Math.abs(x1-x2),Math.abs(y1-y2))):[];
@@ -411,7 +473,7 @@ const readMap=m=>{
  const g0=gearNow;if(m.gear)gearNow=m.gear;
  if(JSON.stringify(S)!==old)all();else if(gearNow!==g0)panel();
 };
-if(window.overlay)window.guide={apPlan:()=>res&&res.path?res.path.map(s=>s.ap):[],apState:()=>{const b=B();return b.hand?'hand':b.a?.ap!=null&&b.a.ap===b.ap?'read':b.a?.mv?.g||b.a&&b.a.ap===null?'calc':'none'},readMap,readBar,sawNames,readSense,doubt:()=>!!S.itemQ,typeAt:k=>B().n[k]};
+if(window.overlay)window.guide={apPlan:()=>res&&res.path?res.path.map(s=>s.ap):[],apState:()=>{const b=B();return b.hand?'hand':b.a?.ap!=null&&b.a.ap===b.ap?'read':b.a?.mv?.g||b.a&&b.a.ap===null?'calc':'none'},readMap,readBar,sawNames,readSense,doubt:()=>!!S.itemQ,typeAt:k=>B().n[k],partList,relState:()=>({n:S.relC,miss:S.miss||0,ask:rel().filter(e=>e.q).length})};
 const up=s=>{for(const k in s.fix||{})if(Object.keys(s.fix[k]).length>5)delete s.fix[k];s.goal??='exit';if(!KEO[s.pre]&&s.pre!=='cn')s.pre='base';for(const k in s.b){const[l,m]=k.split('-');if(!s.b[k].pos&&M[l]?.[m]?.s){s.b[k].pos=M[l][m].s.join();s.b[k].done.push(s.b[k].pos)}}return s};const view=v=>{for(const k of['buff','help']){document.body.classList.toggle(k,v===k);$(k).hidden=v!==k}for(const k of['map','buff','help'])$('t-'+k).setAttribute('aria-pressed',v===k);(document.querySelector('main').scrollTop=0,scrollTo(0,0))};for(const k of['map','buff','help'])$('t-'+k).onclick=()=>view(k);
 const start=d=>{if(ok(d))S=up(d);else try{const s=JSON.parse(localStorage.getItem('blackflow1'));if(ok(s))S=up(s)}catch(e){}all()};
 window.claude?.hot?.snapshot?.(()=>S);
