@@ -1,0 +1,71 @@
+{
+  "name": "blackflow-guide",
+  "productName": "BlackflowGuide",
+  "version": "0.15.7",
+  "description": "명일방주 흑류수해 길잡이 오버레이 (비공식 팬 제작)",
+  "author": "blackflow-guide",
+  "main": "main.js",
+  "dependencies": {
+    "koffi": "3.5.1"
+  },
+  "build": {
+    "appId": "kr.fan.blackflowguide",
+    "productName": "BlackflowGuide",
+    "files": [
+      "LICENSE.txt",
+      "package.json",
+      "bands.bin",
+      "icons.bin",
+      "barread.js",
+      "dock.js",
+      "main.js",
+      "mapread.js",
+      "ocr.js",
+      "scan.js",
+      "sense.js",
+      "winapi.js",
+      "preload.js",
+      "scan-preload.js",
+      "overlay.html",
+      "scan.html",
+      "events.json",
+      "items.json",
+      "maps.json",
+      "marks.json",
+      "nodeinfo.json",
+      "icon.png",
+      "fonts/**",
+      "models/**",
+      "ort/**",
+      "node_modules/@koromix/koffi-win32-x64/**",
+      "!**/*.py",
+      "!node_modules/@koromix/koffi-linux-x64/**",
+      "!node_modules/koffi/doc/**",
+      "!node_modules/koffi/vendor/**"
+    ],
+    "asarUnpack": [
+      "models/**",
+      "ort/**",
+      "fonts/**",
+      "node_modules/@koromix/**"
+    ],
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "win": {
+      "target": "zip",
+      "icon": "icon.png"
+    },
+    "artifactName": "${productName}-${version}.${ext}"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win zip --x64"
+  }
+}

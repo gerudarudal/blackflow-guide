@@ -1,0 +1,66 @@
+// 화면 글자 찾기(검출) + 한국어 읽기(인식) + 소장품 이름 맞추기
+const OCR = (() => {
+  let det, rec, chars, items;
+  const canvas = (w, h) => new OffscreenCanvas(w, h);
+  async function init(base, list, threads) {
+    ort.env.wasm.wasmPaths = base + 'ort/'; ort.env.wasm.numThreads = threads;
+    const get = async f => new Uint8Array(await (await fetch(base + f)).arrayBuffer()), o = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+    det = await ort.InferenceSession.create(await get('models/det.onnx'), o);
+    rec = await ort.InferenceSession.create(await get('models/korean_rec.onnx'), o);
+    chars = [...await (await fetch(base + 'models/chars.json')).json()];
+    items = list.map(i => ({ ...i, j: jamo(clean(i.n)), len: clean(i.n).length }));
+  }
+  const clean = s => s.replace(/[^가-힣0-9A-Za-zαβγ]/g, '');
+  // 글자를 초성·중성·종성으로 나눠 비슷한 글자를 헷갈린 경우를 적게 센다
+  const jamo = s => [...s].flatMap(c => { const n = c.charCodeAt(0) - 0xac00; return n >= 0 && n < 11172 ? ['a' + (n / 588 | 0), 'b' + ((n % 588) / 28 | 0), 'c' + n % 28] : [c.toLowerCase()]; });
+  function dist(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { const q = [i]; let m = i; for (let j = 1; j <= b.length; j++) { q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (q[j] < m) m = q[j]; } if (m > max) return max + 1; p = q; }
+    return p[b.length];
+  }
+  function match(text) {
+    const t = clean(text), j = jamo(t); if (t.length < 2) return null;
+    let best = null, second = 99;
+    for (const it of items) { const max = it.len <= 2 ? 1 : it.len === 3 ? 2 : Math.floor(it.j.length * 0.27), d = dist(j, it.j, max); if (d > max) continue; if (!best || d < best.d) { if (best) second = best.d; best = { it, d }; } else second = Math.min(second, d); }
+    return best && (best.d === 0 || best.d < second) ? best : null;
+  }
+  async function boxes(src, W, H) {
+    const s = Math.min(1, 1280 / W), w = Math.max(32, Math.round(W * s / 32) * 32), h = Math.max(32, Math.round(H * s / 32) * 32);
+    const c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, n = w * h, f = new Float32Array(3 * n), M = [0.485, 0.456, 0.406], S = [0.229, 0.224, 0.225];
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) f[k * n + i] = (d[i * 4 + 2 - k] / 255 - M[k]) / S[k];
+    const p = Object.values(await det.run({ [det.inputNames[0]]: new ort.Tensor('float32', f, [1, 3, h, w]) }))[0].data;
+    const seen = new Uint8Array(n), out = [], st = [];
+    for (let i = 0; i < n; i++) {
+      if (seen[i] || p[i] < 0.3) continue;
+      let x0 = w, x1 = 0, y0 = h, y1 = 0, sum = 0, cnt = 0; st.push(i); seen[i] = 1;
+      while (st.length) { const q = st.pop(), a = q % w, b = q / w | 0; sum += p[q]; cnt++; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b;
+        for (const r of [a > 0 ? q - 1 : -1, a < w - 1 ? q + 1 : -1, b > 0 ? q - w : -1, b < h - 1 ? q + w : -1]) if (r >= 0 && !seen[r] && p[r] >= 0.3) { seen[r] = 1; st.push(r); } }
+      const bw = x1 - x0 + 1, bh = y1 - y0 + 1; if (cnt < 12 || sum / cnt < 0.5 || bh < 4) continue;
+      const g = bw * bh * 1.6 / (2 * (bw + bh)), sx = W / w, sy = H / h;
+      out.push({ x: Math.max(0, (x0 - g) * sx), y: Math.max(0, (y0 - g) * sy), r: Math.min(W, (x1 + 1 + g) * sx), b: Math.min(H, (y1 + 1 + g) * sy) });
+    }
+    return out.map(o => ({ x: o.x, y: o.y, w: o.r - o.x, h: o.b - o.y }));
+  }
+  async function read(src, b) {
+    const h = 64, w = Math.min(900, Math.max(32, Math.ceil(b.w / b.h * h))), c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high'; x.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, f = new Float32Array(w * h); let lo = 255, hi = 0;
+    for (let i = 0; i < f.length; i++) { const v = f[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const k = hi - lo > 30 ? 255 / (hi - lo) : 1; for (let i = 0; i < f.length; i++) f[i] = ((f[i] - lo) * k / 255 - 0.5) / 0.5;
+    const y = (await rec.run({ x: new ort.Tensor('float32', f, [1, 1, h, w]) })).y, [, T, K] = y.dims, a = y.data; let last = 0, s = '';
+    for (let t = 0; t < T; t++) { let m = 0, v = -1; for (let i = 0; i < K; i++) if (a[t * K + i] > v) { v = a[t * K + i]; m = i; } if (m && m !== last) s += chars[m - 1] || ''; last = m; }
+    return s;
+  }
+  // 정해진 이름들 가운데 가장 가까운 것 (r: 허용 비율)
+  const cache = new Map();
+  function nearest(text, names, r) { const j = jamo(clean(text)); if (j.length < 4) return null; let b = null, bd = 99; for (const n of names) { let q = cache.get(n); if (!q) cache.set(n, q = jamo(clean(n))); const max = Math.floor(q.length * r), d = dist(j, q, max); if (d <= max && d < bd) { bd = d; b = n; } } return b; }
+  async function scan(src, W, H) {
+    const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < W * 0.3).slice(0, 80), hits = [], texts = [];
+    const rest = () => new Promise(f => setTimeout(f)); await rest(); let n = 0; // 읽는 도중에도 화면 표시와 위치 확인이 멈추지 않게 한다
+    for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await read(src, b), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); if (m) hits.push({ x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H, n: m.it.n, t: m.it.t, g: m.it.g, k: m.it.k, d: m.it.d }); }
+    return { hits, texts };
+  }
+  return { init, scan, match, nearest, read };
+})();

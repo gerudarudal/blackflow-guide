@@ -1,0 +1,74 @@
+# BlackflowGuide
+
+명일방주 통합 전략 **침몰자의 블랙 플로우(흑류수해)** 길잡이 오버레이예요. 게임 화면을 읽어서 맵과 행동력, 부품을 알아보고, 어디로 가면 좋을지 게임 위에 그려 줍니다.
+
+> 팬이 만든 비공식 도구입니다. Hypergryph, Yostar와 관계가 없으며 승인이나 후원을 받지 않았습니다.
+
+## 하는 일
+
+- **경로 추천**: 남은 행동력으로 갈 수 있는 가장 좋은 길을 계산해 게임 맵 위에 표시
+- **맵 자동 입력**: 노드, 길, 현재 위치, 행동력, 이동 방식을 화면에서 읽음
+- **가공품 안내**: 언제 무엇을 써야 하는지 표시하고 남은 횟수를 셈
+- **소장품과 부품**: 등급 표시, 상자가 넘칠 때 버릴 것 추천
+- **버프 탭**: 가진 소장품의 효과를 한데 모아 보여 줌
+- **이벤트 선택지**: 결과를 선택지 옆에 표시
+
+게임 창 옆에 붙는 길잡이 창과, 클릭이 통과하는 게임 위 표시로 나뉩니다.
+
+## 지원 환경
+
+- Windows 10/11 (64비트)
+- 명일방주 공식 PC 클라이언트, 한국 서버
+
+## 작동 방식
+
+게임 창을 캡처해 내 컴퓨터 안에서만 글자와 그림을 인식합니다. 게임 메모리를 읽거나, 파일을 고치거나, 키보드와 마우스를 대신 누르지 않습니다. 그래도 외부 도구를 쓰는 데 따른 판단과 책임은 사용자에게 있습니다.
+
+## 실행
+
+[Node.js](https://nodejs.org)가 필요합니다.
+
+```
+cd overlay
+npm install
+npm start
+```
+
+배포용 압축 파일은 `npm run dist`로 만들고, 결과는 `overlay/dist`에 생깁니다.
+
+## 화면 고치기
+
+길잡이 화면(`overlay/overlay.html`)은 만들어지는 파일이라 직접 고치지 않습니다. `page.html`, `solver.js`, `overlay/make.py`, `overlay/skin.py`를 고친 뒤 다시 만드세요. Python 3와 Pillow가 필요합니다.
+
+```
+pip install pillow
+python build.py
+cd overlay
+python make.py
+```
+
+| 파일 | 하는 일 |
+|---|---|
+| `page.html` | 길잡이의 데이터와 동작 |
+| `solver.js` | 경로 계산 |
+| `maps.json`, `overlay/maps.json` | 층별 맵 모양. 둘을 함께 고쳐야 함 |
+| `overlay/main.js`, `winapi.js`, `dock.js` | 창 관리와 게임 창 따라가기 |
+| `overlay/scan.js` | 화면 캡처와 게임 위 표시 |
+| `overlay/ocr.js`, `mapread.js`, `barread.js`, `sense.js` | 글자, 맵, 아래쪽 막대, 이벤트 인식 |
+| `overlay/*_src.py` | 소장품, 등급, 이벤트 원본 데이터 |
+
+## 알려진 한계
+
+- 한국 서버 PC 클라이언트 화면에 맞춰져 있어 다른 서버나 앱플레이어는 확인하지 않았습니다.
+- 맵 자료 일부는 실제 화면과 대조하지 못했습니다. 화면에 보이는 길과 다르면 앱이 화면을 우선합니다.
+- 비밀통로는 밟는 순간 반대편으로 옮겨지는 것으로 계산합니다. 짝이 되는 통로가 화면에 보여야 경로에 넣습니다.
+
+## 출처
+
+- 맵 구조: [arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) (MIT)
+- 노드 가치와 부품, 소장품 등급: Team Keo 공략 영상
+- 이름과 효과: [테라 아카이브](https://terra-archive.net)
+- 글자 인식: PaddleOCR PP-OCRv4, EasyOCR korean_g2 (Apache 2.0), ONNX Runtime Web (MIT)
+- 글꼴: Pretendard, Barlow Condensed (SIL OFL 1.1)
+
+자세한 고지는 [`overlay/LICENSE.txt`](overlay/LICENSE.txt)에 있습니다. 게임의 이름, 용어, 그림에 대한 권리는 Hypergryph와 각 권리자에게 있습니다. 아이콘 인식용 데이터(`icons.bin`, `bands.bin`, `marks.json`)는 게임 그림에서 만든 것입니다.
