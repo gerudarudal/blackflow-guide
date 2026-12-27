@@ -150,11 +150,12 @@ const MAPREAD = (() => {
     let best = null; for (const u of us) for (const th of [170, 205, 130]) { const r = digitsAt(I, t, u, inPanel, th); if (r && (!best || r.v > best.v + (r.n < best.n ? 0.12 : 0))) best = r; if (best && best.v > 0.95) return best.s; } return best && best.v > 0.8 ? best.s : null;
   }
   function digitsAt(I, t, u, inPanel, th) {
-    const x0 = Math.round(t.x + ((inPanel ? 2 : -10) - 26) * u), y0 = Math.round(t.y + ((inPanel ? 32 : 38.5) - 22) * u), w = Math.round(52 * u), h = Math.round(44 * u), on = new Uint8Array(w * h), id = new Int16Array(w * h), box = [];
+    const x0 = Math.round(t.x + ((inPanel ? 2 : -10) - 26) * u), y0 = Math.round(t.y + ((inPanel ? 32 : 38.5) - 22) * u), w = Math.round((inPanel ? 58 : 60) * u), h = Math.round(44 * u), on = new Uint8Array(w * h), id = new Int16Array(w * h), box = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) on[y * w + x] = lum(I, x0 + x, y0 + y) > th ? 1 : 0;
     for (let i = 0; i < w * h; i++) if (on[i] && !id[i]) { const n = box.length + 1, b = { n, x: w, y: h, r: 0, b: 0, c: 0 }, st = [i]; id[i] = n; while (st.length) { const q = st.pop(), a = q % w, e = q / w | 0; b.c++; b.x = Math.min(b.x, a); b.r = Math.max(b.r, a); b.y = Math.min(b.y, e); b.b = Math.max(b.b, e); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = a + dx, Y = e + dy, k = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && on[k] && !id[k]) { id[k] = n; st.push(k); } } } box.push(b); }
     // 글자 높이는 배율 1에서 약 33, 화면 가장자리에 잘린 조각은 뺀다
-    const ds = box.filter(b => { const bh = b.b - b.y + 1; return bh > 25 * u && bh < 39 * u && b.r - b.x < 28 * u && b.y > 0 && b.b < h - 1 && b.x > 0 && b.r < w - 1; }).sort((a, b) => a.x - b.x); if (!ds.length || ds.length > 2) return null; let s = '', low = 1;
+    const ds = box.filter(b => { const bh = b.b - b.y + 1; return bh > 25 * u && bh < 39 * u && b.r - b.x < 28 * u && b.y > 0 && b.b < h - 1 && b.x > 0 && b.r < w - 1; }).sort((a, b) => a.x - b.x); if (box.some(b => b.r >= w - 1 && b.x < 48 * u && b.b - b.y + 1 > 25 * u)) return null; // 숫자가 잘렸으면 나머지만 읽지 않는다
+    if (!ds.length || ds.length > 2) return null; let s = '', low = 1;
     for (const b of ds) { const bw = b.r - b.x + 1, bh = b.b - b.y + 1; const v = []; for (let j = 0; j < 16; j++) for (let i = 0; i < 12; i++) { let c = 0; for (let q = 0; q < 16; q++) { const X = b.x + ((i + (q % 4 + 0.5) / 4) / 12 * bw | 0), Y = b.y + ((j + ((q >> 2) + 0.5) / 4) / 16 * bh | 0); if (id[Y * w + X] === b.n) c++; } v.push(c); }
       let top = '', bs = 0; for (const d in marks.digit) { if ((d === '1') !== bw / bh < 0.45) continue; const c = corr(v, marks.digit[d]); if (c > bs) { bs = c; top = d; } } low = Math.min(low, bs); s += top; }
     return +s <= 20 ? { s: +s, v: low, n: ds.length } : null;
@@ -173,6 +174,6 @@ const MAPREAD = (() => {
   }
   // 노드 이름 한 글자의 폭(화면 높이에 대한 비율). 순서 번호를 이름 바로 앞에 붙일 때 쓴다
   function glyph(texts, W, H) { const v = []; for (const t of texts) { if (!t.w || t.y < H * 0.06 || t.y > H * 0.87 || t.x > W * 0.7) continue; const n = pick(t.s, Object.values(NODES), 0.2); if (!n || n === NODES.end || n === NODES.boss || n === NODES.trail || n.replace(/ /g, '').length < 4) continue; v.push((t.w - t.h * 0.42) / (n.replace(/ /g, '').length + 0.3 * (n.split(' ').length - 1)) / H); } return v.length ? v.sort((a, b) => a - b)[v.length >> 1] : 0; }
-  return { init, read, ap, apAt, where, glyph, gear };
+  return { person, init, read, ap, apAt, where, glyph, gear };
 })();
 if (typeof module !== 'undefined') module.exports = MAPREAD;

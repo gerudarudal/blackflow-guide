@@ -13,6 +13,7 @@
 - **버프 탭**: 가진 소장품의 효과를 한데 모아 보여 줌
 - **이벤트 선택지**: 결과를 선택지 옆에 표시
 - **목표 엔딩**: 강제 재가동, 차원 재구축, 얽힘·조화 가운데 고르면 필요한 재료와 노드를 거치는 길로 안내
+- **각뿔런**: 1층 상점까지 전투 없이 가는 길과 할 일을 안내하고, 투자한 각뿔과 판 수를 셈. 클릭은 직접 함
 - **인식 기록**: 획득, 소모, 각뿔처럼 읽은 내용을 차례로 보여 줌
 - **전체화면**: 게임이 화면을 꽉 채우면 가장자리 손잡이(또는 F8)로 길잡이 창을 열고 닫기
 
@@ -84,7 +85,9 @@ python make.py
 ## 출처
 
 - 맵 구조: [arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) (MIT)
-- 노드 가치와 부품, 소장품 등급: Team Keo 공략 영상
+- 노드 가치와 부품 30개, 소장품 59개의 등급: [Team Keo](https://www.youtube.com/@Team_Keo) 공략 영상
+- 나머지 소장품 180개의 등급: 이 앱에서 비슷한 효과를 기준으로 추정한 값. Team Keo의 평가가 아니며 앱에서 테두리만 있는 표시로 구분함
+- 각뿔런 방법: [절인것 님의 글](https://arca.live/b/arknights/193361521)
 - 이름과 효과: [테라 아카이브](https://terra-archive.net)
 - 글자 인식: PaddleOCR PP-OCRv4, EasyOCR korean_g2 (Apache 2.0), ONNX Runtime Web (MIT)
 - 글꼴: Pretendard, Barlow Condensed (SIL OFL 1.1)

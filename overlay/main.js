@@ -224,7 +224,7 @@ else {
     if (what === 'hide') { self = false; if (wide) setOpen(false); else win.minimize(); } else if (what === 'quit') app.quit();
     else if (what === 'compact') setCompact(!cfg.compact); else if (what === 'dock') setDock(!cfg.dock); else if (what === 'tier') setTier(!cfg.tier);
     else if (what === 'floor') { floor = clamp(Number(v) || 1, 1, 6); feed(); }
-    else if (what === 'route' || what === 'hint' || what === 'ask' || what === 'drop' || what === 'flow') { if (what !== 'drop') kept[what] = v; if (alive(scan)) scan.webContents.send(what, v); }
+    else if (what === 'route' || what === 'hint' || what === 'ask' || what === 'drop' || what === 'flow' || what === 'farm') { if (what !== 'drop') kept[what] = v; if (alive(scan)) scan.webContents.send(what, v); }
     else if (what === 'size') { cfg.size = clamp(Number(v) || 1, 0.7, 1.5); const f = !docked; layout(); if (f && !docked && !win.isMinimized()) { const s = cfg[slot()]; apply(floating(s), ratio(area(display(s)))); } push(); later(); }
     else if (what === 'opacity') { cfg.opacity = clamp(Number(v) || 1, 0.35, 1); win.setOpacity(cfg.opacity); later(); }
     else if (what === 'windows') { let l = []; try { l = api ? api.list(process.pid).map(w => ({ t: w.t, c: w.c })) : []; } catch (x) { log('list', x); } win.webContents.send('windows', l); }

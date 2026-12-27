@@ -43,6 +43,14 @@ const OCR = (() => {
     }
     return out.map(o => ({ x: o.x, y: o.y, w: o.r - o.x, h: o.b - o.y }));
   }
+  // 앞서 읽은 자리의 그림이 그대로면 그 글자를 다시 쓴다
+  let memo = []; const mc = canvas(48, 12), mx = mc.getContext('2d', { willReadFrequently: true });
+  async function again(src, b, next) {
+    mx.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, 48, 12); const d = mx.getImageData(0, 0, 48, 12).data, g = new Uint8Array(576); for (let i = 0; i < 576; i++) g[i] = (d[i * 4] * 3 + d[i * 4 + 1] * 6 + d[i * 4 + 2]) / 10;
+    const t = b.h * 0.12 + 1, o = memo.find(m => Math.abs(m.x - b.x) < t && Math.abs(m.y - b.y) < t && Math.abs(m.w - b.w) < t * 1.5 && Math.abs(m.h - b.h) < t); let s = null;
+    if (o && o.n < 12) { let a = 0, mxd = 0; for (let i = 0; i < 576; i++) { const e = Math.abs(o.g[i] - g[i]); a += e; if (e > mxd) mxd = e; } if (a / 576 < 3 && mxd < 26) s = o.s; }
+    if (s === null) next.push({ x: b.x, y: b.y, w: b.w, h: b.h, g, s: s = await read(src, b), n: 0 }); else next.push({ ...o, n: o.n + 1 }); return s;
+  }
   async function read(src, b) {
     const h = 64, w = Math.min(900, Math.max(32, Math.ceil(b.w / b.h * h))), c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true });
     x.imageSmoothingQuality = 'high'; x.drawImage(src, b.x, b.y, b.w, b.h, 0, 0, w, h);
@@ -63,8 +71,8 @@ const OCR = (() => {
   }
   async function scan(src, W, H) {
     const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < W * 0.3).slice(0, 80), hits = [], texts = [], L = [];
-    const rest = () => new Promise(f => setTimeout(f)); await rest(); let n = 0; // 읽는 도중에도 화면 표시와 위치 확인이 멈추지 않게 한다
-    for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await read(src, b), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); L.push({ b, s, m }); } join(L);
+    const rest = () => new Promise(f => setTimeout(f)); await rest(); let n = 0; const next = []; // 읽는 도중에도 화면 표시와 위치 확인이 멈추지 않게 한다
+    for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await again(src, b, next), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); L.push({ b, s, m }); } memo = next; join(L);
     for (const { b, m } of L) if (m) hits.push({ x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H, n: m.it.n, t: m.it.t, g: m.it.g, k: m.it.k, d: m.it.d });
     return { hits, texts };
   }

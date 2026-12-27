@@ -36,7 +36,20 @@ const SENSE = (() => {
     return e || out.length > 1 ? out : null;
   }
   const broke = (T, W, H) => has(T, /가공품이파괴/, t => t.x > W * 0.75 && t.y < H * 0.4) || has(T, /파괴$/, t => t.x > W * 0.8 && t.y < H * 0.4);
-  const read = (T, hits, W, H, hot) => { const o = {}, e = event(T, W, H), g = gain(T, W, H), s = shop(T, W, H), b = box(T, hits, W, H); if (e) o.event = e; if (g) o.gain = g; if (s) o.shop = s; if (b) o.box = b; if (!g && !s && !b) { const p = spare(T, hits, W, H, e, hot); if (p) o.spare = p; } if (broke(T, W, H)) o.broke = true; return o; };
+  // 각뿔런: 새 판의 분대·모집 화면, 상점의 투자 화면, 첫 화면에 적힌 잔액을 읽는다
+  const flat = t => t.s.replace(/\s/g, ''), num = s => { const m = /(\d{1,3})$/.exec(s.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1')); return m ? +m[1] : null; };
+  function farm(T, W, H) {
+    const top = T.find(t => t.y < H * 0.09 && t.x > W * 0.4 && t.x < W * 0.64 && /^(분대선택|모집조합선택)$/.test(flat(t))), o = {};
+    if (top) { if (/모집/.test(flat(top))) return { fresh: 'recruit' }; if (T.filter(t => /분대$/.test(flat(t)) && t !== top).length < 2) return null; const p = T.find(t => /^개.자분대$/.test(flat(t))); return { fresh: 'squad', ...(p ? { pick: [p.x / W, p.y / H] } : {}) }; }
+    const inv = T.find(t => /(미래.위한|래.위한|위한)[투두]자$/.test(flat(t)) && flat(t).length < 14); if (!inv) return null;
+    const digit = (t, f) => { const l = T.filter(q => q !== t && /^[\dOol|I]{1,3}$/.test(flat(q)) && f((q.x - t.x) / W, (q.y - t.y) / H)); l.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y)); return l.length ? num(flat(l[0])) : null; };
+    const b = T.find(t => /^현.[잔진]액\d{0,3}$/.test(flat(t))), a = T.find(t => /^역.누적$|^역대누.$/.test(flat(t)));
+    if (b) { const v = /\d$/.test(flat(b)) ? num(flat(b)) : digit(b, (x, y) => x > 0.01 && x < 0.12 && Math.abs(y) < 0.025 || Math.abs(x) < 0.06 && y > 0.02 && y < 0.1); if (v !== null) o.bal = v; }
+    if (a) { const v = digit(a, (x, y) => Math.abs(x) < 0.05 && y > 0.02 && y < 0.12); if (v !== null) o.tot = v; o.at = 'list'; return o; }
+    if (b || has(T, /[투두]자입구|[투두]자제한/)) { o.at = 'shop'; if (has(T, /^[투두]자제한$|기능사용.가/)) o.lim = true; return o; }
+    if (!has(T, /정기작전|실천자목록|계속탐험|탐험시작/)) return null; o.at = 'home'; const v = digit(inv, (x, y) => Math.abs(x) < 0.08 && y > 0.015 && y < 0.07); if (v !== null) o.bal = v; return o;
+  }
+  const read = (T, hits, W, H, hot) => { const o = {}, fm = farm(T, W, H); if (fm) o.farm = fm; const e = event(T, W, H), g = gain(T, W, H), s = shop(T, W, H), b = box(T, hits, W, H); if (e) o.event = e; if (g) o.gain = g; if (s) o.shop = s; if (b) o.box = b; if (!g && !s && !b) { const p = spare(T, hits, W, H, e, hot); if (p) o.spare = p; } if (broke(T, W, H)) o.broke = true; return o; };
   return { init, read };
 })();
 if (typeof module !== 'undefined') module.exports = SENSE;

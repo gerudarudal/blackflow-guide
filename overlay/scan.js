@@ -6,6 +6,10 @@ let barSig = '', map = null, route = null, hint = null, ref = null;
 let cur = null, on = false, ready = false, stream, prev, still = 0, done = false, busy = false, floor = 1, last = [], idle = 0, black = 0, sent = '';
 const say = (k, x) => window.scan.send(k, x);
 const small = new OffscreenCanvas(64, 36), sx = small.getContext('2d', { willReadFrequently: true });
+// 새 화면이 왔을 때만 한 번 줄여 두고, 움직임 확인은 모두 이것으로 한다
+let thumb = null, thumbAt = -1; const peek = r => { const n = v.getVideoPlaybackQuality().totalVideoFrames; if (n !== thumbAt || !thumb) { sx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, 64, 36); thumb = sx.getImageData(0, 0, 64, 36).data; thumbAt = n; } return thumb; };
+// 마지막으로 읽은 화면과 거의 같으면 다시 읽는 간격을 늘린다
+let readD = null, readKey = '', recheck = false; const same = d => { if (!readD) return false; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - readD[i]) + Math.abs(d[i + 1] - readD[i + 1]) + Math.abs(d[i + 2] - readD[i + 2]) > 36) return false; return true; };
 const tier = t => t.includes('|') ? t.split('|')[floor > 3 ? 1 : 0] : t;
 function draw() {
   const W = innerWidth, H = innerHeight;
@@ -33,10 +37,14 @@ $id('card').onclick = shut;
 // 이벤트 선택지 옆에 결과를 적는다
 let drops = [], spareAt = 0;
 function tags() { const cost = o => /가공품 1개를 쓰고/.test(o.r), L = evt ? evt.o : [], opt = drops.find(o => o.opt), of = o => { if (!cost(o)) return null; const e = Math.min(1, ...L.filter(q => q.y > o.y + 0.02).map(q => q.y)); return drops.find(q => q.say && q.y > o.y && q.y < e); }, put = new Set(L.map(of)); // 선택지마다 내야 하는 가공품이 정해져 있으면 그 선택지 옆에 바로 적는다
-  const dr = drops.filter(o => !o.opt && !put.has(o)).map(o => { const e = el('div', o.t); e.className = 'drop'; if (o.c) e.style.background = o.c; e.style.fontSize = Math.max(11, innerHeight * 0.019) + 'px'; e.style.left = o.x * innerWidth + 'px'; e.style.top = (o.y + 0.03) * innerHeight + 'px'; return e; }); $id('e').replaceChildren(...dr, ...L.map(o => { const u = of(o), e = el('div', u ? u.say : (goal && goal.pick.includes(o.n) ? `★ 엔딩 ${goal.n} ${goal.name}: 이걸 고르세요. ` : '') + ({ '!': '⚔ ', '?': '? ' }[o.k] || '') + o.r + (opt && /가공품 1개를 쓰고/.test(o.r) ? `. 추천: ${opt.t}` : '')); if (u && u.best) e.className = 'best'; e.style.setProperty('--c', u ? (u.best ? '#4ade80' : '#8a9097') : { '!': '#ff5a47', '+': '#4ade80', '-': '#ffb300', '?': '#b99aff', '.': '#8a9097' }[o.k]); e.style.fontSize = Math.max(11, innerHeight * 0.0195) + 'px'; e.style.left = (o.x > 0.74 ? 0.672 : 0.605) * innerWidth + 'px'; e.style.top = o.y * innerHeight + 'px'; return e; })); }
+  const dr = drops.filter(o => !o.opt && !put.has(o)).map(o => { const e = el('div', o.t); e.className = 'drop'; if (o.c) e.style.background = o.c; e.style.fontSize = Math.max(11, innerHeight * 0.019) + 'px'; e.style.left = o.x * innerWidth + 'px'; e.style.top = (o.y + 0.03) * innerHeight + 'px'; return e; }); $id('e').replaceChildren(...dr, ...L.map(o => { const u = of(o), e = el('div', u ? u.say : (goal && goal.pick.includes(o.n) ? `★ 엔딩 ${goal.n} ${goal.name}: 이걸 고르세요. ` : '') + ({ '!': '⚔ ', '?': '? ' }[o.k] || '') + o.r + (opt && /가공품 1개를 쓰고/.test(o.r) ? `. 추천: ${opt.t}` : '')); if (u && u.best) e.className = 'best'; e.style.setProperty('--c', u ? (u.best ? '#4ade80' : '#8a9097') : { '!': '#ff5a47', '+': '#4ade80', '-': '#ffb300', '?': '#f5f6f7', '.': '#8a9097' }[o.k]); e.style.fontSize = Math.max(11, innerHeight * 0.0195) + 'px'; e.style.left = (o.x > 0.74 ? 0.672 : 0.605) * innerWidth + 'px'; e.style.top = o.y * innerHeight + 'px'; return e; })); }
+// 각뿔런 안내: 고를 분대, 입금이 끝났을 때, 맵에서 할 일
+let farm = null, farmAt = null; function guide() { const l = []; if (farm && farm.on) { if (farmAt && farmAt.pick) l.push(['각뿔런은 이 분대', farmAt.pick[0], farmAt.pick[1] - 0.045]); else if (farmAt && farmAt.fresh === 'recruit') l.push(['아무거나 고르고 모집은 포기하세요', 0.5, 0.2]); else if (farmAt && farmAt.lim) l.push(['입금 끝! 나가서 탐험을 포기하고 다시 시작하세요', 0.63, 0.775]); else if (farm.say && map && !map.panel && !evt) l.push([farm.say, 0.5, 0.135]); }
+  $id('f').replaceChildren(...l.map(([t, x, y]) => { const e = el('div', t); e.style.left = x * innerWidth + 'px'; e.style.top = y * innerHeight + 'px'; e.style.fontSize = Math.max(12, innerHeight * 0.021) + 'px'; return e; })); }
+window.scan.on('farm', x => { farm = x; guide(); });
 // 게임 맵 위에 추천 경로를 그린다. 읽은 맵과 경로의 맵이 같을 때만 그린다
 function paint() {
-  marks();
+  marks(); guide();
   const m = document.getElementById('m'), ok = map && route && route.L === map.L && route.k === map.k && route.from === map.pos && route.steps.length; beam = null; if (!ok) { m.replaceChildren(); if (!raf) raf = requestAnimationFrame(glow); return; }
   const W = innerWidth, H = innerHeight, g = map.geo, p = g.py * H, at = k => { const [x, y] = k.split(',').map(Number); return [(g.ox + x * g.px) * W, (g.oy - y * g.py) * H]; }, right = map.panel ? W * 0.72 : W, vis = ([x, y]) => x > 0 && x < right && y > H * 0.06 && y < H * 0.93;
   // 적 경로처럼 흐르는 주황 레이저. 선은 캔버스에, 번호와 이름표는 그 위에 그린다
@@ -44,7 +52,8 @@ function paint() {
   route.steps.forEach((s, i) => { const b = at(s.to), d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const low = (k, up) => up && map.nodes[k] && map.nodes[k] !== 'emp' ? (big(k) ? 0.46 : 0.33) * p : rad(k), dn = (b[1] - a[1]) / d; segs.push({ a, b, d, ra: i ? low(ka, dn > 0.5) : p * 0.12, rb: low(s.to, dn < -0.5), it: s.it });
     (seen[s.to] ||= []).push(i + 1); a = b; ka = s.to;
     if (s.land) { const c = at(s.land), e = Math.hypot(c[0] - b[0], c[1] - b[1]) || 1; segs.push({ a: b, b: c, d: e, ra: low(s.to, (c[1] - b[1]) / e > 0.5), rb: low(s.land, (c[1] - b[1]) / e < -0.5), it: true }); a = c; ka = s.land; (seen[ka] ||= []).push(i + 1); } });
-  beam = { segs, p, z: H / 720, right, top: H * 0.06, bottom: H * 0.93 }; if (!raf) raf = requestAnimationFrame(glow);
+  const ex = p * 0.12 + 14 * H / 720, bx0 = Math.max(0, Math.floor(Math.min(...segs.flatMap(s => [s.a[0], s.b[0]])) - ex)), by0 = Math.max(0, Math.floor(Math.min(...segs.flatMap(s => [s.a[1], s.b[1]])) - ex)), bx1 = Math.min(W, Math.ceil(Math.max(...segs.flatMap(s => [s.a[0], s.b[0]])) + ex)), by1 = Math.min(H, Math.ceil(Math.max(...segs.flatMap(s => [s.a[1], s.b[1]])) + ex));
+  beam = { box: [bx0, by0, Math.max(1, bx1 - bx0), Math.max(1, by1 - by0)], base: null, segs, p, z: H / 720, right, top: H * 0.06, bottom: H * 0.93 }; if (!raf) raf = requestAnimationFrame(glow);
   // 순서 번호는 게임이 적어 둔 노드 이름 바로 앞에 이름표처럼 붙인다. 이름이 없는 빈칸은 바로 아래에 둔다
   for (const k in seen) { const [x, y] = at(k), n = seen[k], first = route.steps[0].to === k, q = Math.min(p, H * 0.135), r = Math.max(rad(k), p * 0.2) + q * 0.03; if (!vis([x, y])) continue;
     const t = map.nodes[k], end = ['end', 'boss', 'trail'].includes(t), nm = !t || t === 'emp' ? '' : info[t]?.[0] || '', cw = (g.ch * H || 0.0101 * H + 0.046 * p) * (end ? 1.36 : 1), lw = nm.replace(/[ ']/g, '').length * cw + (nm.split(' ').length - 1) * cw * 0.3;
@@ -52,19 +61,21 @@ function paint() {
     // 다음 칸 조준 표시: 노드를 가운데 둔 정사각형. 노드에만 딱 맞추고 번호와 이름은 바로 아래에 닿지 않게 둔다
     const R = p * (big(k) ? 0.31 : nm ? 0.215 : 0.13), cy = Math.min(y, by - q * 0.024 - R); if (first) { const l = R * 0.3, D = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => `M${x + u * R} ${cy + v * (R - l)}V${cy + v * R}H${x + u * (R - l)}`).join(''); h += `<path d="${D}" style="stroke-linejoin:miter" stroke="#0f1011" stroke-width="${q * 0.05}"/><path d="${D}" style="stroke-linejoin:miter" stroke="${OR}" stroke-width="${q * 0.026}"/>`; }
     h += `<path d="M${bx} ${by}H${bx + bw - c}L${bx + bw} ${by + c}V${by + z}H${bx}Z" style="fill:${first ? OR : '#0f1011'}" stroke="${first ? '#0f1011' : OR}" stroke-width="${Math.max(1.4, z * 0.07)}"/><text style="fill:${first ? '#0f1011' : '#fff'}" x="${bx + bw / 2}" y="${by + z * 0.83}" font-size="${z * 0.94}">${n.join('·')}</text>`;
-    const st = route.steps[n[0] - 1]; if (st.to === k && (st.it && st.name || st.end)) { const f = Math.max(12, H * 0.017), t = [st.it && st.name ? String(st.name).replace(/[<&']/g, '') + ' 사용' : '', st.end ? '엔딩 ' + st.end + (goal && goal.name ? ' ' + goal.name : '') : ''].filter(Boolean).join(' · '), w = t.replace(/ /g, '').length * f * 0.92 + (t.split(' ').length - 1) * f * 0.3 + f, hh = f * 1.6, ty = Math.max(H * 0.065, (first ? cy - R : y - r) - f * 0.35 - hh); h += `<rect x="${x - w / 2}" y="${ty}" width="${w}" height="${hh}" fill="${st.end ? '#b99aff' : OR}" stroke="#0f1011" stroke-width="${f * 0.12}"/><text class="t" style="fill:#0f1011;stroke:none" x="${x}" y="${ty + hh * 0.72}" font-size="${f}">${t}</text>`; } }
+    const st = route.steps[n[0] - 1]; if (st.to === k && (st.it && st.name || st.end)) { const f = Math.max(12, H * 0.017), t = [st.it && st.name ? String(st.name).replace(/[<&']/g, '') + ' 사용' : '', st.end ? '엔딩 ' + st.end + (goal && goal.name ? ' ' + goal.name : '') : ''].filter(Boolean).join(' · '), w = t.replace(/ /g, '').length * f * 0.92 + (t.split(' ').length - 1) * f * 0.3 + f, hh = f * 1.6, ty = Math.max(H * 0.065, (first ? cy - R : y - r) - f * 0.35 - hh); h += `<rect x="${x - w / 2}" y="${ty}" width="${w}" height="${hh}" fill="${st.end ? '#f5f6f7' : OR}" stroke="#0f1011" stroke-width="${f * 0.12}"/><text class="t" style="fill:#0f1011;stroke:none" x="${x}" y="${ty + hh * 0.72}" font-size="${f}">${t}</text>`; } }
   m.innerHTML = h;
 }
 let beam = null, raf = 0, lastT = 0, flow = true;
 function glow(t) {
-  const c = document.getElementById('l'), g = c.getContext('2d'); if (!beam) { raf = 0; c.width = c.width; return; } raf = requestAnimationFrame(glow); if (t - lastT < 30) return; lastT = t; // 초당 30번이면 충분하다
-  const q = devicePixelRatio || 1, W = Math.round(innerWidth * q), H = Math.round(innerHeight * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } g.setTransform(q, 0, 0, q, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
-  const { segs, p, z } = beam; g.save(); g.beginPath(); g.rect(0, beam.top, beam.right, beam.bottom - beam.top); g.clip();
+  const c = document.getElementById('l'); if (!beam) { raf = 0; c.width = c.width; return; } raf = requestAnimationFrame(glow); if (t - lastT < 30 || veil || !flow && beam.base) return; lastT = t; // 초당 30번이면 충분하다. 감춰 둔 동안에는 그리지 않는다
+  const q = Math.min(devicePixelRatio || 1, 1440 / innerHeight), [X0, Y0, BW, BH] = beam.box, W = Math.round(BW * q), H = Math.round(BH * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } if (c.dataset.b !== beam.box.join()) { c.dataset.b = beam.box.join(); Object.assign(c.style, { left: X0 + 'px', top: Y0 + 'px', width: BW + 'px', height: BH + 'px' }); }
+  const { segs, p, z } = beam, clipTo = k => { k.setTransform(q, 0, 0, q, -X0 * q, -Y0 * q); k.beginPath(); k.rect(0, beam.top, beam.right, beam.bottom - beam.top); k.clip(); }; let g = c.getContext('2d'); const main = g;
   let L = 0; for (const s of segs) { s.s = L; L += s.d; } const pt = (s, v) => [s.a[0] + (s.b[0] - s.a[0]) * v / s.d, s.a[1] + (s.b[1] - s.a[1]) * v / s.d];
   // 구간 [x, y]를 노드 그림을 비켜 가며 긋는다. 밝기는 op(위치)로 정하고, 굵기는 맵 확대와 상관없이 화면 크기에만 맞춘다
   const part = (x, y, w, rgb, op) => { for (const s of segs) { const f = Math.max(x - s.s, s.ra), e = Math.min(y - s.s, s.d - s.rb); if (e <= f) continue; const A = pt(s, f), B = pt(s, e), gr = g.createLinearGradient(...A, ...B); for (let i = 0; i <= 4; i++) gr.addColorStop(i / 4, `rgba(${rgb},${op(s.s + f + (e - f) * i / 4).toFixed(3)})`); g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineWidth = w; g.strokeStyle = gr; g.stroke(); } };
-  g.lineCap = 'round'; for (const [w, o] of [[11, 0.05], [8, 0.07], [5.5, 0.1], [3.6, 0.16]]) part(0, L, w * z, '255,96,20', () => o);
-  for (const s of segs) { if (s.d <= s.ra + s.rb) continue; g.setLineDash(s.it ? [7 * z, 6 * z] : []); g.beginPath(); g.moveTo(...pt(s, s.ra)); g.lineTo(...pt(s, s.d - s.rb)); g.lineWidth = 1.5 * z; g.strokeStyle = 'rgba(255,150,84,.85)'; g.stroke(); } g.setLineDash([]);
+  // 움직이지 않는 바탕 선은 한 번만 그려 두고 다시 쓴다
+  if (!beam.base) { const b = new OffscreenCanvas(W, H); g = b.getContext('2d'); clipTo(g); g.lineCap = 'round'; for (const [w, o] of [[11, 0.05], [8, 0.07], [5.5, 0.1], [3.6, 0.16]]) part(0, L, w * z, '255,96,20', () => o);
+  for (const s of segs) { if (s.d <= s.ra + s.rb) continue; g.setLineDash(s.it ? [7 * z, 6 * z] : []); g.beginPath(); g.moveTo(...pt(s, s.ra)); g.lineTo(...pt(s, s.d - s.rb)); g.lineWidth = 1.5 * z; g.strokeStyle = 'rgba(255,150,84,.85)'; g.stroke(); } beam.base = b; g = main; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(beam.base, 0, 0); g.save(); clipTo(g); g.lineCap = 'round';
   const tail = Math.max(p * 1.2, 130 * z), span = L + tail, n = Math.max(1, Math.round(L / Math.max(p * 3, 330 * z))), v = Math.max(p * 1.9, 210 * z) / 1000;
   for (let i = 0; i < n; i++) { const head = flow ? (t * v + i * span / n) % span : -1e6, o = k => x => k * Math.max(0, Math.min(1, 1 - (head - x) / tail)) ** 1.7;
     for (const [w, k] of [[14, 0.1], [10, 0.16], [7, 0.26], [4.4, 0.55]]) part(head - tail, head, w * z, '255,90,16', o(k)); part(head - tail * 0.55, head, 2.6 * z, '255,214,150', x => Math.max(0, 1 - (head - x) / (tail * 0.55))); part(head - tail * 0.2, head, 2 * z, '255,255,255', x => Math.max(0, 1 - (head - x) / (tail * 0.2))); }
@@ -72,13 +83,13 @@ function glow(t) {
 }
 const unmap = () => { shot0 = null; if (map) { map = null; paint(); } lift(); };
 // ---------- 맵이 움직이는 동안: 표시를 바로 감추고, 멈추면 글자를 읽지 않고 그림만으로 다시 맞춘다 ----------
-let shot0 = null, veil = 0, down = false, upAt = 0, calm = 0, prevW = null, guess = null, tries = 0; const tc = new OffscreenCanvas(TRACK.W, TRACK.H), tx = tc.getContext('2d', { willReadFrequently: true });
+let seenW = -1, shot0 = null, veil = 0, down = false, upAt = 0, calm = 0, prevW = null, guess = null, tries = 0; const tc = new OffscreenCanvas(TRACK.W, TRACK.H), tx = tc.getContext('2d', { willReadFrequently: true });
 const tiny = (src, ...a) => { tx.drawImage(src, ...a, 0, 0, TRACK.W, TRACK.H); return TRACK.gray(tx.getImageData(0, 0, TRACK.W, TRACK.H).data); };
 const lift = () => { if (!veil) return; veil = 0; document.body.classList.remove('veil'); areas(); }, hide = () => { if (!map || !shot0) return; if (!veil) { document.body.classList.add('veil'); if (!$id('card').hidden) shut(); } veil = performance.now(); calm = 0; guess = null; tries = 0; areas(); };
 window.scan.on('press', x => { down = !!x; upAt = performance.now(); if (x) hide(); });
 function watch() {
   if (!on || !map || !shot0 || !stream || v.readyState < 2) return; const r = region(v.videoWidth, v.videoHeight); if (!r) return; const now = performance.now();
-  sx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, 64, 36); const d = sx.getImageData(0, 0, 64, 36).data, step = prevW ? diffOf(d, prevW) : 9; prevW = d;
+  const n = v.getVideoPlaybackQuality().totalVideoFrames; if (n === seenW && !veil) return; seenW = n; const d = peek(r), step = prevW ? diffOf(d, prevW) : 9; prevW = d;
   if (!veil) { if (ref && diffOf(d, ref) > 3) { ref = null; done = false; hide(); } return; }
   if (step > 1.5) { calm = 0; guess = null; if (now - veil > 6000) unmap(); return; } if (down || now - upAt < 200 || ++calm < 2) return;
   const f = TRACK.find(shot0, map, tiny(v, r.x, r.y, r.w, r.h)); if (!f || !f.ok) { guess = null; if (++tries > 9) unmap(); return; }
@@ -90,7 +101,7 @@ function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; v.s
 async function start(id) {
   stop(); cur = id; if (!id) return;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: id, maxWidth: 3840, maxHeight: 2160, maxFrameRate: 20 } } });
+    stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { mandatory: { chromeMediaSource: 'desktop', chromeMediaSourceId: id, maxWidth: 1920, maxHeight: 1200, maxFrameRate: 10 } } });
     if (cur !== id) { stream.getTracks().forEach(t => t.stop()); return; }
     stream.getVideoTracks()[0].onended = () => { if (cur === id) { stop(); say('lost'); } }; v.srcObject = stream; await v.play(); black = 0; say('status', 'watching');
   } catch (e) { if (cur !== id || e.name === 'AbortError') return; console.error('capture ' + e.name + ' ' + e.message); stop(); say('status', 'capture-failed'); say('lost'); }
@@ -106,7 +117,13 @@ function region(fw, fh) {
 }
 // 맵이 그대로 있는 동안에는 글자를 다시 읽지 않고 현재 위치만 자주 확인한다
 let fc = null, fx = null;
+const pc = new OffscreenCanvas(96, 96), px2 = pc.getContext('2d', { willReadFrequently: true });
+function here(r) { // 현재 칸 둘레만 잘라 사람 그림이 그대로 있는지 본다
+  if (!map || !map.pos) return false; const [x, y] = map.pos.split(',').map(Number), g = map.geo, p = g.py * r.h, X = r.x + (g.ox + x * g.px) * r.w, Y = r.y + (g.oy - y * g.py) * r.h, s = p * 0.8; px2.fillRect(0, 0, 96, 96); px2.drawImage(v, X - s / 2, Y - s / 2, s, s, 0, 0, 96, 96);
+  return MAPREAD.person(px2.getImageData(0, 0, 96, 96), 48, 48, 96 / 0.8) > 0.34;
+}
 function follow(r, sure) {
+  if (!sure && here(r)) { quickN = 0; return; }
   const w = Math.round(r.w), h = Math.round(r.h); if (!fc || fc.width !== w || fc.height !== h) { fc = new OffscreenCanvas(w, h); fx = fc.getContext('2d', { willReadFrequently: true }); } fx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h);
   const I = fx.getImageData(0, 0, w, h), pos = MAPREAD.where(I, map); if (!pos || pos === map.pos) { quickN = 0; return; } if (!sure && pos !== quickPos) { quickPos = pos; quickN = 1; return; } if (!sure && ++quickN < 2) return; quickN = 0;
   map.pos = pos; done = false; idle = -4; still = 0; say('map', { quick: true, ok: true, L: map.L, k: map.k, pos, ap: map.apAt ? MAPREAD.ap(null, I, map.apAt, BAR.scale(I.width, I.height)) : null }); paint();
@@ -116,15 +133,15 @@ let apMiss = 0; const shot = (k, c) => c.convertToBlob({ type: 'image/jpeg', qua
 async function tick() {
   if (!on || !ready || !stream || v.readyState < 2 || !v.videoWidth) return;
   const r = region(v.videoWidth, v.videoHeight); if (!r || r.w < 300) return;
-  sx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, 64, 36); const d = sx.getImageData(0, 0, 64, 36).data; let diff = 0, sum = 0;
+  const d = peek(r); let diff = 0, sum = 0;
   for (let i = 0; i < d.length; i += 4) { sum += d[i] + d[i + 1] + d[i + 2]; if (prev) diff += Math.abs(d[i] - prev[i]) + Math.abs(d[i + 1] - prev[i + 1]) + Math.abs(d[i + 2] - prev[i + 2]); }
   const first = !prev; if (ref && diffOf(d, ref) > 4) { ref = null; done = false; hide(); if (evt || drops.length) { evt = null; drops = []; tags(); } } else if (ref && map && !veil) follow(r); if (!busy && barRef && low(d, barRef) > 5) { barRef = null; done = false; } if (busy) return; prev = d; diff /= 64 * 36 * 3; sum /= 64 * 36 * 3;
   if (sum < 0.5) { if (++black === 25) say('black'); } else black = 0;
-  if (first || diff > 5) { still = 0; done = false; if (diff > 14) clear(true); return; }
+  if (first || diff > 5) { if (farmAt) { farmAt = null; guide(); } still = 0; done = false; if (diff > 14) clear(true); return; }
   still++; idle++; 
   // 화면이 멈췄을 때 한 번 읽고, 그 뒤로는 3초마다 다시 확인한다
-  if (still < 1 || idle < 0 || done && idle < (apMiss && apMiss < 6 ? 5 : map && !map.panel ? 30 : 15)) return;
-  busy = true; idle = 0; barRef = d;
+  if (still < 1 || idle < 0 || done && idle < (recheck ? 8 : apMiss && apMiss < 6 ? 5 : (map && !map.panel ? 30 : 15) * (same(d) ? 3 : 1))) return;
+  busy = true; recheck = false; idle = 0; barRef = d; readD = d;
   try {
     const w = Math.round(r.w), h = Math.round(r.h), c = new OffscreenCanvas(w, h), cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const shotC = tiny(c, 0, 0, w, h); // 아래에서 c를 새 화면으로 덮어쓸 수 있어 지금 떠 둔다
     const res = await OCR.scan(c, w, h); done = true; if (on && stream) { last = res.hits; draw(); }
@@ -132,24 +149,24 @@ async function tick() {
     const plain = b => { const { num, ...r } = b; return r; };
     if (bar && !bar.fail) { say('bar', plain(bar)); const sg = bar.count + ':' + bar.list.map(q => q.i); if (sg !== barSig) { // 달라졌으면 새 화면으로 곧바로 한 번 더 확인한다
         await new Promise(f => setTimeout(f, 350)); if (!on || !stream) return; cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const again = await BAR.scan(res.texts, c, cx.getImageData(0, 0, w, h), OCR.read); if (!on || !stream) return; if (again && !again.fail) { say('bar', plain(again)); barSig = again.count + ':' + again.list.map(q => q.i); } } }
-    const se = SENSE.read(res.texts, res.hits, w, h, Date.now() - spareAt < 9e4); if (se.event && se.spare) spareAt = Date.now(); evt = se.event || null; tags(); const out = { event: evt, broke: !!se.broke, shopNow: !!se.shop, ...(se.spare ? { spare: se.spare } : {}) };
+    const se = SENSE.read(res.texts, res.hits, w, h, Date.now() - spareAt < 9e4); if (se.event && se.spare) spareAt = Date.now(); evt = se.event || null; tags(); farmAt = se.farm || null; guide(); const out = { ...(se.farm ? { farm: se.farm } : {}), event: evt, broke: !!se.broke, shopNow: !!se.shop, ...(se.spare ? { spare: se.spare } : {}) };
     const now0 = Date.now(), got = id => { if (now0 - (gainAt[id] || 0) > 8000) { gainAt[id] = now0; (out.gain ||= []).push(id); } };
     if (se.gain && se.gain !== lastGain) got(se.gain); lastGain = se.gain || null;
     if (se.shop) for (const k in se.shop) { const q = shopSeen[k] ||= { sold: se.shop[k], n: 0 }; if (se.shop[k] && !q.sold) { q.sold = true; q.n = 0; got(k.split('@')[0]); } else if (!se.shop[k] && q.sold) { if (++q.n >= 2) { q.sold = false; q.n = 0; } } else q.n = 0; } else shopSeen = {};
     if (se.box) { drops = drops.filter(o => se.box.tiles.some(t => t.n === o.n && Math.abs(t.x - o.x) < 0.02 && Math.abs(t.y - o.y) < 0.02)); const tl = se.box.tiles; if (bar && bar.num) for (const t of tl) { const q = bar.q || 1; t.p = await bar.num(Math.max(0, t.x) + 0.085 * q, t.y + 0.175 * q, 0.05 * q, 0.05 * q); } out.tiles = tl; { const n = bar && bar.parts ? bar.parts[0] - bar.parts[1] : 0; out.over = n > 0 ? n : se.box.limit || bar && bar.over ? 1 : 0; out.sell = !!se.box.sell; } } else if (!se.spare && drops.length) { drops = []; tags(); }
     if (se.box) out.box = { got: se.box.got, full: !!(bar && bar.parts && bar.parts[0] === se.box.n) };
-    { const k = JSON.stringify([out.event && [out.event.t, out.event.o.map(o => o.n)], out.gain, out.box, out.broke, out.shopNow, out.tiles && out.tiles.map(t => t.n + t.p), out.over, out.spare]); if (k !== senseKey || out.gain) { senseKey = k; say('sense', out); } }
-    let m = se.event || se.shop || se.box || se.gain ? null : MAPREAD.read(res.texts, I, hint); const ch = m && MAPREAD.glyph(res.texts, I.width, I.height);
+    { const k = JSON.stringify([out.farm, out.event && [out.event.t, out.event.o.map(o => o.n)], out.gain, out.box, out.broke, out.shopNow, out.tiles && out.tiles.map(t => t.n + t.p), out.over, out.spare]); if (k !== senseKey || out.gain) { senseKey = k; say('sense', out); } }
+    let m = se.farm || se.event || se.shop || se.box || se.gain ? null : MAPREAD.read(res.texts, I, hint); const ch = m && MAPREAD.glyph(res.texts, I.width, I.height);
     if (m && m.byk && !m.sure && !m.few) { // 한 화면으로 모양을 정하지 못하면 여러 화면의 점수를 더한다
       if (votes.L !== m.L) { votes = { L: m.L, s: {} }; views = new Set(); } const vk = Object.entries(m.nodes).filter(q => q[1] !== 'emp').map(q => q[1]).sort().join() + Math.round(m.geo.ox * 20) + ',' + Math.round(m.geo.oy * 12); if (!views.has(vk)) { views.add(vk); const all = new Set([...Object.keys(votes.s), ...Object.keys(m.byk)]); for (const k of all) votes.s[k] = (votes.s[k] ?? (views.size > 1 ? -8 * (views.size - 1) : 0)) + Math.max(-8, m.byk[k] ?? -8); }
       const s = Object.entries(votes.s).sort((a, b) => b[1] - a[1]); if (views.size > 1 && s.length && (!s[1] || s[0][1] - s[1][1] >= 5)) { const n = MAPREAD.read(res.texts, I, { L: m.L, k: +s[0][0], nodes: {}, firm: true }); if (n && n.k === +s[0][0] && !n.tie) { m = n; m.sure = true; } } }
-    const moved = () => { sx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, 64, 36); return diffOf(sx.getImageData(0, 0, 64, 36).data, d) >= 4; }; // 읽는 동안 화면이 바뀌었으면 지난 화면의 결과로 지우지 않는다
-    if (!m) { if (map && moved()) done = false; else unmap(); } else { if (m.geo) m.geo.ch = ch; m.ok = !!m.nodes && (m.sure || !m.tie && !!hint && hint.L === m.L && hint.k === m.k); m.ap = MAPREAD.ap(res.texts, I, null, BAR.scale(w, h)); m.apAt = MAPREAD.apAt(res.texts, I); m.gear = MAPREAD.gear(I, m.apAt, BAR.scale(w, h)); apMiss = m.nodes && m.ap === null ? apMiss + 1 : 0; if (apMiss === 3 && m.apAt) shot('ap', c); nulls = m.ok && !m.pos ? nulls + 1 : 0; m.lost = nulls > 1; if (!on || !stream) return;
-      sx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, 64, 36); const now = sx.getImageData(0, 0, 64, 36).data, still2 = diffOf(now, d) < 4; if (!still2) done = false;
+    const moved = () => diffOf(peek(r), d) >= 4; // 읽는 동안 화면이 바뀌었으면 지난 화면의 결과로 지우지 않는다
+    if (!m) { if (map && moved()) done = false; else unmap(); } else { if (m.geo) m.geo.ch = ch; m.ok = !!m.nodes && (m.sure || !m.tie && !!hint && hint.L === m.L && hint.k === m.k); m.ap = MAPREAD.ap(res.texts, I, null, BAR.scale(w, h)); m.apAt = MAPREAD.apAt(res.texts, I); m.gear = MAPREAD.gear(I, m.apAt, BAR.scale(w, h)); apMiss = m.nodes && m.ap === null ? apMiss + 1 : 0; if (apMiss === 3 && m.apAt) shot('ap', c); nulls = m.ok && !m.pos ? nulls + 1 : 0; m.lost = nulls > 1; { const k = [m.L, m.k, m.pos].join(); if (m.ok && m.pos && k !== readKey) { readKey = k; recheck = true; } } /* 옮긴 직후에는 주민 표시가 늦게 뜰 수 있어 한 번 더 읽는다 */ if (!on || !stream) return;
+      const now = peek(r), still2 = diffOf(now, d) < 4; if (!still2) done = false;
       if (!m.ok && map && !still2) {} else if (!m.ok) { map = null; shot0 = null; lift(); } else if (still2) { map = m; ref = now; shot0 = shotC; lift(); } else if (map && !veil && map.L === m.L && map.k === m.k) { m.geo = { ...map.geo, ch: map.geo.ch || 0 }; m.panel = map.panel; m.pos = map.pos; map = m; } else { map = m; ref = null; shot0 = shotC; hide(); } if (m.ok || m.nodes) say('map', m); paint(); }
   } catch (e) { console.error(e); } finally { busy = false; }
 }
 window.scan.on('state', s => { const k = s.cover, q = v => (v * 100).toFixed(2) + '%'; document.body.style.clipPath = k ? `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${q(k.x)} ${q(k.y)},100% ${q(k.y)},100% ${q(k.b)},${q(k.x)} ${q(k.b)},${q(k.x)} ${q(k.y)})` : ''; on = s.on; floor = s.floor; geo = s.geo; if (!on) { if (stream) stop(); cur = null; } else if (s.source !== cur) start(s.source); else if (last.length) draw(); });
 window.scan.on('route', x => { route = x; if (x) goal = x.end; paint(); }); window.scan.on('hint', x => { hint = x; }); window.scan.on('flow', x => { flow = x !== false; }); window.scan.on('drop', x => { drops = Array.isArray(x) ? x : []; tags(); }); window.scan.on('ask', x => { ask = x !== false; paint(); });
 addEventListener('resize', () => { tags(); if (last.length) draw(); paint(); });
-(async () => { try { const items = await (await fetch('items.json')).json(); const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) >> 1)) : 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 50); } catch (e) { console.error(e); say('status', 'model-failed'); } })();
+(async () => { try { const items = await (await fetch('items.json')).json(); const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) >> 2)) : 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 60); } catch (e) { console.error(e); say('status', 'model-failed'); } })();
