@@ -10,7 +10,7 @@ const f = {
   pid: u.func('uint32_t __stdcall GetWindowThreadProcessId(intptr_t, _Out_ uint32_t*)'), fg: u.func('intptr_t __stdcall GetForegroundWindow()'),
   client: u.func('int __stdcall GetClientRect(intptr_t, _Out_ RECT*)'), rect: u.func('int __stdcall GetWindowRect(intptr_t, _Out_ RECT*)'), toScreen: u.func('int __stdcall ClientToScreen(intptr_t, _Inout_ POINT*)'),
   key: u.func('int16_t __stdcall GetAsyncKeyState(int)'),
-  show: u.func('int __stdcall ShowWindow(intptr_t, int)'),
+  show: u.func('int __stdcall ShowWindow(intptr_t, int)'), near: u.func('intptr_t __stdcall GetWindow(intptr_t, uint32_t)'), front: u.func('int __stdcall SetForegroundWindow(intptr_t)'),
   attr: d.func('int32_t __stdcall DwmGetWindowAttribute(intptr_t, uint32_t, _Out_ RECT*, uint32_t)'),
   open: k.func('intptr_t __stdcall OpenProcess(uint32_t, int, uint32_t)'), close: k.func('int __stdcall CloseHandle(intptr_t)'), image: k.func('int __stdcall QueryFullProcessImageNameW(intptr_t, uint32_t, _Out_ uint16_t*, _Inout_ uint32_t*)')
 };
@@ -43,4 +43,8 @@ function info(h) {
 }
 // 우리 보조창을 포커스를 빼앗지 않고 다시 편다
 const unminimize = buf => f.show(buf.readBigInt64LE(0), 4);
-module.exports = { unminimize, list, findGame, info, foreground: () => f.fg(), pressed: () => f.key(1) < 0, pidOf };
+// 창 a가 우리 창보다 앞에 있는지 본다 (창 순서만 읽는다)
+const above = (a, buf) => { let h = buf.readBigInt64LE(0); for (let i = 0; i < 500 && (h = f.near(h, 3)); i++) if (Number(h) === Number(a)) return true; return false; };
+// 길잡이를 닫았을 때 원래 보던 게임 창으로 돌아간다
+const focus = h => f.front(h);
+module.exports = { above, focus, unminimize, list, findGame, info, foreground: () => f.fg(), pressed: () => f.key(1) < 0, pidOf };

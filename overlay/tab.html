@@ -9,5 +9,5 @@ b{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-1px}svg{widt
 <script>const t=document.getElementById('t');let y0=null,moved=false;
 tab.onState(s=>{t.classList.toggle('open',s.open);t.setAttribute('aria-expanded',s.open);t.setAttribute('aria-label',s.open?'길잡이 닫기':'길잡이 열기');t.title=(s.open?'길잡이 닫기':'길잡이 열기')+` (${s.key}). 위아래로 끌어 옮길 수 있어요`});
 t.onpointerdown=e=>{if(e.button)return;t.setPointerCapture(e.pointerId);y0=e.screenY;moved=false;tab.send('grab')};
-t.onpointermove=e=>{if(y0===null)return;if(Math.abs(e.screenY-y0)>5)moved=true;if(moved)tab.send('drag')};
+t.onpointermove=e=>{if(y0===null)return;if(Math.abs(e.screenY-y0)>9)moved=true;if(moved)tab.send('drag')};
 t.onpointerup=()=>{if(y0===null)return;y0=null;tab.send(moved?'drop':'toggle')};t.onpointercancel=()=>{y0=null;tab.send('drop')}</script></html>

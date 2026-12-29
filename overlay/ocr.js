@@ -26,7 +26,7 @@ const OCR = (() => {
     return best && (best.d === 0 || best.d < second) ? best : null;
   }
   async function boxes(src, W, H) {
-    const s = Math.min(1, 1280 / W), w = Math.max(32, Math.round(W * s / 32) * 32), h = Math.max(32, Math.round(H * s / 32) * 32);
+    const s = Math.min(1, 1280 / Math.min(W, H * 16 / 9)), w = Math.max(32, Math.round(W * s / 32) * 32), h = Math.max(32, Math.round(H * s / 32) * 32);
     const c = canvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
     const d = x.getImageData(0, 0, w, h).data, n = w * h, f = new Float32Array(3 * n), M = [0.485, 0.456, 0.406], S = [0.229, 0.224, 0.225];
     for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) f[k * n + i] = (d[i * 4 + 2 - k] / 255 - M[k]) / S[k];
@@ -70,7 +70,7 @@ const OCR = (() => {
       const m = match(p.s + q.s); if (!m || p.m && p.m.it !== m.it && p.m.d <= m.d || m.it.len < clean(p.s).length + clean(q.s).length * 0.5) continue; p.m = null; q.m = m; }
   }
   async function scan(src, W, H) {
-    const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < W * 0.3).slice(0, 80), hits = [], texts = [], L = [];
+    const bs = (await boxes(src, W, H)).filter(b => b.h > H * 0.016 && b.h < H * 0.075 && b.w > b.h * 1.2 && b.w < Math.min(W, H * 16 / 9) * 0.3).slice(0, 80), hits = [], texts = [], L = [];
     const rest = () => new Promise(f => setTimeout(f)); await rest(); let n = 0; const next = []; // 읽는 도중에도 화면 표시와 위치 확인이 멈추지 않게 한다
     for (const b of bs) { if (++n % 3 === 0) await rest(); const s = await again(src, b, next), m = match(s); texts.push({ s, x: b.x + b.w / 2, y: b.y + b.h / 2, w: b.w, h: b.h }); L.push({ b, s, m }); } memo = next; join(L);
     for (const { b, m } of L) if (m) hits.push({ x: b.x / W, y: b.y / H, w: b.w / W, h: b.h / H, n: m.it.n, t: m.it.t, g: m.it.g, k: m.it.k, d: m.it.d });

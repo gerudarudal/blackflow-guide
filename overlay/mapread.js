@@ -3,7 +3,7 @@ const MAPREAD = (() => {
   const FLOORS = [[1, '볼리바르 표층'], [2, '감미로운 상처'], [2, '달콤한 상처'], [3, '핏빛의 공맥'], [4, '희생자의 부패'], [5, '카데호의 머리'], [6, '원류 교차지점'], [7, '미태동의 요람']];
   const FREE = 7; // 모양이 정해져 있지 않아 화면에서 칸과 길을 직접 읽는 구역
   const NODES = { unk: '미지의 신비', haz: '미지의 위협', fight: '작전', emg: '긴급 작전', root: '이상원', enc: '우연한 만남', wish: '소원성취', shop: '교활한 상인', secret: '비경 상인', view: '부감 포인트', aid: '긴급 전력', safe: '안전한 곳', gain: '득과 실', ahead: '앞서 출발', narrow: '외나무다리', wonder: '기이한 공간', base: '주민 거점', fate: '운명의 암시', port: '비밀통로', end: '험로의 끝', trail: '험로의 샛길', boss: '험난한 길', emp: '숲속 공터' };
-  const ITEMS = { remote: '간이 리모컨', prin: '구조적 원리', pack: '일회용 제트팩', snow: '엄마의 녹은 눈', spring: '헤비 스프링', eng: '표준 엔진', exo: '외골격 시제품', hover: '에어쿠션 안장', wheel: '폐기된 바퀴', leg: '폐기된 의족', tent: '캔낫의 촉수' };
+  const ITEMS = { remote: '간이 리모컨', prin: '구조적 원리', pack: '일회용 제트팩', snow: '엄마의 녹은 눈', spring: '헤비 스프링', eng: '표준 엔진', exo: '외골격 시제품', hover: '에어쿠션 안장', wheel: '폐기된 바퀴', leg: '폐기된 의족', tent: '캔낫의 촉수', pig: '꼬마 팔계' };
   const PITCH = [0.13995, 0.2399]; // 화면 높이에 대한 칸 간격(축소, 확대)
   let maps = null, near, marks;
   function init(m, nearest, mk) {
@@ -11,7 +11,9 @@ const MAPREAD = (() => {
     for (const L in m) for (const k in m[L]) { const cells = new Set(), e = m[L][k].e; for (let i = 0; i < e.length; i += 2) cells.add(parseInt(e[i], 16) + ',' + parseInt(e[i + 1], 16)); const a = [...cells].map(c => c.split(',').map(Number)); const roads = new Set(); for (let i = 0; i < e.length; i += 4) { const h = [...e.slice(i, i + 4)].map(c => parseInt(c, 16)); roads.add(h[0] < h[2] || h[0] === h[2] && h[1] <= h[3] ? h[0] + ',' + h[1] + '|' + h[2] + ',' + h[3] : h[2] + ',' + h[3] + '|' + h[0] + ',' + h[1]); } (maps[L] ||= []).push({ k: +k, roads, cells, a, W: Math.max(...a.map(c => c[0])), H: Math.max(...a.map(c => c[1])), s: m[L][k].s && m[L][k].s.join(), end: new Set((m[L][k].f.end || []).map(String)), boss: new Set((m[L][k].f.boss || []).map(String)) }); }
   }
   const pick = (t, table, r) => near(t, table, r);
-  function floorOf(texts, W, H) { for (const t of texts) if (t.y < H * 0.045 && t.x > W * 0.38 && t.x < W * 0.62) { const f = pick(t.s, FLOORS.map(f => f[1]), 0.34); if (f) return FLOORS.find(x => x[1] === f)[0]; } return 0; }
+  // 화면이 16:9보다 길면(휴대폰) 게임 메뉴는 크기를 그대로 두고 모서리나 가운데에 붙는다. 16:9에서는 W * f와 같다
+  const VW = (W, H) => Math.min(W, H * 16 / 9), RX = (W, H, f) => W - (1 - f) * VW(W, H), CX = (W, H, f) => W / 2 + (f - 0.5) * VW(W, H), LX = (W, H, f) => f * VW(W, H);
+  function floorOf(texts, W, H) { for (const t of texts) if (t.y < H * 0.045 && t.x > CX(W, H, 0.38) && t.x < CX(W, H, 0.62)) { const f = pick(t.s, FLOORS.map(f => f[1]), 0.34); if (f) return FLOORS.find(x => x[1] === f)[0]; } return 0; }
   const off = t => t === 'end' || t === 'boss' || t === 'trail' ? 0.37 : 0.225;
   function lattice(labels, H) {
     let best = null;
@@ -65,7 +67,7 @@ const MAPREAD = (() => {
   }
   // 모양을 모르는 구역: 이름과 빈칸 고리로 칸을, 밝은 띠로 길을 찾는다. 앞서 본 화면과 겹치는 이름으로 좌표를 맞춘다
   function free(labels, texts, I, L, hint, panel, right, seenAt) {
-    const W = I.width, H = I.height, out = { L, k: 1, free: true, panel, items: panel ? itemsOf(texts, W, H) : null }; let g = lattice(labels, H), old = hint && hint.L === L && hint.cells ? hint : null;
+    const W = I.width, H = I.height, out = { L, k: 1, free: true, panel, items: panel ? itemsOf(texts, W, H, I) : null }; let g = lattice(labels, H), old = hint && hint.L === L && hint.cells ? hint : null;
     if (!g && old) { const m = { k: 1, a: old.cells.map(c => c.split(',').map(Number)), cells: new Set(old.cells) }; maps[L] = [m]; g = register(labels, I, H, { ...old, k: 1 }, right); } if (!g) return { ...out, fail: 'lattice ' + labels.length };
     const X = c => g.ox + c * g.p, Y = r => g.oy - r * g.p, cs = new Map(g.pts.map(q => [q.c + ',' + q.r, q.t])), xs = g.pts.map(q => q.c), ys = g.pts.map(q => q.r), x0 = Math.min(...xs) - 3, x1 = Math.max(...xs) + 3, y0 = Math.min(...ys) - 3, y1 = Math.max(...ys) + 3;
     for (let c = x0; c <= x1; c++) for (let r = y0; r <= y1; r++) { const k = c + ',' + r; if (cs.has(k) || !seenAt(X(c), Y(r), g.p)) continue; if (ring(I, X(c), Y(r), H) > 14 || person(I, X(c), Y(r), g.p) > 0.4) cs.set(k, 'emp'); }
@@ -74,7 +76,7 @@ const MAPREAD = (() => {
     let dx = 6 - Math.min(...xs), dy = 4 - Math.min(...ys); if (g.reg) dx = dy = 0; else if (old) { const vote = {}; for (const [k, t] of cs) { const [c, r] = k.split(',').map(Number); for (const o in old.nodes) { const u = old.nodes[o]; if (u !== t) continue; const [a, b] = o.split(',').map(Number), q = (a - c) + ',' + (b - r); vote[q] = (vote[q] || 0) + (t === 'emp' ? 0.3 : t === 'unk' || t === 'haz' ? 0.7 : 2); } } const s = Object.entries(vote).sort((a, b) => b[1] - a[1]); if (s.length && s[0][1] >= 3 && (!s[1] || s[0][1] > s[1][1] * 1.15)) [dx, dy] = s[0][0].split(',').map(Number); else if (s.length) out.moved = true; }
     const id = (c, r) => (c + dx) + ',' + (r + dy), nodes = {}, edges = []; for (const [k, t] of cs) { const [c, r] = k.split(',').map(Number); nodes[id(c, r)] = t; for (const [a, b] of [[1, 0], [0, 1]]) if (cs.has((c + a) + ',' + (r + b))) edges.push([id(c, r), id(c + a, r + b), +path(I, X(c), Y(r), X(c + a), Y(r + b), g.p).toFixed(2)]); }
     const ppl = [...cs.keys()].map(k => { const [c, r] = k.split(',').map(Number); return { k: id(c, r), v: person(I, X(c), Y(r), g.p) }; }).sort((a, b) => b.v - a.v), pos = ppl[0].v > 0.3 && (!ppl[1] || ppl[0].v > ppl[1].v * 1.4) ? ppl[0].k : null, mk = {}, vis = Object.keys(nodes); for (const k of cs.keys()) { const [c, r] = k.split(',').map(Number), [v, n] = mark(I, X(c), Y(r), g.p, g.p > H * 0.19, cs.get(k)); if (v > 0.72) mk[id(c, r)] = n; }
-    return { ...out, sure: true, tie: false, weak: [], vis, marks: mk, nodes, edges, cells: vis, ext: { cells: vis, edges }, pos, geo: { ox: X(-dx) / W, oy: Y(-dy) / H, px: g.p / W, py: g.p / H } };
+    return { ...out, sure: true, tie: false, weak: [], vis, marks: mk, nodes, edges, cells: vis, ext: { cells: vis, edges }, pos, rx: RX(W, H, 0.72) / W, geo: { ox: X(-dx) / W, oy: Y(-dy) / H, px: g.p / W, py: g.p / H } };
   }
   // 현재 위치: 칸 왼쪽에 서 있는 흰 사람
   function person(I, x, y, p) { let b = 0; for (const a of [0, -0.035, 0.035]) for (const c of [0, -0.04, 0.04]) b = Math.max(b, body(I, x + a * p, y + c * p, p)); return b; }
@@ -94,12 +96,12 @@ const MAPREAD = (() => {
   // hint: {L, k, nodes, firm} 앞서 확인한 이 층의 맵
   function read(texts, I, hint, dbg) {
     const W = I.width, H = I.height, L = floorOf(texts, W, H); if (!L) return null;
-    const panel = texts.some(t => t.x > W * 0.7 && (t.y < H * 0.12 && pick(t.s, ['이동 방식 선택'], 0.3) || t.y < H * 0.07 && t.x > W * 0.86 && pick(t.s, ['행동력'], 0.25) || t.y > H * 0.15 && /\d\s*회\s*남/.test(t.s))), right = panel ? W * 0.715 : W;
+    const panel = texts.some(t => t.x > RX(W, H, 0.7) && (t.y < H * 0.12 && pick(t.s, ['이동 방식 선택'], 0.3) || t.y < H * 0.07 && t.x > RX(W, H, 0.86) && pick(t.s, ['행동력'], 0.25) || t.y > H * 0.15 && /회.{0,2}남/.test(t.s))), right = panel ? RX(W, H, 0.715) : W;
     const labels = texts.filter(t => t.y > H * 0.03 && t.y < H * 0.87 && t.x < right).map(t => ({ x: t.x, y: t.y, t: Object.keys(NODES).find(k => NODES[k] === pick(t.s, Object.values(NODES), 0.3)) })).filter(l => l.t);
-    if (L === FREE || dbg === 'free') return free(labels, texts, I, L, hint, panel, right, (x, y, p) => x > W * 0.015 && x < Math.min(right, W * 0.985) - 0.1 * p && y > H * 0.085 && y < H * 0.86 && !(x < W * 0.07 && y > H * 0.67) && !(x > W * 0.66 && y < H * 0.3) && !(x > W * 0.8 && y > H * 0.68));
-    const g = lattice(labels, H) || register(labels, I, H, hint && hint.L === L ? hint : null, right); if (!g) return { L, panel, items: panel ? itemsOf(texts, W, H) : null, fail: 'lattice ' + labels.length };
+    if (L === FREE || dbg === 'free') return free(labels, texts, I, L, hint, panel, right, (x, y, p) => x > W * 0.015 && x < Math.min(right, W * 0.985) - 0.1 * p && y > H * 0.085 && y < H * 0.86 && !(x < LX(W, H, 0.07) && y > H * 0.67) && !(x > RX(W, H, 0.66) && y < H * 0.3) && !(x > RX(W, H, 0.8) && y > H * 0.68));
+    const g = lattice(labels, H) || register(labels, I, H, hint && hint.L === L ? hint : null, right); if (!g) return { L, panel, items: panel ? itemsOf(texts, W, H, I) : null, fail: 'lattice ' + labels.length };
     const X = c => g.ox + c * g.p, Y = r => g.oy - r * g.p, at = new Map(g.pts.map(q => [q.c + ',' + q.r, q.t]));
-    const seen = (c, r) => { const x = X(c), y = Y(r); return x > W * 0.015 && x < Math.min(right, W * 0.985) - 0.1 * g.p && y > H * 0.085 && y < H * 0.86 && !(x < W * 0.07 && y > H * 0.67) && !(x > W * 0.66 && y < H * 0.3) && !(x > W * 0.8 && y > H * 0.68); };
+    const seen = (c, r) => { const x = X(c), y = Y(r); return x > W * 0.015 && x < Math.min(right, W * 0.985) - 0.1 * g.p && y > H * 0.085 && y < H * 0.86 && !(x < LX(W, H, 0.07) && y > H * 0.67) && !(x > RX(W, H, 0.66) && y < H * 0.3) && !(x > RX(W, H, 0.8) && y > H * 0.68); };
     const memo = new Map(), rg = (c, r) => { const k = c + ',' + r; if (!memo.has(k)) memo.set(k, ring(I, X(c), Y(r), H)); return memo.get(k); };
     const cand = [], first = g.pts[0];
     for (const m of g.reg ? [g.reg] : maps[L] || []) for (const c0 of g.reg ? [[first.c, first.r]] : m.a) { const sx = c0[0] - first.c, sy = c0[1] - first.r; let s = 0, off = 0, hit = 0;
@@ -130,22 +132,39 @@ const MAPREAD = (() => {
     const badges = {}; for (const [x, y] of all2) { const k = x + ',' + y, c = x - b.sx, r = y - b.sy; if (BADGE[nodes[k]] && seen(c, r)) { const v = badge(I, X(c), Y(r), g.p, g.p > H * 0.19, nodes[k]); if (v) badges[k] = v; } }
     const alts = [...new Set(cand.filter(c => c.s > b.s - 6).map(c => c.m.k))];
     const tie = cand.some(c => c !== b && c.m === b.m && c.s > b.s - 4), weak = b.m.a.map(c => c.join()).filter(k => nodes[k] === 'emp' && k !== pos && !mk[k] && (([x, y]) => rg(x - b.sx, y - b.sy) < 14)(k.split(',').map(Number)));
-    const out = { L, k: b.m.k, tie, weak, sure: !g.reg && (!n2 || b.s - n2.s >= 5), few: !!g.reg, byk: Object.fromEntries([...cand].reverse().map(c => [c.m.k, +(c.s - b.s).toFixed(1)])), alts, roads, badges, marks: mk, vis, cells: all2.map(c => c.join()), ext: xs.size ? { cells: [...xs], edges: extE } : null, margin: n2 ? +(b.s - n2.s).toFixed(1) : 99, score: +b.s.toFixed(1), off: b.off, nodes, pos, panel, geo: { ox: X(-b.sx) / W, oy: Y(-b.sy) / H, px: g.p / W, py: g.p / H }, items: panel ? itemsOf(texts, W, H) : null };
+    const out = { L, k: b.m.k, tie, weak, sure: !g.reg && (!n2 || b.s - n2.s >= 5), few: !!g.reg, byk: Object.fromEntries([...cand].reverse().map(c => [c.m.k, +(c.s - b.s).toFixed(1)])), alts, roads, badges, marks: mk, vis, cells: all2.map(c => c.join()), ext: xs.size ? { cells: [...xs], edges: extE } : null, margin: n2 ? +(b.s - n2.s).toFixed(1) : 99, score: +b.s.toFixed(1), off: b.off, nodes, pos, panel, rx: RX(W, H, 0.72) / W, geo: { ox: X(-b.sx) / W, oy: Y(-b.sy) / H, px: g.p / W, py: g.p / H }, items: panel ? itemsOf(texts, W, H, I) : null };
     if (dbg) { out.icons = icons; out.people = people.slice(0, 3).map(q => q.k + ':' + q.v.toFixed(2)); out.second = n2 && n2.m.k; out.rings = b.m.a.filter(([x, y]) => !at.has((x - b.sx) + ',' + (y - b.sy)) && seen(x - b.sx, y - b.sy)).map(([x, y]) => Math.round(rg(x - b.sx, y - b.sy))); out.empties = []; for (let x = 0; x <= b.m.W; x++) for (let y = 0; y <= b.m.H; y++) if (!b.m.cells.has(x + ',' + y) && seen(x - b.sx, y - b.sy) && !at.has((x - b.sx) + ',' + (y - b.sy))) out.empties.push(Math.round(rg(x - b.sx, y - b.sy))); }
     return out;
   }
   // 이동 방식 선택 창: 'N회 남음'과 그 아래 가공품 이름을 짝짓는다
   // seen: 이름이 보인 종류, cut: 남은 횟수가 화면 밖으로 잘린 종류
-  function itemsOf(texts, W, H) {
-    const left = texts.filter(t => t.x > W * 0.73 && /\d\s*회\s*남/.test(t.s)).map(t => ({ y: t.y, n: +t.s.match(/(\d)\s*회/)[1] })), names = texts.filter(t => t.x > W * 0.88).map(t => ({ y: t.y, n: pick(t.s, [...Object.values(ITEMS), '도보 이동'], 0.36) })).filter(t => t.n), got = {}; let last = 0, pairs = 0;
-    for (const c of left) { const m = names.find(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14); if (!m || m.n === '도보 이동') continue; pairs++; const id = Object.keys(ITEMS).find(k => ITEMS[k] === m.n); got[id] = (got[id] || 0) + c.n; }
-    for (const q of names) last = Math.max(last, q.y); const all = names.filter(q => q.n !== '도보 이동').map(q => Object.keys(ITEMS).find(k => ITEMS[k] === q.n)), full = {}; for (const i of all) full[i] = (full[i] || 0) + 1; for (const c of left) { const m = names.find(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14); if (m && m.n !== '도보 이동') full[Object.keys(ITEMS).find(k => ITEMS[k] === m.n)]--; } return { cut: Object.keys(full).filter(k => full[k] > 0), low: left.some(c => c.y > H * 0.74 && !names.some(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14)), n: names.length, clean: pairs === left.length && pairs === names.filter(q => q.n !== '도보 이동').length, got, top: names.some(q => q.n === '도보 이동'), bottom: last > 0 && last < H * 0.875 };
+  // 'N회 남음'의 숫자. 글자 인식은 한 글자짜리 숫자를 자주 틀려서 모양으로 견준다
+  function useNum(I, x, y) {
+    const k = I.height / 720, x0 = Math.round(x - 38 * k), x1 = Math.round(x - 17 * k), y0 = Math.round(y - 9 * k), y1 = Math.round(y + 9 * k), w = x1 - x0, h = y1 - y0; if (x0 < 0 || y0 < 0 || y1 >= I.height || x1 >= I.width) return null;
+    const v = new Float32Array(w * h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const o = ((y0 + j) * I.width + x0 + i) * 4; v[j * w + i] = I.data[o] * 0.299 + I.data[o + 1] * 0.587 + I.data[o + 2] * 0.114; }
+    const so = [...v].sort((a, b) => a - b), lo = so[so.length * 0.2 | 0], hi = so[so.length - 1]; if (hi - lo < 50) return null; const th = lo + (hi - lo) * 0.55, runs = []; let s = -1;
+    for (let i = 0; i <= w; i++) { let on = false; if (i < w) for (let j = 0; j < h; j++) if (v[j * w + i] > th) { on = true; break; } if (on && s < 0) s = i; if (!on && s >= 0) { if (i - s >= 3 * k) runs.push([s, i]); s = -1; } }
+    if (!runs.length) return null; const at = 38 * k - 27.5 * k, [a, b] = runs.sort((p, q) => Math.abs((p[0] + p[1]) / 2 - at) - Math.abs((q[0] + q[1]) / 2 - at))[0]; let t = h, u = 0; for (let j = 0; j < h; j++) for (let i = a; i < b; i++) if (v[j * w + i] > th) { if (j < t) t = j; if (j > u) u = j; }
+    const gh = u - t + 1, gw = b - a, sw = Math.max(gw, Math.floor(gh * 0.75)), off = Math.floor((sw - gw) / 2); if (gh < 8 * k) return null; let mn = 1e9; for (let j = t; j <= u; j++) for (let i = a; i < b; i++) mn = Math.min(mn, v[j * w + i]);
+    const g = []; for (let r = 0; r < 12; r++) for (let c = 0; c < 9; c++) { let q = 0; for (let m = 0; m < 4; m++) for (let n = 0; n < 4; n++) { const i = Math.floor((c + (n + 0.5) / 4) / 9 * sw) - off, j = Math.floor((r + (m + 0.5) / 4) / 12 * gh); q += i >= 0 && i < gw ? v[(t + j) * w + a + i] - mn : 0; } g.push(q); }
+    const m = g.reduce((p, q) => p + q, 0) / 108, n = Math.hypot(...g.map(q => q - m)); let top = null, bs = 0.78; for (const d in marks.use) { const c = g.reduce((p, q, i) => p + (q - m) * marks.use[d][i], 0) / n; if (c > bs) { bs = c; top = +d; } } return top;
+  }
+  // 설명으로 가공품을 가린다. '엄마의 녹은 눈'에도 '비작전'이 있어 팔계는 '랜덤 비작전'이 다 보여야 하고, 둘 이상이 될 수 있는 설명(8칸, 12칸)은 정하지 않는다
+  const byText = (texts, W, H, c) => {
+    const s = texts.filter(t => t.x > RX(W, H, 0.7) && t.x < RX(W, H, 0.92) && t.y - c.y > H * 0.03 && t.y - c.y < H * 0.115).sort((a, b) => a.y - b.y).map(t => t.s.replace(/\s/g, '')).join('');
+    if (/[가-힣]덤비작전/.test(s)) return 'pig'; if (/비작전/.test(s)) return null; if (/직선2칸/.test(s)) return 'wheel'; if (/직선3칸/.test(s)) return 'exo'; if (!/[0-9]칸/.test(s) && /임의노드/.test(s) && /소모하지/.test(s)) return 'pack'; return null;
+  };
+  function itemsOf(texts, W, H, I) {
+    const left = texts.filter(t => t.x > RX(W, H, 0.73) && /회.{0,2}남/.test(t.s)).map(t => ({ y: t.y, n: I && useNum(I, t.x, t.y) || +(t.s.match(/([1-5])\s*회/) || [])[1] || 0 })).filter(c => c.n), names = texts.filter(t => t.x > RX(W, H, 0.88)).map(t => ({ y: t.y, n: pick(t.s, [...Object.values(ITEMS), '도보 이동'], 0.36) })).filter(t => t.n), got = {}; let last = 0, pairs = 0;
+    for (const c of left) { const m = names.find(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14); if (!m) { const id = byText(texts, W, H, c); if (id) { got[id] = (got[id] || 0) + c.n; c.id = id; } } /* 이름이 화면 아래로 잘려도 설명으로 안다 */ if (!m || m.n === '도보 이동') continue; pairs++; const id = Object.keys(ITEMS).find(k => ITEMS[k] === m.n); got[id] = (got[id] || 0) + c.n; }
+    const on = texts.find(t => t.x > RX(W, H, 0.86) && /^장[착작].?중$|^[가-힣]착중$/.test(t.s.replace(/\s/g, ''))), eqn = on && names.filter(q => q.y - on.y > H * 0.01 && q.y - on.y < H * 0.07).sort((a, b) => a.y - b.y)[0], eq = !eqn ? null : eqn.n === '도보 이동' ? 'foot' : Object.keys(ITEMS).find(k => ITEMS[k] === eqn.n);
+    for (const q of names) last = Math.max(last, q.y); const all = names.filter(q => q.n !== '도보 이동').map(q => Object.keys(ITEMS).find(k => ITEMS[k] === q.n)), full = {}; for (const i of all) full[i] = (full[i] || 0) + 1; for (const c of left) { const m = names.find(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14); if (m && m.n !== '도보 이동') full[Object.keys(ITEMS).find(k => ITEMS[k] === m.n)]--; } const rows = names.map(q => { const c = left.find(c => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14); return { id: q.n === '도보 이동' ? 'foot' : Object.keys(ITEMS).find(k => ITEMS[k] === q.n), n: c ? c.n : null, x: 0, y: q.y / H }; }).concat(left.filter(c => c.id).map(c => ({ id: c.id, n: c.n, x: 0, y: c.y / H + 0.12 }))).sort((a, b) => a.y - b.y); return { rows, eq, cut: Object.keys(full).filter(k => full[k] > 0), low: left.some(c => c.y > H * 0.74 && !names.some(q => q.y - c.y > H * 0.08 && q.y - c.y < H * 0.14)), n: names.length, clean: pairs === left.length && pairs === names.filter(q => q.n !== '도보 이동').length, got, top: names.some(q => q.n === '도보 이동'), bottom: last > 0 && last < H * 0.875 };
   }
   // 행동력 숫자: 게임 글꼴 견본과 견준다. 알림에 가려 흐리거나 닮은 숫자가 없으면 null
-  const apAt = (texts, I) => { const W = I.width, H = I.height, t = texts.find(t => t.x > W * 0.84 && t.y < H * 0.18 && pick(t.s, ['행동력'], 0.25)); return t ? { x: t.x, y: t.y, p: t.y < H * 0.075 } : null; };
+  const apAt = (texts, I) => { const W = I.width, H = I.height, t = texts.find(t => t.x > RX(W, H, 0.84) && t.y < H * 0.18 && pick(t.s, ['행동력'], 0.25)); return t ? { x: t.x, y: t.y, p: t.y < H * 0.075 } : null; };
   // 행동력: '행동력' 글자 아래의 큰 숫자. 메뉴 배율과 밝기 기준을 바꿔 가며 읽고 가장 잘 맞는 것을 쓴다
   function ap(texts, I, at, scale) {
-    const W = I.width, H = I.height, base = H / 720, t = at || texts.find(t => t.x > W * 0.84 && t.y < H * 0.18 && pick(t.s, ['행동력'], 0.25)); if (!t) return null;
+    const W = I.width, H = I.height, base = H / 720, t = at || texts.find(t => t.x > RX(W, H, 0.84) && t.y < H * 0.18 && pick(t.s, ['행동력'], 0.25)); if (!t) return null;
     const inPanel = at ? at.p : t.y < H * 0.075, us = []; for (const q of [scale, inPanel ? 0 : (W - t.x) / 114, base * 10 / 9, base]) if (q > base * 0.88 && q < base * 1.4 && !us.some(c => Math.abs(c / q - 1) < 0.012)) us.push(q);
     let best = null; for (const u of us) for (const th of [170, 205, 130]) { const r = digitsAt(I, t, u, inPanel, th); if (r && (!best || r.v > best.v + (r.n < best.n ? 0.12 : 0))) best = r; if (best && best.v > 0.95) return best.s; } return best && best.v > 0.8 ? best.s : null;
   }
@@ -162,7 +181,7 @@ const MAPREAD = (() => {
   }
   function corr(a, b) { const n = a.length, ma = a.reduce((x, y) => x + y) / n, mb = b.reduce((x, y) => x + y) / n; let s = 0, p = 0, q = 0; for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; s += x * y; p += x * x; q += y * y; } return s / Math.sqrt(p * q || 1); }
   // 화면이 그대로일 때 글자 인식 없이 현재 위치만 다시 본다
-  function where(I, m) { const W = I.width, H = I.height, p = m.geo.py * H, A = m.cells ? m.cells.map(c => c.split(',').map(Number)) : ((maps[m.L] || []).find(q => q.k === m.k) || {}).a; if (!A) return null; const a = A.map(([x, y]) => { const X = (m.geo.ox + x * m.geo.px) * W, Y = (m.geo.oy - y * m.geo.py) * H; return { k: x + ',' + y, v: X > 0 && X < (m.panel ? W * 0.715 : W) && Y > 0 && Y < H * 0.9 ? person(I, X, Y, p) : 0 }; }).sort((a, b) => b.v - a.v); return a[0].v > 0.3 && a[0].v > a[1].v * 1.4 ? a[0].k : null; }
+  function where(I, m) { const W = I.width, H = I.height, p = m.geo.py * H, A = m.cells ? m.cells.map(c => c.split(',').map(Number)) : ((maps[m.L] || []).find(q => q.k === m.k) || {}).a; if (!A) return null; const a = A.map(([x, y]) => { const X = (m.geo.ox + x * m.geo.px) * W, Y = (m.geo.oy - y * m.geo.py) * H; return { k: x + ',' + y, v: X > 0 && X < (m.panel ? RX(W, H, 0.715) : W) && Y > 0 && Y < H * 0.9 ? person(I, X, Y, p) : 0 }; }).sort((a, b) => b.v - a.v); return a[0].v > 0.3 && a[0].v > a[1].v * 1.4 ? a[0].k : null; }
   // 지금 고른 이동 방식: 행동력 오른쪽 그림이 흰 발이면 도보(foot), 둘레가 푸른 보라로 빛나면 가공품(item). 알림에 가리면 null
   function gear(I, t, scale) {
     if (!t || t.p) return null; const W = I.width, H = I.height, base = H / 720, us = [scale, (W - t.x) / 114].filter(q => q > base * 0.88 && q < base * 1.4), D = I.data, at = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
@@ -173,7 +192,7 @@ const MAPREAD = (() => {
     return null;
   }
   // 노드 이름 한 글자의 폭(화면 높이에 대한 비율). 순서 번호를 이름 바로 앞에 붙일 때 쓴다
-  function glyph(texts, W, H) { const v = []; for (const t of texts) { if (!t.w || t.y < H * 0.06 || t.y > H * 0.87 || t.x > W * 0.7) continue; const n = pick(t.s, Object.values(NODES), 0.2); if (!n || n === NODES.end || n === NODES.boss || n === NODES.trail || n.replace(/ /g, '').length < 4) continue; v.push((t.w - t.h * 0.42) / (n.replace(/ /g, '').length + 0.3 * (n.split(' ').length - 1)) / H); } return v.length ? v.sort((a, b) => a - b)[v.length >> 1] : 0; }
+  function glyph(texts, W, H) { const v = []; for (const t of texts) { if (!t.w || t.y < H * 0.06 || t.y > H * 0.87 || t.x > RX(W, H, 0.7)) continue; const n = pick(t.s, Object.values(NODES), 0.2); if (!n || n === NODES.end || n === NODES.boss || n === NODES.trail || n.replace(/ /g, '').length < 4) continue; v.push((t.w - t.h * 0.42) / (n.replace(/ /g, '').length + 0.3 * (n.split(' ').length - 1)) / H); } return v.length ? v.sort((a, b) => a - b)[v.length >> 1] : 0; }
   return { person, init, read, ap, apAt, where, glyph, gear };
 })();
 if (typeof module !== 'undefined') module.exports = MAPREAD;

@@ -122,8 +122,9 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px
 #vals input{width:76px;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:0;padding:0 8px;font-size:16px}details p{max-width:70ch;margin:6px 0}</style>
 <details><summary>이 층의 노드 점수 고치기</summary><p><small>기본 점수는 Team Keo 영상의 노드 가치 순위를 숫자로 바꾼 값입니다. 상인, 부감 포인트, 미지의 신비와 위협은 순위에 없어 층별 설명을 보고 정했습니다. 비워 두면 그 노드를 피해 갑니다.</small></p><div id="vals"></div><p><button id="vreset">기본 점수로</button></p></details>
 <details><summary>아직 반영하지 않은 것과 출처</summary>
-<p>3~5층은 왼쪽 구역 모양만 자료가 있습니다. 엔딩용 소장품을 얻으면 열리는 오른쪽 구역은 PC 앱이 화면에서 읽어 그립니다. 꼬마 팔계(무작위 이동), 개념체 효과, 4번 엔딩의 재료는 빠져 있습니다. 5층은 맵 모양 6개의 시작 위치를 아직 모릅니다. 떠돌이 '주민'은 움직일 때마다 위치가 바뀌니 다시 칠해 주세요.</p>
-<p>노드 가치, 가공품 등급, 층별 요령은 Team Keo의 <a href="https://www.youtube.com/watch?v=yfiQpR57Ofc">1편</a>, <a href="https://www.youtube.com/watch?v=cobqsQg5NVk">3편</a>, <a href="https://www.youtube.com/watch?v=Xlts2Vz0Pu8">4편</a>을, 노드와 부품 이름, 소장품 효과는 <a href="https://terra-archive.net/rogue?future=1&amp;topic=is6">테라 아카이브</a>를 참고했습니다.</p>
+<p>3~5층은 왼쪽 구역 모양만 자료가 있습니다. 엔딩용 소장품을 얻으면 열리는 오른쪽 구역은 PC 앱이 화면에서 읽어 그립니다. 개념체 효과, 4번 엔딩의 재료는 빠져 있습니다. 5층은 맵 모양 6개의 시작 위치를 아직 모릅니다. 떠돌이 '주민'은 움직일 때마다 위치가 바뀌니 다시 칠해 주세요.</p>
+<p>노드 가치, 부품과 소장품 등급, 층별 요령은 Team Keo의 <a href="https://www.youtube.com/watch?v=yfiQpR57Ofc">1편</a>, <a href="https://www.youtube.com/watch?v=cobqsQg5NVk">3편</a>, <a href="https://www.youtube.com/watch?v=Xlts2Vz0Pu8">4편</a>, <a href="https://www.youtube.com/watch?v=ME6mTG8Qyqo">5편</a>을, 노드와 부품 이름, 소장품 효과는 <a href="https://terra-archive.net/rogue?future=1&amp;topic=is6">테라 아카이브</a>를 참고했습니다.</p>
+<p>개인이 독립적으로 제작한 프로그램이며, Team Keo는 개발에 관여하지 않았습니다. 영상은 허락을 받아 참고했습니다.</p>
 <p>맵 구조와 중국 서버 점수는 <a href="https://github.com/kamisamax9/arknights-blacksea-route">arknights-blacksea-route</a>(Copyright © 2026 The arknights-blacksea-route Authors, MIT License)를 바탕으로 했습니다. 비공식 팬 도구이며 Hypergryph, Yostar와 관련이 없습니다.</p>
 <details><summary>MIT License 전문</summary><p><small>MIT License<br><br>Copyright (c) 2026 The arknights-blacksea-route Authors<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the &quot;Software&quot;), to deal
@@ -163,11 +164,12 @@ function solve(q){
   const bound=ap=>{let k=ap;for(let i=0;i<I.length;i++)k+=left[i]*((I[i].free?1:0)+(I[i].bonus||0));
     for(let i=0;i<track.length;i++)if(!seen[i])k+=C[track[i]].g||0;
     let s=0;for(let i=0;i<track.length&&k>0;i++)if(!seen[i]&&C[track[i]].v>0){s+=C[track[i]].v;k--}return s};
+  const extra=()=>{let s=0;for(let i=0;i<I.length;i++)if(I[i].cost<0)s-=left[i]*I[i].cost;return s}; // 이 층이 끝나면 사라지는 가공품은 쓰는 쪽에 점수를 준다
   const go=(p,ap,s)=>{
     if(cut)return;if((++n&1023)===0&&Date.now()-t0>q.ms){cut=true;return}
     if((!q.exit||path.length&&at[p])&&s>best.s+1e-9)best={s,path:path.slice()};
     if(ap<=0||path.length&&C[p].stop)return;
-    if(s+bound(ap)<=best.s+1e-9)return;
+    if(s+bound(ap)+extra()<=best.s+1e-9)return;
     if(q.exit&&dist[p]>ap&&!left.some(x=>x)){let g=0;for(let i=0;i<track.length;i++)if(!seen[i])g+=C[track[i]].g||0;if(dist[p]>ap+g)return}
     let key=p+'|'+left.join('')+'|';for(let i=0;i<seen.length;i+=16){let w=0;for(let j=0;j<16&&i+j<seen.length;j++)if(seen[i+j])w|=1<<j;key+=String.fromCharCode(w+1)}
     const m=memo.get(key);if(m!==undefined&&m>=ap)return;memo.set(key,ap);
@@ -238,10 +240,11 @@ const FIGHT=['fight','emg','haz','root'];const OUT=['end','trail','boss'];
 const ITEMS=[
  ['remote',"'간이 리모컨'",'S','주변 8칸, 소모 없음, 행동력 +3',{cov:'adj8',free:1,bonus:3},16],['prin','구조적 원리','S','어디든',{cov:'any'},5.3],
  ['pack','일회용 제트팩','S','어디든, 소모 없음',{cov:'any',free:1},6],['snow','엄마의 녹은 눈','A','비작전 노드 어디든, 희망 +2',{cov:'any',not:[...FIGHT,'boss','roam','base','narrow']},6],
- ['spring','헤비 스프링','A','주변 12칸, 소모 없음, 이 층에서만',{cov:'adj12',free:1},.5],['eng','표준 엔진','B','주변 8칸',{cov:'adj8'},1.33],
+ ['spring','헤비 스프링','A','주변 12칸, 소모 없음, 이 층에서만',{cov:'adj12',free:1,exp:1},.5],['eng','표준 엔진','B','주변 8칸',{cov:'adj8'},1.33],
  ['exo','외골격 시제품','B','직선 3칸 안',{cov:'line3'},2],['hover','에어쿠션 안장','B','주변 12칸',{cov:'adj12'},2],
  ['wheel','폐기된 바퀴','C','직선 2칸 안',{cov:'line2'},1],['leg','폐기된 의족','C','주변 8칸',{cov:'adj8'},1],
- ['tent','캔낫의 촉수','D','밝혀진 상인 노드, 각뿔 +4',{cov:'any',only:['shop','secret']},1]];
+ ['tent','캔낫의 촉수','D','밝혀진 상인 노드, 각뿔 +4',{cov:'any',only:['shop','secret']},1],
+ ['pig','꼬마 팔계','A','랜덤 비작전 노드, 소모 없음, 이 층에서만',{cov:'none',free:1,exp:1},0]];
 const AP={1:6,2:6,3:7,4:8,5:8,6:5,7:4};
 const parse=m=>{const c={},E=[];for(let i=0;i<m.e.length;i+=4){const[a,b,x,y]=[...m.e.slice(i,i+4)].map(h=>parseInt(h,16));const p=a+','+b,q=x+','+y;c[p]=[a,b];c[q]=[x,y];E.push([p,q])}return{c,E}};
 M[7]={1:{e:'',f:{}}}; // 미태동의 요람: 모양이 정해져 있지 않아 화면에서 읽은 칸과 길로 만든다
@@ -336,17 +339,18 @@ const act=f=>{push();S.sample=false;byHand=true;try{f();all()}finally{byHand=fal
 // 비밀통로는 두 개가 짝이다. 두 곳을 다 알 때만 서로 잇는다
 // 한쪽을 밟으면 바로 반대편에 서게 되므로, 화면의 새 위치가 통로면 실제로 밟은 칸은 그 짝이다
 const warpOf=n=>{const p=Object.keys(n||{}).filter(k=>n[k]==='port');return p.length===2?{[p[0]]:p[1],[p[1]]:p[0]}:{}};
+let routeAt='';
 function run(){
- const b=B(),g=G[id()],keys=Object.keys(g.c),ix=Object.fromEntries(keys.map((k,i)=>[k,i]));res=null;tell('route',null);if(worker){worker.terminate();worker=null}
- if(S.fr||farmOn()||F.on&&S.ph){res=F.on?farmRes():{path:[],fr:1};const me=++tick;draw();panel();tell('farm',{on:!!F.on,say:farmSay(res)});if(res.path.length)tell('route',{end:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:null,steps:res.path.map(s=>({end:0,to:s.to,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]:''}))});return}tell('farm',{on:!!F.on,say:''});
+ const b=B(),g=G[id()],keys=Object.keys(g.c),ix=Object.fromEntries(keys.map((k,i)=>[k,i]));res=null;{const k=[S.L,S.k[S.L],b.pos,farmOn(),S.fr].join();if(k!==routeAt||!b.pos){routeAt=k;tell('route',null)}}if(worker){worker.terminate();worker=null}
+ if(S.fr||farmOn()||F.on&&S.ph){res=F.on?farmRes():{path:[],fr:1};const me=++tick;draw();panel();tell('farm',{on:!!F.on,say:farmSay(res)});if(!res.path.length)tell('route',null);else tell('route',{end:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:null,steps:res.path.map(s=>({end:0,to:s.to,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]:''}))});return}tell('farm',{on:!!F.on,say:''});
  if(!b.pos){panel();return}
  const wp=warpOf(b.n);const door=keys.some(doorE);const cells=keys.map(k=>{const t=b.n[k],sr=shopRule(k),v=t?sr==='off'||sr==='skip'?0:t==='fate'&&S.end===2&&S.L===5&&readyE()?(b.bd?.[k]?0:7)+more(k):val(t)===null?null:val(t)+more(k):0;return{clear:t==='base',resid:t==='roam',grp:sr==='once'&&!has(k)&&k!==b.pos?t:'',pen:sr==='skip'&&!has(k)?2.5:0,off:sr==='off'&&k!==b.pos&&!has(k),noBack:sr==='off'&&k===b.pos,x:g.c[k][0],y:g.c[k][1],kind:t||'',v:Math.max(v||0,0)+(has(k)?acorn():0),g:t==='view'?1:t==='root'&&S.root2?2:0,block:(v===null||t==='port'&&!wp[k])&&k!==b.pos,stop:door?ex()&&doorE(k)&&(!!b.bd?.[k]):ex()&&OUT.includes(t),done:b.done.includes(k)}});
  const adj=keys.map(()=>[]);for(const[p,q]of g.E){adj[ix[p]].push(ix[q]);adj[ix[q]].push(ix[p])}
- const items=ITEMS.filter(i=>S.items[i[0]]>0).map(i=>({id:i[0],n:S.items[i[0]],cost:i[5]*+S.save,...i[4]}));
- const me=++tick;const w=worker=new Worker(URL.createObjectURL(new Blob([$('solver').textContent+';onmessage=e=>{const q=e.data;let r=plan(q.doubt?{...q,items:q.sure}:q);if(q.doubt&&q.items.length){const m=plan({...q,ms:1500});if(q.exit&&(r.noexit||!r.path.length)&&m.path.length&&!m.noexit){m.maybe=true;r=m}else if(m.gain>=r.gain+3&&!m.noexit)r.up=m.gain}postMessage(r)}'])));
- w.onmessage=e=>{if(me!==tick)return;res=e.data;res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to;const e=s.gain>0?endMore(s.to):0;s.gain-=e;res.gain-=e;s.end=e>=6&&(e>=40||SOFT[b.bd?.[s.to]])?S.end:0}}w.terminate();worker=null;draw();panel();if(lastSp)advise(lastSp);if(b.pos)tell('route',{end:S.end>1?{n:S.end,name:END[S.end][0],pick:[...NEED[S.end].map(q=>q.pick),...(S.end===2?['증거를 확보하고, 기계를 전부 압수한다!']:Object.values(SOFT).map(x=>x[1]).filter(Boolean))],buy:S.end===2&&!gotE(NEED[2][0])?'전술판 β':''}:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({end:s.end||0,to:s.to,land:s.land,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]+(res.maybe?' (남았으면)':''):''}))})};
- w.onerror=()=>{if(me!==tick)return;res={err:1};panel()};
- w.postMessage({doubt:!!S.itemQ,sure:S.itemQ?items.map(i=>({...i,n:sureN(i.id)})).filter(i=>i.n>0):items,cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:ex()&&(!door||keys.some(k=>doorE(k)&&b.bd?.[k]))});panel();
+ const items=ITEMS.filter(i=>S.items[i[0]]>0&&i[4].cov!=='none').map(i=>({id:i[0],n:S.items[i[0]],cost:i[4].exp&&ex()?-1.5:i[5]*+S.save,...i[4]})),pigs=S.items.pig>0&&(!S.itemQ||sureN('pig')>0)?keys.filter(k=>b.n[k]&&k!==b.pos&&!b.done.includes(k)&&!['emp','port','view',...HIT].includes(b.n[k])).map(k=>ix[k]):[];
+ const me=++tick;const w=worker=new Worker(URL.createObjectURL(new Blob([$('solver').textContent+';onmessage=e=>{const q=e.data;let r=plan(q.doubt?{...q,items:q.sure}:q);if(q.doubt&&q.items.length){const m=plan({...q,ms:1500});if(q.exit&&(r.noexit||!r.path.length)&&m.path.length&&!m.noexit){m.maybe=true;r=m}else if(m.gain>=r.gain+3&&!m.noexit)r.up=m.gain}postMessage(r);if(q.pigs.length){const its=q.doubt?q.sure:q.items;let s=0,ok=0;for(const d of q.pigs){const c=q.cells[d],p=plan({...q,start:d,items:its,ms:180}),out=!q.exit||p.path.length&&!p.noexit;s+=(c.done?0:c.v)+p.gain-(out?0:10);if(out)ok++}postMessage({pig:{ev:Math.round(s/q.pigs.length*10)/10,ok,n:q.pigs.length}})}}'])));
+ w.onmessage=e=>{if(me!==tick)return;if(e.data.pig){w.terminate();worker=null;const p=res.pig=e.data.pig;p.go=p.ok*2>=p.n&&p.ev+4>=res.gain;panel();if(p.go)tell('farm',{on:false,tip:'꼬마 팔계부터 쓰세요 (이 구역에서만 쓸 수 있어요)'});return}res=e.data;res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to;const e=s.gain>0?endMore(s.to):0;s.gain-=e;res.gain-=e;s.end=e>=6&&(e>=40||SOFT[b.bd?.[s.to]])?S.end:0}}if(!pigs.length){w.terminate();worker=null}draw();panel();if(lastSp)advise(lastSp);if(b.pos)tell('route',{end:S.end>1?{n:S.end,name:END[S.end][0],pick:[...NEED[S.end].map(q=>q.pick),...(S.end===2?['증거를 확보하고, 기계를 전부 압수한다!']:Object.values(SOFT).map(x=>x[1]).filter(Boolean))],buy:S.end===2&&!gotE(NEED[2][0])?'전술판 β':''}:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({end:s.end||0,to:s.to,land:s.land,it:!!s.it,free:!!s.it&&!!ITEMS.find(i=>i[0]===s.it)[4].free,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]+(res.maybe?' (남았으면)':''):''}))})};
+ w.onerror=()=>{if(me!==tick)return;res={err:1};tell('route',null);panel()};
+ w.postMessage({pigs,doubt:!!S.itemQ,sure:S.itemQ?items.map(i=>({...i,n:sureN(i.id)})).filter(i=>i.n>0):items,cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:ex()&&(!door||keys.some(k=>doorE(k)&&b.bd?.[k]))});panel();
 }
 const U=100,name=k=>{const t=B().n[k];return t?T[t][0]:'입력 안 한 칸'};
 function draw(){
@@ -378,6 +382,8 @@ function panel(){
  const f=r.path[0];$('score').textContent=`다음 이동 · 이 경로로 ${+r.gain.toFixed(1)}점`;$('next').textContent=`${dir(b.pos,f.to)} · ${move(f)}`;
  $('steps').innerHTML=r.path.map((s,i)=>`<li><b>${i+1}</b><span>${esc(move(s))}</span><small>${s.gain?'+'+s.gain+'점 · ':''}행동력 ${s.ap}</small></li>`).join('');
  $('note').textContent=(S.itemQ&&owned().length&&!r.maybe?'가공품이 하나쯤 없어졌을 수 있어서 확실히 남은 것만 썼어요. '+(r.up?`이동 방식을 열어 확인하면 ${r.up}점짜리 길도 갈 수 있어요. `:''):'')+(r.maybe?'걸어서는 출구에 못 가서 가공품을 쓰는 길로 안내해요. 가공품이 남았는지는 확실하지 않으니 먼저 확인해 주세요. ':'')+(r.cut?'경우의 수가 많아 2.5초 안에 찾은 가장 좋은 경로입니다. 더 나은 길이 있을 수 있어요. ':'')+(r.noexit?'지금 행동력으로는 출구에 닿지 않아 추격전을 하게 됩니다. ':'')+(r.through?'들른 상점을 지나지 않으면 출구에 갈 수 없어서, 그냥 지나가는 칸으로 넣었어요. ':shopWhy())+(c=>c.length?c.length===1?`'미지의 위협' 1곳이 '주민' 거점일 가능성이 높아서 점수를 올렸어요. `:`'미지의 위협' ${c.length}곳 중 하나가 '주민' 거점일 수 있어서 점수를 올렸어요. `:'')(lair())+(Object.keys(b.n).some(k=>endMore(k)>=40)&&!r.path.some(p=>endMore(p.to)>=40)?`엔딩 ${S.end}에 필요한 노드가 보이는데 출구까지 가면서는 못 들러요. 꼭 들르려면 아래에서 '행동력을 다 쓰고 추격전 하기'를 고르세요. `:'')+'새 노드가 드러나면 칠해 주세요. 바로 다시 계산합니다.';
+ if(r.pig&&!r.farm){const p=r.pig;$('note').textContent=(p.go?`꼬마 팔계를 먼저 쓰세요. 다음 구역으로 못 가져가고, 지금 쓰면 평균 ${Math.round(p.ev)}점을 기대할 수 있어요 (${p.n}곳 중 ${p.ok}곳에서 출구까지 갈 수 있어요). 쓰고 나면 길을 다시 찾아요. `:p.ok*2<p.n?`꼬마 팔계는 다음 구역으로 못 가져가지만, 지금 쓰면 출구까지 못 갈 수 있어요 (${p.n}곳 중 ${p.ok}곳만 가능). `:`꼬마 팔계는 지금 쓰면 평균 ${Math.round(p.ev)}점이라 이 길이 더 좋아요. 이동할 때마다 다시 비교할게요. `)+$('note').textContent}
+ if(r.pig?.go&&!r.farm){$('score').textContent='먼저 할 일';$('next').textContent='꼬마 팔계 쓰기';$('did').disabled=true}
  if(r.farm){$('score').textContent=`각뿔런, 상점까지 ${r.path.length}번 이동`;$('note').textContent=(r.path[0].it?'게임의 이동 방식에서 이 가공품을 장착하고 가세요. ':'')+(r.path.some(s=>!B().n[s.to])?'아직 못 읽은 칸을 지나요. 전투가 나오면 다시 안내할게요. ':'')+(r.more?'이동 방식을 열면 더 짧은 길이 있는지 볼 수 있어요.':'')}
 }
 // ---------- 버프: 가진 소장품의 효과를 합친다 ----------
@@ -461,7 +467,7 @@ function ui(){
  $('shapes').innerHTML=L==7?'':Object.keys(M[L]).sort((a,b)=>(M[L][a].c||'')<(M[L][b].c||'')?-1:(M[L][a].c||'')>(M[L][b].c||'')?1:a-b).map(k=>{const c=M[L][k].c,o=ODDS[L]?.[c];return`<button data-s="${k}" aria-pressed="${k==cur}">${mini(L,k)}<span>${c?L+c:'모양 '+k}${o?` · <b>${o}%</b>`:''}</span></button>`}).join('');
  $('brush').innerHTML=`<button data-b="pos" aria-pressed="${S.brush==='pos'}"><i style="background:#f5f6f7"></i><span>현재 위치<small>YOU ARE HERE</small></span></button>`+Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<button data-b="${t}" aria-pressed="${S.brush===t}"><i style="background:${T[t][2]}"></i><span>${T[t][0]}<small>${T[t][1]}</small></span></button>`).join('')+`<button data-b="del" aria-pressed="${S.brush==='del'}"><span>지우개</span></button>`;
  $('ap').textContent=B().ap;$('gold').value=S.goldNow??'';$('root2').checked=S.root2;$('goal').value=S.goal;$('pre').value=S.pre;$('save').value=S.save;{const t=TIPS[L],s=t[t.length-1];$('tips').innerHTML=t.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');$('tl').href=YT(V3,s);$('th').textContent=(L==7?'미태동의 요람':L+'층')+' 운영 요령'}$('undo').disabled=!hist.length;
- {const own=ITEMS.filter(i=>S.items[i[0]]>0),g=$('gear');if(g)g.innerHTML=own.length?own.map(i=>`<span>${esc(i[1].replace(/'/g,''))} <b>${S.items[i[0]]}</b></span>`).join('')+(S.itemQ?'<small class="q">남았는지 확인 필요</small>':S.itemsAt?`<small>${ago(S.itemsAt)} 확인</small>`:''):'<small>가공품은 부품 상자를 열면 읽어요</small>'}
+ {const own=ITEMS.filter(i=>S.items[i[0]]>0),g=$('gear');if(g)g.innerHTML=own.length?own.map(i=>`<span${S.itemQ&&sureN(i[0])<S.items[i[0]]?' class="u"':''}>${esc(i[1].replace(/'/g,''))} <b>${S.items[i[0]]}</b></span>`).join('')+(S.itemQ?'<small class="q">상자를 끝까지 내려 확인</small>':S.itemsAt?`<small>${ago(S.itemsAt)} 확인</small>`:''):'<small>가공품은 부품 상자를 열면 읽어요</small>'}
  $('items').innerHTML=[...ITEMS].sort((p,q)=>(S.items[q[0]]>0)-(S.items[p[0]]>0)).map(i=>`<div class="it"><div>${esc(i[1])} <b class="t" style="background:${{S:'#23b8ff',A:'#f5f6f7',B:'#a3c7da',C:'#8f98a1'}[i[2]]||'#959ca3'}">${i[2]}</b><small>${i[3]}</small></div><div class="num"><button data-i="${i[0]}" data-d="-1" aria-label="${esc(i[1])} 줄이기">−</button><output>${S.items[i[0]]||0}</output><button data-i="${i[0]}" data-d="1" aria-label="${esc(i[1])} 늘리기">+</button></div></div>`).join('');
  $('vals').innerHTML=Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<label>${T[t][0]}<input id="v-${t}" type="number" min="0" step="0.5" placeholder="회피" value="${val(t)??''}"></label>`).join('');
 }
@@ -491,20 +497,23 @@ $('vals').onchange=e=>{const t=e.target.id.slice(2),v=e.target.value;act(()=>{S.
 $('vreset').onclick=()=>act(()=>{for(const k in S.v)if(k[0]==S.L)delete S.v[k]});
 // 게임 맵 화면에서 읽은 내용을 넣는다. 읽은 값이 바뀐 것만 넣어서 손으로 고친 값은 그대로 둔다
 let lastL=0,seenTop=null,seenEnd=null;
-const USES={remote:1,prin:3,pack:1,snow:1,spring:1,eng:3,exo:2,hover:2,wheel:1,leg:1,tent:2},COV={adj8:(x,y)=>Math.max(x,y)===1,adj12:(x,y)=>x+y>0&&x+y<=2,line2:(x,y)=>!x!==!y&&x+y<=2,line3:(x,y)=>!x!==!y&&x+y<=3,any:()=>true};
-let shopAt=0,brokeAt=0,panelSig='',gearNow=null,lastMv=null,usedAt=0,usedUp=0,boxAt=0;
+const USES={remote:1,prin:3,pack:1,snow:1,spring:1,eng:3,exo:2,hover:2,wheel:1,leg:1,tent:2,pig:1},COV={adj8:(x,y)=>Math.max(x,y)===1,adj12:(x,y)=>x+y>0&&x+y<=2,line2:(x,y)=>!x!==!y&&x+y<=2,line3:(x,y)=>!x!==!y&&x+y<=3,any:()=>true,none:()=>false};
+let shopAt=0,brokeAt=0,panelSig='',gearNow=null,eqNow=null,lastMv=null,usedAt=0,usedUp=0,boxAt=0;
 // 부품 수가 줄었는데 우리가 센 소모로 설명되지 않으면, 가공품이 남았는지 다시 볼 때까지 믿지 않는다
 // 가공품이 남았는지 모를 때: 없어졌을 수 있는 만큼만 빼고, 나머지는 확실히 남은 것으로 본다
-const sureN=i=>Math.max(0,(S.items[i]||0)-(S.lostL==null&&S.lostU==null?1:S.lostL||0)*USES[i]-(S.lostU||0)),doubt=(l,u)=>{if(!S.itemQ)S.lostL=S.lostU=0;S.itemQ=true;S.lostL=(S.lostL||0)+l;S.lostU=(S.lostU||0)+u};
+const sureN=i=>Math.max(S.conf?.[i]||0,(S.items[i]||0)-(S.lostL==null&&S.lostU==null?1:S.lostL||0)*USES[i]-(S.lostU||0)),doubt=(l,u)=>{S.conf={};if(!S.itemQ)S.lostL=S.lostU=0;S.itemQ=true;S.lostL=(S.lostL||0)+l;S.lostU=(S.lostU||0)+u};
 const owned=()=>ITEMS.filter(i=>S.items[i[0]]>0),partsLost=n=>{if(usedUp&&Date.now()-usedAt<9e4){const k=Math.min(n,usedUp);usedUp-=k;n-=k}{const u=ITEMS.reduce((s,i)=>s+Math.ceil((S.items[i[0]]||0)/USES[i[0]]),0),b=B();if(S.parts&&n<=S.parts[0]-u&&(Date.now()-shopAt<9e4||b.pos&&isShop(b.n[b.pos])))n=0}if(n>0&&owned().length&&Date.now()-boxAt>6e4)doubt(n,0)};
-const use1=i=>{S.items[i]--;brokeAt=0;usedAt=Date.now();if(!S.items[i])usedUp++;if(lastMv)lastMv.used=1};
+const use1=i=>{S.items[i]--;if(S.conf?.[i])S.conf[i]--;eqNow=null;brokeAt=0;usedAt=Date.now();if(!S.items[i])usedUp++;if(lastMv)lastMv.used=1};
 const walk=(g,a,b,n)=>{const D={[a]:0},Q=[a],w=warpOf(n);while(Q.length){const k=Q.shift();if(k===b)return D[k];for(const[p,q]of w[k]?[...g.E,[k,k]]:g.E){const n0=p===k?q:q===k?p:null,n=n0&&(w[n0]||n0);if(n&&D[n]===undefined){D[n]=D[k]+1;Q.push(n)}}}return 99};
 // 칸을 옮긴 방법을 되짚어 쓴 가공품을 뺀다. 걸어서 갈 수 있는 이동이면 빼지 않는다
 const spend=(key,mv,ap)=>{
  const g=G[key],[x1,y1]=g.c[mv.from],[x2,y2]=g.c[warpOf(S.b[key]?.n)[mv.to]||mv.to],dx=Math.abs(x1-x2),dy=Math.abs(y1-y2),broke=Date.now()-brokeAt<45000,d=walk(g,mv.from,mv.to,S.b[key]?.n),drop=ap==null||mv.ap==null?null:mv.ap-ap;
- lastMv={key,mv,ap,at:Date.now()};let c=ITEMS.filter(i=>S.items[i[0]]>0&&COV[i[4].cov](dx,dy));if(!c.length&&mv.gear==='item')c=owned();if(!c.length)return;
+ lastMv={key,mv,ap,at:Date.now()};{const e=mv.eq&&mv.eq!=='foot'&&mv.gear!=='foot'&&S.items[mv.eq]>0?ITEMS.find(i=>i[0]===mv.eq):null;if(e&&(e[4].cov==='none'?!HIT.includes(S.b[key]?.n[mv.to]):COV[e[4].cov](dx,dy))){use1(mv.eq);return}} // 장착 중이던 가공품을 봤으면 그것만 뺀다
+ let c=ITEMS.filter(i=>S.items[i[0]]>0&&COV[i[4].cov](dx,dy));if(!c.length&&mv.gear==='item')c=owned();if(!c.length)return;
  if(!broke&&mv.gear!=='item'&&(d===1||drop===d))return; // 이동 방식이 가공품이면 옆 칸으로 가도 닳는다
  if(mv.it&&c.some(i=>i[0]===mv.it)){use1(mv.it);return}
+ // 행동력을 안 쓰고 멀리 갔고 팔계도 있으면 무엇을 썼는지 모른다. 짐작해서 빼지 않고 목록을 볼 때까지 둘 다 하나 적게 본다
+ if(S.items.pig>0&&drop!=null&&drop<=0&&d>1&&mv.gear!=='foot'&&!HIT.includes(S.b[key]?.n[mv.to])){if(!c.some(i=>i[4].free&&i[0]!=='pig')){use1('pig');return}if(!(mv.it&&mv.it!=='pig'&&!res?.pig?.go)){doubt(0,1);brokeAt=0;usedAt=Date.now();usedUp++;lastMv.used=1;return}}
  if(c.length>1&&drop!=null){const f=c.filter(i=>drop<=0?i[4].free:!i[4].free);if(f.length)c=f}
  if(c.length===1)use1(c[0][0]);else{doubt(0,1);brokeAt=0;usedAt=Date.now();usedUp++;lastMv.used=1}};
 const RANK={GOD:100,'S+':92,S:88,'S-':84,'A+':76,A:70,'A-':64,'B+':58,B:52,'B-':46,'C+':40,C:34,'C-':20,'D+':18,D:14,F:6},PARTS={"판자 덩굴":{"t":"GOD","d":"부품을 얻을 때마다 값 +4. 오래 키울수록 이득"},"'간이 리모컨'":{"t":"S","d":"주변 8칸, 행동력 +3"},"구조적 원리":{"t":"S","d":"어디든 3회"},"일회용 제트팩":{"t":"S","d":"어디든, 행동력 소모 없음"},"울림 옥수수":{"t":"S","d":"모집할 때마다 값 +3"},"서리 나무":{"t":"S-","d":"완벽한 작전마다 값 +4, 실수하면 사라짐"},"케이지 제어기":{"t":"A+","d":"값 16 고정. 초반에 팔아 밑천으로"},"엄마의 녹은 눈":{"t":"A","d":"비작전 노드 어디든, 희망 +2"},"꼬마 팔계":{"t":"A","d":"랜덤 비작전 노드, 이 층에서만"},"헤비 스프링":{"t":"A","d":"주변 12칸, 이 층에서만"},"영롱한 트러플":{"t":"A","d":"값 32 고정"},"씨앗":{"t":"A","d":"팔지 말고 비경 상인에서 재배"},"향수 열매":{"t":"A-","d":"이동할 때마다 값 -2. 빨리 팔기"},"표준 엔진":{"t":"B","d":"주변 8칸 3회"},"외골격 시제품":{"t":"B","d":"직선 3칸 2회"},"에어쿠션 안장":{"t":"B","d":"주변 12칸 2회"},"군생 이끼":{"t":"B","d":"마른 이끼 3개 추가, 부품마다 값 +1"},"개 모형":{"t":"B","d":"비작전 노드 이동 시 소장품 1개"},"물보라":{"t":"B-","d":"이동마다 값이 랜덤. 초반에만"},"폐기된 바퀴":{"t":"C","d":"직선 2칸 1회"},"폐기된 의족":{"t":"C","d":"주변 8칸 1회"},"안개 회전초":{"t":"C","d":"노드가 밝혀질 때마다 값 +1"},"피버섯":{"t":"C","d":"작전마다 값 +2"},"물고기 모형":{"t":"C","d":"가공품 이동 시 실드 +3"},"마른 이끼":{"t":"C-","d":"값 2 고정. 바로 팔기"},"캔낫의 촉수":{"t":"D","d":"밝혀진 상인 노드로 이동"},"도색된 페로":{"t":"D","d":"소원성취 이동 시 소장품 1개"},"새 모형":{"t":"F","d":"작전 노드에서 자동 소모됨"},"도색된 리베리":{"t":"C|A","d":"작전 공격 속도 +35. 4층부터 A"},"도색된 에기르":{"t":"B|D","d":"득과 실 이동 시 소장품 2개. 4층부터 D"}};
@@ -515,7 +524,7 @@ const judge=(list,gadget)=>{const L=S.run||S.L,b=B(),path=!S.sample&&!S.itemQ&&r
  return list.map(t=>{const q=PARTS[t.n];if(!q)return null;const g=q.t.includes('|')?q.t.split('|')[L>3?1:0]:q.t,m=ITEMS.find(i=>plain(i[1])===plain(t.n)),o=(s,why,v)=>({...t,s:s+(t.p||0)*.01,why,v:v||(s>=100?'use':s>=60?'keep':'free')});let s=RANK[g]??40;
   if(gadget&&!m&&t.n!=='꼬마 팔계')return null;
   if(m){const id=m[0],at=path?path.findIndex(x=>x.it===id):-1,need=path?Math.ceil(path.filter(x=>x.it===id).length/USES[id]):0;if(at>=0&&(held[id]=(held[id]||0)+1)<=need)return o(100+s*.5,`경로 ${at+1}번 칸으로 갈 때 써요`);
-   const left=(S.items[id]||0)/num[id],few=USES[id]>1&&left>0&&left<USES[id];if(id==='spring')return o(path?4:50,path?'이 층에서만 쓸 수 있는데 경로에 없어요':'이 층에서만 쓸 수 있어요');
+   const left=(S.items[id]||0)/num[id],few=USES[id]>1&&left>0&&left<USES[id];if(id==='pig')return o(18,'이 층에서만 쓸 수 있고 도착할 곳이 무작위예요');if(id==='spring')return o(path?4:50,path?'이 층에서만 쓸 수 있는데 경로에 없어요':'이 층에서만 쓸 수 있어요');
    if(last&&path)return o(s*.15+(FREED.includes(t.n)?10:0),'마지막 층인데 경로에 없어요');if(FREED.includes(t.n))return o(s,path?'경로엔 없지만 다음 층에서 귀해요':'어느 층에서든 귀해요');if(few)s-=12;
    return o(s,(path?at>=0?'경로에 쓸 것 말고 하나 더 있어요':'경로에 없어요':`${g}등급`)+(few?`, ${Math.round(left)}번 남음`:''))}
   if(t.n==='꼬마 팔계')return o(18,'이 층에서만 쓸 수 있고 도착할 곳이 무작위예요');
@@ -545,7 +554,7 @@ const readMap=m=>{
  if(L===1&&S.run===1&&!S.sample&&!S.fr&&S.k[1]&&S.k[1]!==k&&m.ap>=AP[1]&&m.pos&&m.pos===M[1][k].s?.join())newRun();S.fr=0;S.ph='';
  if(S.sample||!zone&&S.run&&L<S.run){S.frAt=Date.now();F.cnt=0;S.b={};S.k={};S.items={};S.ai={};S.end=0;S.eg={};if(S.run&&L<S.run){if(!(Date.now()-S.barAt<15e3))S.goldNow=S.est=null;S.gone=[];S.bx=null;S.rel=S.relC<=6?rel().map(e=>({i:e.i,...(e.q?{q:e.q}:{}),f:L})):[];if(!S.rel.length)S.relC=null;S.miss=0;S.run=0}S.sample=false;hist=[]}
  if(!zone&&S.run&&L>S.run)for(const e of rel())if(RL[e.i].s?.k==='zone')e.n=(e.n||0)+L-S.run;
- if(!zone){if(S.run&&L!==S.run)S.items.spring=0;S.run=L}const moved=lastL!==L||S.k[L]!==k;lastL=L;S.k[L]=k;if(moved)S.L=L;const key=L+'-'+k,start=M[L][k].s?.join();let b=S.b[key]||(S.b[key]=fresh(L,k));
+ if(!zone){if(S.run&&L!==S.run){const n=(S.items.spring||0)+(S.items.pig||0);if(n){usedUp+=n;usedAt=Date.now()}S.items.spring=S.items.pig=0}S.run=L}const moved=lastL!==L||S.k[L]!==k;lastL=L;S.k[L]=k;if(moved)S.L=L;const key=L+'-'+k,start=M[L][k].s?.join();let b=S.b[key]||(S.b[key]=fresh(L,k));
  if(m.pos&&m.pos===start&&m.ap>=AP[L]&&b.done.length>1){b=S.b[key]=fresh(L,k);if(L===1){S.frAt=Date.now();F.cnt=0;S.items={};S.ai={};S.end=0;S.eg={}}}
  for(const c in m.marks)m.nodes[c]??='emp';
  if(m.ext){const x=b.ext||(b.ext={c:{},e:{}});for(const c of m.ext.cells)x.c[c]=1;for(const[p,q,v]of m.ext.edges){const i=x.e[p+'|'+q]?p+'|'+q:x.e[q+'|'+p]?q+'|'+p:p+'|'+q,o=x.e[i]||(x.e[i]=[0,0]);if(o[1]>=8){o[0]*=.75;o[1]*=.75}o[0]=+(o[0]+v).toFixed(2);o[1]++}build(key)}
@@ -557,7 +566,7 @@ const readMap=m=>{
  for(const c in m.marks)if(m.marks[c]==='wolf'&&G[key].c[c]&&!(b.rs||(b.rs={}))[c])b.rs[c]=b.done.length;
  for(const c in m.marks)if(m.marks[c]==='acorn')(b.m||(b.m={}))[c]=1;for(const c in b.m)if(m.vis.includes(c)&&m.marks[c]!=='acorn'&&++b.m[c]>2)delete b.m[c];
  if(m.roads&&roads(key,m.roads))build(key);
- if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={from:b.pos,to:m.pos,gear:gearNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}if(pre[m.pos]==='ahead'&&S.end===3&&!gotE(NEED[3][0]))(S.eg||(S.eg={})).sent=L;a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
+ if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={from:b.pos,to:m.pos,gear:gearNow,eq:eqNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}if(pre[m.pos]==='ahead'&&S.end===3&&!gotE(NEED[3][0]))(S.eg||(S.eg={})).sent=L;a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
 
  if(a.mv&&m.ap==null&&!a.mv.g&&b.ap!=null){ // 숫자가 가려졌으면 움직인 거리로 계산한다. 다음에 읽히면 그 값으로 바꾼다
   const v=a.mv,[x1,y1]=G[key].c[v.from],[x2,y2]=G[key].c[warpOf(b.n)[v.to]||v.to],d=walk(G[key],v.from,v.to,b.n),j=S.L===L&&res?.path?res.path.findIndex(s=>(s.land||s.to)===v.to):-1,c=d>1?ITEMS.filter(i=>S.items[i[0]]>0&&COV[i[4].cov](Math.abs(x1-x2),Math.abs(y1-y2))):[];
@@ -565,10 +574,12 @@ const readMap=m=>{
  if(a.mv&&(m.ap!=null||Date.now()-brokeAt<45000&&a.mv.it)){spend(key,a.mv,m.ap);delete a.mv}
  if(b.pos&&isShop(b.n[b.pos]))visitShop(b,b.pos);
  if(m.ap!=null&&(a.ap!==m.ap||b.ap!==m.ap)){a.ap=b.ap=m.ap;delete b.hand}
- const p=m.items,sig=p&&JSON.stringify([p.got,p.cut,p.top,p.bottom]);if(m.quick);else if(!p){seenTop=seenEnd=null;panelSig=''}else if(p.n&&sig!==panelSig){panelSig=sig;S.itemsAt=Date.now();if(p.clean&&p.top)seenTop=p.got;if(p.clean&&p.bottom)seenEnd=p.got;const full=seenTop&&seenEnd;if(full||!owned().some(i=>!p.got[i[0]]&&!p.cut.includes(i[0])))S.itemQ=false;if(full)boxAt=S.fullAt=Date.now();
+ const p=m.items,sig=p&&JSON.stringify([p.got,p.cut,p.top,p.bottom]);if(m.quick);else if(!p){seenTop=seenEnd=null;panelSig=''}else if(p.n&&sig!==panelSig){panelSig=sig;S.itemsAt=Date.now();if(p.clean&&p.top)seenTop=p.got;if(p.clean&&p.bottom)seenEnd=p.got;const full=p.sum?p.joined&&p.end&&!p.cut.length:seenTop&&seenEnd;if(p.sum){seenTop=full?p.got:null;seenEnd=full?p.got:null}if(full||!owned().some(i=>!p.got[i[0]]&&!p.cut.includes(i[0])))S.itemQ=false;if(full)boxAt=S.fullAt=Date.now();
   // 목록 전체를 봤으면 그대로 믿고, 일부만 보이면 횟수가 온전히 보인 종류만 고친다
-  for(const[i]of ITEMS){const cut=p.cut.includes(i),n=Math.min(9,full?Math.max(seenTop[i]||0,seenEnd[i]||0):p.got[i]||0),cur=S.items[i]||0;if(full)S.items[i]=n;else if(cut)S.items[i]=Math.max(cur,n+1);else if(p.got[i])S.items[i]=n}}
- const g0=gearNow;if(m.gear)gearNow=m.gear;
+  for(const[i]of ITEMS){const cut=p.cut.includes(i),n=Math.min(9,full?Math.max(seenTop[i]||0,seenEnd[i]||0):p.got[i]||0),cur=S.items[i]||0;if(full)S.items[i]=n;else if(cut)S.items[i]=Math.max(cur,n+1);else if(p.got[i]){if(p.sum&&n<cur){if(S.itemQ)(S.conf||(S.conf={}))[i]=Math.max(S.conf?.[i]||0,n);continue} /* 같은 가공품이 아래에 더 있을 수 있어 줄이지 않는다 */ S.items[i]=n;if(S.itemQ){(S.conf||(S.conf={}))[i]=n;if(n<cur){const k=Math.ceil((cur-n)/USES[i]);if((S.lostL??1)>0)S.lostL=(S.lostL??1)-k;else S.lostU=(S.lostU||0)-(cur-n)}}}}
+  // 보인 것은 그 자리에서 확정한다. 줄어든 만큼 찾았거나 가진 것을 모두 봤으면 의심을 끝낸다
+  if(S.itemQ&&((S.lostL??1)<=0&&(S.lostU||0)<=0||owned().every(i=>S.conf?.[i[0]]>=S.items[i[0]]))){S.itemQ=false;S.conf={}}}
+ const g0=gearNow;if(m.gear)gearNow=m.gear;if(m.items?.eq)eqNow=m.items.eq;else if(m.gear==='foot')eqNow='foot';
  if(JSON.stringify(S)!==old)all();else if(gearNow!==g0)panel();
 };
 if(window.overlay)window.guide={apPlan:()=>res&&res.path?res.path.map(s=>s.ap):[],apState:()=>{const b=B();return b.hand?'hand':b.a?.ap!=null&&b.a.ap===b.ap?'read':b.a?.mv?.g||b.a&&b.a.ap===null?'calc':'none'},readMap,readBar,sawNames,readSense,doubt:()=>!!S.itemQ&&owned().length>0,typeAt:k=>B().n[k],partList,relState:()=>({n:S.relC,miss:S.miss||0,ask:rel().filter(e=>e.q).length})};

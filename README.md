@@ -3,6 +3,8 @@
 명일방주 통합 전략(로그라이크) **침몰자의 블랙 플로우, 흑류수해**의 맵 길찾기 오버레이예요. 게임 화면을 읽어서 맵과 행동력, 부품을 알아보고, 어디로 가면 좋을지 게임 위에 그려 줍니다.
 
 > 팬이 만든 비공식 도구입니다. Hypergryph, Yostar와 관계가 없으며 승인이나 후원을 받지 않았습니다.
+>
+> 개인이 독립적으로 제작한 프로그램입니다. **Team Keo는 이 프로그램의 개발에 관여하지 않았습니다.** 가이드 영상은 Team Keo의 허락을 받아 참고했으며, 참고한 영상은 [출처](#출처)에 적었습니다.
 
 ## 하는 일
 
@@ -85,7 +87,11 @@ python make.py
 ## 출처
 
 - 맵 구조: [arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) (MIT)
-- 노드 가치와 부품 30개, 소장품 59개의 등급: [Team Keo](https://www.youtube.com/@Team_Keo) 공략 영상
+- 노드 가치, 층별 요령, 부품 30개와 소장품 59개의 등급: [Team Keo](https://www.youtube.com/@Team_Keo)의 가이드 영상 (허락을 받아 참고)
+  - [1편: 용어, 메타, 그리고 기본 운영법](https://www.youtube.com/watch?v=yfiQpR57Ofc)
+  - [3편: 층계별 할 일, 루트 설계](https://www.youtube.com/watch?v=cobqsQg5NVk) (노드 가치, 층별 요령)
+  - [4편: 부품 관련 잡기술과 팁](https://www.youtube.com/watch?v=Xlts2Vz0Pu8) (부품 등급)
+  - [5편: 유물 활용 티어표](https://www.youtube.com/watch?v=ME6mTG8Qyqo) (소장품 등급)
 - 나머지 소장품 180개의 등급: 이 앱에서 비슷한 효과를 기준으로 추정한 값. Team Keo의 평가가 아니며 앱에서 테두리만 있는 표시로 구분함
 - 각뿔런 방법: [절인것 님의 글](https://arca.live/b/arknights/193361521)
 - 이름과 효과: [테라 아카이브](https://terra-archive.net)

@@ -21,11 +21,12 @@ function solve(q){
   const bound=ap=>{let k=ap;for(let i=0;i<I.length;i++)k+=left[i]*((I[i].free?1:0)+(I[i].bonus||0));
     for(let i=0;i<track.length;i++)if(!seen[i])k+=C[track[i]].g||0;
     let s=0;for(let i=0;i<track.length&&k>0;i++)if(!seen[i]&&C[track[i]].v>0){s+=C[track[i]].v;k--}return s};
+  const extra=()=>{let s=0;for(let i=0;i<I.length;i++)if(I[i].cost<0)s-=left[i]*I[i].cost;return s}; // 이 층이 끝나면 사라지는 가공품은 쓰는 쪽에 점수를 준다
   const go=(p,ap,s)=>{
     if(cut)return;if((++n&1023)===0&&Date.now()-t0>q.ms){cut=true;return}
     if((!q.exit||path.length&&at[p])&&s>best.s+1e-9)best={s,path:path.slice()};
     if(ap<=0||path.length&&C[p].stop)return;
-    if(s+bound(ap)<=best.s+1e-9)return;
+    if(s+bound(ap)+extra()<=best.s+1e-9)return;
     if(q.exit&&dist[p]>ap&&!left.some(x=>x)){let g=0;for(let i=0;i<track.length;i++)if(!seen[i])g+=C[track[i]].g||0;if(dist[p]>ap+g)return}
     let key=p+'|'+left.join('')+'|';for(let i=0;i<seen.length;i+=16){let w=0;for(let j=0;j<16&&i+j<seen.length;j++)if(seen[i+j])w|=1<<j;key+=String.fromCharCode(w+1)}
     const m=memo.get(key);if(m!==undefined&&m>=ap)return;memo.set(key,ap);

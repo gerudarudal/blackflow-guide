@@ -44,7 +44,7 @@ let wide = false, grab = null;
 const raise = () => { if (!wide || !game.active) return; if (cfg.open && win.isVisible()) win.moveTop(); if (alive(tab) && tab.isVisible()) tab.moveTop(); };
 function filled() { if (!cfg.dock || !game.dip) return false; if (game.min) return wide; const a = area(screen.getDisplayMatching(game.dip)); return !dock(game.dip, a, ratio(a), { ...cfg[slot()], fit: !cfg.compact }); }
 function drawer() {
-  if (game.min) { if (alive(tab) && tab.isVisible()) tab.hide(); return; }
+  if (game.min) { if (alive(tab) && tab.isVisible()) tab.hide(); if (win.isVisible() && !win.isMinimized()) win.hide(); return; }
   const c = game.client, a = area(screen.getDisplayMatching(game.dip)), z = ratio(a), s = cfg[slot()], width = Math.round(Math.min(s.width * z, c.width * 0.5)), top = cfg.compact ? Math.round(c.height * 0.12) : 0, height = Math.round(cfg.compact ? Math.min(s.height * z, c.height - top) : c.height);
   if (cfg.open) {
     if (win.isMinimized()) { try { if (win32) api.unminimize(win.getNativeWindowHandle()); } catch (e) { log('drawer', e); } if (win.isMinimized()) win.restore(); }
@@ -59,7 +59,20 @@ function drawer() {
   }
   if (docked !== 'full') { docked = 'full'; push(); }
 }
-function setOpen(v) { cfg.open = v; self = false; layout(); later(); }
+function setOpen(v) {
+  let mine = false; if (!v) try { mine = api.pidOf(api.foreground()) === process.pid; } catch {}
+  cfg.open = v; self = false; topState = null; layout(); later(); if (mine && wide && api.focus && game.h) try { api.focus(game.h); } catch (e) { log('focus', e); } setTimeout(heal, 150);
+}
+// 창이 기억하는 상태와 실제로 보이는 상태가 어긋나면 스스로 바로잡는다 (게임이 위로 올라와 가린 경우도)
+const healed = {};
+function heal() {
+  if (!alive(win) || !game.h || game.min || !game.active) return; const bad = [], top = [];
+  if (wide) { if (cfg.open !== (win.isVisible() && !win.isMinimized())) bad.push('win'); if (alive(tab) && !tab.isVisible()) bad.push('tab'); }
+  if (alive(scan) && cfg.tier && !scan.isVisible()) bad.push('scan');
+  if (api.above) for (const [n, w] of [['scan', scan], ['win', wide && win], ['tab', wide && tab]]) if (w && alive(w) && w.isVisible() && !w.isMinimized()) try { if (api.above(game.h, w.getNativeWindowHandle())) { bad.push(n + ' under'); top.push(w); } } catch {}
+  if (!bad.length) return; const k = bad.join(); if (!(Date.now() - healed[k] < 30000)) { healed[k] = Date.now(); log('heal', k); }
+  topState = null; for (const w of top) { w.setAlwaysOnTop(false); w.setAlwaysOnTop(true, 'screen-saver'); w.moveTop(); } layout(); feed(); raise();
+}
 function layout() {
   if (!alive(win)) return; const f = filled();
   if (f !== wide) { wide = f; topState = null; log('full', f); if (!f) { if (alive(tab)) tab.hide(); if (!win.isVisible()) win.showInactive(); } }
@@ -94,6 +107,7 @@ function reset() { cfg.size = 1; cfg.full = { ...DEFAULTS.full }; cfg.mini = { .
 
 /* ---------- 게임 창 따라다니기 ---------- */
 const game = { h: 0, dip: null, client: null, info: null, min: false, active: false };
+let offAt = 0; // 창을 바꾸는 순간 잠깐 비는 포커스에는 반응하지 않는다
 let self = false, topState = null, lastFind = 0, lastBox = '';
 const toDip = r => (win32 ? screen.screenToDipRect(null, r) : r);
 function lose() { if (game.h) log('game lost'); Object.assign(game, { h: 0, dip: null, client: null, info: null, min: false, active: false }); lastBox = ''; feed(); layout(); push(); onTop(); }
@@ -111,11 +125,12 @@ function track() {
       game.h = g.h; log('game', { t: g.t, c: g.c, info: api.info(g.h) }); push();
     }
     const i = api.info(game.h); if (!i) return lose();
-    const fg = api.foreground(), active = fg === game.h || !!fg && api.pidOf(fg) === process.pid, key = JSON.stringify([i, active]);
+    const fg = api.foreground(), now = fg === game.h || !!fg && api.pidOf(fg) === process.pid; if (now) offAt = 0; else if (!offAt) offAt = Date.now();
+    const active = now || game.active && Date.now() - offAt < (fg ? 250 : 1500), key = JSON.stringify([i, active]);
     if (key === lastBox) return; lastBox = key;
     const was = game.min; game.info = i; game.min = i.min || i.client.width < 200; game.active = active;
     if (!game.min) { game.dip = toDip(i.outer); game.client = toDip(i.client); }
-    if (cfg.dock && game.min && !was && win.isVisible() && !win.isMinimized()) { self = true; win.minimize(); }
+    if (cfg.dock && !wide && game.min && !was && win.isVisible() && !win.isMinimized()) { self = true; win.minimize(); }
     if (!game.min && self) { self = false; wake(); }
     layout(); onTop(); feed();
   } catch (e) { log('track', e); game.h = 0; lastFind = Date.now() + 4000; }
@@ -140,7 +155,7 @@ function feed() {
   else if (scan.isVisible()) { scan.setIgnoreMouseEvents(true); solid = false; over = -1; scan.hide(); }
   let geo = null;
   if (game.info) { geo = { outer: game.info.outer, client: game.info.client }; if (mode === 'screen') { const d = screen.getDisplayMatching(game.client); geo.screen = win32 ? screen.dipToScreenRect(null, d.bounds) : d.bounds; } }
-  scan.webContents.send('state', { on: !!(ok && source), source, geo, floor, cover: wide && cfg.open && win.isVisible() && game.client ? { x: (win.getBounds().x - game.client.x) / game.client.width, y: (win.getBounds().y - game.client.y) / game.client.height, b: (win.getBounds().y + win.getBounds().height - game.client.y) / game.client.height } : null });
+  scan.webContents.send('state', { on: !!(cfg.tier && game.h && !game.min && source), pause: !ok, source, geo, floor, cover: wide && cfg.open && win.isVisible() && game.client ? { x: (win.getBounds().x - game.client.x) / game.client.width, y: (win.getBounds().y - game.client.y) / game.client.height, b: (win.getBounds().y + win.getBounds().height - game.client.y) / game.client.height } : null });
 }
 
 // 물음표나 설명 위에 마우스가 있을 때만 클릭을 받는다. 게임이 마우스 신호를 독차지해도 되도록 커서 위치를 직접 본다
@@ -150,6 +165,7 @@ function pointer() {
   if (!alive(scan)) return; let i = -1; const cov = covered(); // 길잡이가 덮은 곳은 게임이 아니다
   if (!cov && areas.length && scan.isVisible() && game.active) { const p = screen.getCursorScreenPoint(), b = scan.getBounds(), x = p.x - b.x, y = p.y - b.y; for (let k = areas.length - 1; k >= 0 && i < 0; k--) { const [l, t, w, h] = areas[k]; if (x >= l && x < l + w && y >= t && y < t + h) i = k; } }
   // 게임 안을 누르면 맵이 움직일 수 있어서, 화면이 바뀌기 전에 표시를 먼저 감추게 한다
+  if (held && !(scan.isVisible() && game.active)) { held = false; scan.webContents.send('press', false); } // 누른 채 다른 창으로 가도 뗀 것으로 본다
   if (api && api.pressed && scan.isVisible()) { let d = false; try { d = api.pressed(); } catch {} if (d !== held) { const p = screen.getCursorScreenPoint(), b = scan.getBounds(), inside = p.x >= b.x && p.y >= b.y && p.x < b.x + b.width && p.y < b.y + b.height; if (!d) { held = false; scan.webContents.send('press', false); } else if (i < 0 && inside && !cov && game.active) { held = true; scan.webContents.send('press', true); } } }
   if (i === over) return; over = i; const s = i >= 0; if (s !== solid) { solid = s; scan.setIgnoreMouseEvents(!s); if (s) { scan.moveTop(); raise(); } } scan.webContents.send('over', i);
 }
@@ -215,7 +231,7 @@ else {
     create(); hotkeys();
     try { tray = new Tray(at('icon.png')); tray.setToolTip('흑류수해 길잡이'); tray.on('click', show); } catch (e) { log('tray', e); }
     menus(); if (!fs.existsSync(file())) save();
-    setInterval(track, 40); setInterval(pointer, 30);
+    setInterval(track, 40); setInterval(pointer, 30); setInterval(heal, 500);
     let t; const again = () => { clearTimeout(t); t = setTimeout(() => { lastBox = ''; layout(); }, 300); };
     for (const e of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(e, again);
   });
@@ -231,7 +247,7 @@ else {
     else if (what === 'pick') { cfg.pick = v && v.t ? { t: String(v.t), c: String(v.c) } : null; game.h = 0; lastFind = 0; lastBox = ''; later(); }
   });
   ipcMain.on('tab', (e, k) => {
-    if (!alive(tab) || e.sender !== tab.webContents || !wide) return; const p = screen.getCursorScreenPoint(), b = tab.getBounds(), c = game.client;
+    if (!alive(tab) || e.sender !== tab.webContents || !game.client) return; const p = screen.getCursorScreenPoint(), b = tab.getBounds(), c = game.client;
     if (k === 'toggle') { grab = null; setOpen(!cfg.open); } else if (k === 'grab') grab = p.y - b.y; else if (k === 'drop') { grab = null; later(); }
     else if (k === 'drag' && grab !== null) { cfg.tabY = clamp((p.y - grab - c.y) / Math.max(1, c.height - b.height), 0, 1); layout(); }
   });
