@@ -108,7 +108,7 @@ let phase = 'idle', generation = 0;
 function report(value) {
   if (phase !== value) { phase = value; say('phase', value); }
 }
-function stop() { generation++; report('idle'); stream?.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; prev = null; clear(); }
+function stop() { generation++; report(paused && on ? 'pause' : 'idle'); stream?.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; prev = null; clear(); }
 async function start(id) {
   stop(); cur = id; if (!id) return;
   try {
