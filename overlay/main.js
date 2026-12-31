@@ -1,4 +1,4 @@
-// 흑류수해 길잡이. 게임 창의 위치와 화면만 읽는다. 게임 메모리를 읽거나 게임에 입력을 보내지 않는다.
+// 구조적 원리. 게임 창의 위치와 화면만 읽는다. 게임 메모리를 읽거나 게임에 입력을 보내지 않는다.
 const { app, BrowserWindow, Menu, Tray, globalShortcut, ipcMain, screen, shell, protocol, desktopCapturer, session } = require('electron');
 const path = require('path'), fs = require('fs'), dock = require('./dock');
 const win32 = process.platform === 'win32';
@@ -173,7 +173,7 @@ function pointer() {
 /* ---------- 창 만들기 ---------- */
 const lock = w => { w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', (e, url) => { e.preventDefault(); if (w === win && /^https:\/\//.test(url)) shell.openExternal(url); }); w.webContents.on('console-message', e => { if (e.level === 'error') log('page', e.message); }); };
 function create() {
-  win = new BrowserWindow({ ...floating(cfg[slot()]), frame: false, backgroundColor: '#1a1b1d', show: false, maximizable: false, fullscreenable: false, title: '흑류수해 길잡이', icon: at('icon.png'),
+  win = new BrowserWindow({ ...floating(cfg[slot()]), frame: false, backgroundColor: '#1a1b1d', show: false, maximizable: false, fullscreenable: false, title: '구조적 원리', icon: at('icon.png'),
     webPreferences: { preload: at('preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
   win.setOpacity(cfg.opacity); lock(win);
   win.on('will-move', e => { if (wide && screen.getAllDisplays().length < 2) return e.preventDefault(); if (docked) { docked = ''; cfg.dock = false; push(); menus(); } }); // 손으로 끌면 게임에서 떼어 낸다
@@ -229,7 +229,7 @@ else {
     const mine = (w, p, o) => { const ok = (p === 'media' || p === 'display-capture') && (alive(scan) && w === scan.webContents || !w && /^bf:\/\/app\/?$/.test(o || '')); if (!ok) log('denied', p, o); return ok; };
     session.defaultSession.setPermissionRequestHandler((w, p, cb, d) => cb(mine(w, p, d && (d.securityOrigin || d.requestingUrl)))); session.defaultSession.setPermissionCheckHandler((w, p, o) => mine(w, p, o));
     create(); hotkeys();
-    try { tray = new Tray(at('icon.png')); tray.setToolTip('흑류수해 길잡이'); tray.on('click', show); } catch (e) { log('tray', e); }
+    try { tray = new Tray(at('icon.png')); tray.setToolTip('구조적 원리'); tray.on('click', show); } catch (e) { log('tray', e); }
     menus(); if (!fs.existsSync(file())) save();
     setInterval(track, 40); setInterval(pointer, 30); setInterval(heal, 500);
     let t; const again = () => { clearTimeout(t); t = setTimeout(() => { lastBox = ''; layout(); }, 300); };
@@ -257,6 +257,7 @@ else {
     else if (k === 'areas') { areas = Array.isArray(x) ? x.slice(0, 80) : []; }
     else if (k === 'note') log('scan', String(x).slice(0, 200));
     else if (k === 'shot') { if (x && x.b && x.b.length < 5e6 && /^(ap|bar)$/.test(x.k)) try { shots[x.k] = ((shots[x.k] || 0) + 1) % 3; const f = `unread-${x.k}-${shots[x.k]}.jpg`; fs.writeFileSync(path.join(app.getPath('userData'), f), Buffer.from(x.b)); log('saved', f); } catch (q) { log('shot', q); } }
+    else if (k === 'phase') { if (alive(win)) win.webContents.send('phase', x); }
     else if (k === 'sense') { if (alive(win)) win.webContents.send('sense', x || null); }
     else if (k === 'bar') { if (alive(win) && x && Array.isArray(x.list)) win.webContents.send('bar', x); }
     else if (k === 'map') { if (alive(win)) win.webContents.send('map', x || null); }

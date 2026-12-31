@@ -116,12 +116,7 @@ O?.onState(s=>{document.body.classList.toggle('mini',s.compact);document.body.cl
 }</script></body>''')
 r('<h2>길 추천 받기</h2>','<h2>직접 입력하기</h2><p>자동 입력을 끄거나 맵을 못 읽을 때 쓰세요.</p>')
 exec(open('skin.py',encoding='utf-8').read())
+s=s.replace('흑류수해 길잡이','구조적 원리')
 open('overlay.html','w',encoding='utf-8').write(s)
 l=open('../licenses/arknights-blacksea-route.txt',encoding='utf-8').read()
 open('LICENSE.txt','w',encoding='utf-8').write('글자 검출 모델: PaddleOCR PP-OCRv4 (Apache License 2.0)\n한국어 인식 모델: EasyOCR korean_g2 (Apache License 2.0)\nONNX Runtime Web (MIT), Koffi (MIT)\n글꼴: Pretendard, Barlow Condensed (SIL Open Font License 1.1)\n소장품과 부품의 이름, 효과, 아이콘 견본: 테라 아카이브. 등급: Team Keo\n\n'+'맵 구조와 중국 서버 점수: https://github.com/kamisamax9/arknights-blacksea-route\n\n'+l)
-from PIL import Image,ImageDraw
-S=1024;im=Image.new('RGBA',(S,S),(0,0,0,0));d=ImageDraw.Draw(im)
-d.polygon([(30,30),(994,30),(994,834),(834,994),(30,994)],fill='#17181a');d.line([(30,30),(994,30),(994,834),(834,994),(30,994),(30,30)],fill='#f5f6f7',width=34)
-P=[(280,740),(280,470),(550,470),(750,270)];d.line(P,fill='#23b8ff',width=70,joint='curve')
-for (x,y),c,q in zip(P,['#f5f6f7','#f5f6f7','#f5f6f7','#ffd500'],[110,90,90,140]): d.polygon([(x,y-q),(x+q,y),(x,y+q),(x-q,y)],fill=c,outline='#17181a',width=20)
-im.resize((256,256),Image.LANCZOS).save('icon.png')

@@ -104,7 +104,11 @@ function watch() {
   shot0 = tiny(v, r.x, r.y, r.w, r.h); map = { ...map, geo: f.geo, panel: f.side }; ref = d; idle = Math.min(idle, 0); quickN = 0; const p0 = map.pos; follow(r, true); if (map.pos === p0) paint(); lift();
 }
 const clear = (keep, r) => { if (keep && map && shot0) { if (!ref && !(r && steady(r))) hide(); } else unmap(); if (evt || drops.length) { evt = null; drops = []; tags(); say('sense', { event: null }); }  if (last.length || sent !== '[]') { last = []; draw(); } };
-function stop() { stream?.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; prev = null; clear(); }
+let phase = 'idle', generation = 0;
+function report(value) {
+  if (phase !== value) { phase = value; say('phase', value); }
+}
+function stop() { generation++; report('idle'); stream?.getTracks().forEach(t => t.stop()); stream = null; v.srcObject = null; prev = null; clear(); }
 async function start(id) {
   stop(); cur = id; if (!id) return;
   try {
@@ -144,18 +148,21 @@ async function tick() {
   for (let i = 0; i < d.length; i += 4) { sum += d[i] + d[i + 1] + d[i + 2]; if (prev) diff += Math.abs(d[i] - prev[i]) + Math.abs(d[i + 1] - prev[i + 1]) + Math.abs(d[i + 2] - prev[i + 2]); }
   const first = !prev; if (ref && diffOf(d, ref) > 4) { done = false; if (steady(r)) ref = d; else { ref = null; hide(); } if (evt || drops.length) { evt = null; drops = []; tags(); } } else if (ref && map && !veil) follow(r); if (!busy && barRef && low(d, barRef) > 5) { barRef = null; done = false; } if (busy) return; prev = d; diff /= 64 * 36 * 3; sum /= 64 * 36 * 3;
   if (sum < 0.5) { if (++black === 25) say('black'); } else black = 0;
-  if (first || diff > 5) { if (farmAt) { farmAt = null; guide(); } still = 0; done = false; if (diff > 14) clear(true, r); return; }
+  if (first || diff > 5) { report('idle'); if (farmAt) { farmAt = null; guide(); } still = 0; done = false; if (diff > 14) clear(true, r); return; }
   still++; idle++; 
   // 화면이 멈췄을 때 한 번 읽고, 그 뒤로는 3초마다 다시 확인한다
   if (still < 1 || idle < 0 || done && idle < (!map && performance.now() - goneAt < 30000 || listK ? 6 : recheck ? 8 : apMiss && apMiss < 6 ? 5 : (map && !map.panel ? 30 : 15) * (same(d) ? 3 : 1))) return;
-  busy = true; recheck = false; idle = 0; barRef = d; readD = d; const listT = listM; if (listK) listM = 0; // 읽는 동안 더 움직인 만큼은 다음 읽기 몫으로 둔다
+  const cycle = generation;
+  let result = 'idle';
+  report('busy');
+  let later = null; busy = true; recheck = false; idle = 0; barRef = d; readD = d; const listT = listM; if (listK) listM = 0; // 읽는 동안 더 움직인 만큼은 다음 읽기 몫으로 둔다
   try {
     const w = Math.round(r.w), h = Math.round(r.h), c = new OffscreenCanvas(w, h), cx = c.getContext('2d', { willReadFrequently: true }); cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const shotC = tiny(c, 0, 0, w, h); // 아래에서 c를 새 화면으로 덮어쓸 수 있어 지금 떠 둔다
-    const own = window.OWN ? OWN() : []; const res = await OCR.scan(c, w, h); if (own.length) { const mine = (x, y) => own.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); res.texts = res.texts.filter(t => !mine(t.x / w, t.y / h)); res.hits = res.hits.filter(t => !mine(t.x + t.w / 2, t.y + t.h / 2)); } done = true; if (on && stream) { last = res.hits; draw(); }
+    const own = window.OWN ? OWN() : []; const res = await OCR.scan(c, w, h, own); if (own.length) { const mine = (x, y) => own.some(r => x > r[0] && x < r[2] && y > r[1] && y < r[3]); res.texts = res.texts.filter(t => !mine(t.x / w, t.y / h)); res.hits = res.hits.filter(t => !mine(t.x + t.w / 2, t.y + t.h / 2)); } done = true; if (on && stream) { last = res.hits; draw(); }
     const I = cx.getImageData(0, 0, w, h), bar = await BAR.scan(res.texts, c, I, OCR.read); if (!on || !stream) return; { const why = bar ? bar.fail || '' : ''; if (why) { if (why + bar.at !== barNote) { barNote = why + bar.at; say('note', 'bar ' + why + ' at ' + bar.at + ' frame ' + w + 'x' + h); } if (++barBad === 4) shot('bar', c); } else if (bar) { barBad = 0; if (!barNote.startsWith('ok')) { barNote = 'ok'; say('note', 'bar ok ' + bar.count + ' unknown ' + bar.unk + ' at ' + bar.at + ' frame ' + w + 'x' + h); } } }
     const plain = b => { const { num, ...r } = b; return r; };
     if (bar && !bar.fail) { say('bar', plain(bar)); const sg = bar.count + ':' + bar.list.map(q => q.i); if (sg !== barSig) { // 달라졌으면 새 화면으로 곧바로 한 번 더 확인한다
-        await new Promise(f => setTimeout(f, 350)); if (!on || !stream) return; cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const again = await BAR.scan(res.texts, c, cx.getImageData(0, 0, w, h), OCR.read); if (!on || !stream) return; if (again && !again.fail) { say('bar', plain(again)); barSig = again.count + ':' + again.list.map(q => q.i); } } }
+        later = async () => { await new Promise(f => setTimeout(f, 350)); if (!on || !stream) return; cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const again = await BAR.scan(res.texts, c, cx.getImageData(0, 0, w, h), OCR.read); if (!on || !stream) return; if (again && !again.fail) { say('bar', plain(again)); barSig = again.count + ':' + again.list.map(q => q.i); } }; } }
     const se = SENSE.read(res.texts, res.hits, w, h, Date.now() - spareAt < 9e4); if (se.event && se.spare) spareAt = Date.now(); evt = se.event || null; tags(); farmAt = se.farm || null; guide(); const out = { ...(se.farm ? { farm: se.farm } : {}), event: evt, broke: !!se.broke, shopNow: !!se.shop, ...(se.spare ? { spare: se.spare } : {}) };
     const now0 = Date.now(), got = id => { if (now0 - (gainAt[id] || 0) > 8000) { gainAt[id] = now0; (out.gain ||= []).push(id); } };
     if (se.gain && se.gain !== lastGain) got(se.gain); lastGain = se.gain || null;
@@ -176,9 +183,19 @@ async function tick() {
       const now = peek(r), still2 = diffOf(now, d) < 4; if (!still2) done = false;
       if (!m.ok && map && (!still2 || m.L === map.L && ++misses < 4 && steady(r))) {} else if (!m.ok) { map = null; shot0 = null; lift(); } else if (still2) { map = m; ref = now; shot0 = shotC; lift(); } else if (map && !veil && map.L === m.L && map.k === m.k) { m.geo = { ...map.geo, ch: map.geo.ch || 0 }; m.panel = map.panel; m.pos = map.pos; map = m; } else { map = m; ref = null; shot0 = shotC; hide(); } if (m.items) { const fresh = listK !== 'move'; if (fresh) { LIST.reset('move'); listK = 'move'; listG = shotC; listM = 0; } const p = m.items, l = LIST.add('move', p.rows, 0.33, 0.9, fresh ? null : listT, Date.now()); p.sum = true; p.joined = false; p.end = false; if (l && (!l.gap || l.rows[0].id === 'foot')) { const got = {}, open = new Set(); for (const q of l.rows) { if (q.id === 'foot') continue; if (q.n == null) open.add(q.id); else got[q.id] = (got[q.id] || 0) + q.n; } if (p.got.pig && !got.pig) got.pig = p.got.pig; Object.assign(p, { got, cut: [...open], joined: l.rows[0]?.id === 'foot', end: p.bottom && !p.low, sum: true }); } } else if (listK === 'move') listOff();
       if (m.ok || m.nodes) say('map', m); paint(); }
-  } catch (e) { console.error(e); } finally { busy = false; }
+    if (m?.ok || other || se.gain || se.spare || se.broke || res.hits.length || (bar && !bar.fail)) result = 'ok';
+    if (moved()) result = 'idle';
+  } catch (e) { console.error(e); result = 'error'; } finally {
+    if (later) try { await later(); } catch (e) { console.error(e); result = 'error'; }
+    busy = false;
+    if (cycle === generation && stream && on && !paused) {
+      if (result === 'ok' && later && diffOf(peek(r), d) >= 4) result = 'idle';
+      report(result);
+    }
+  }
 }
-window.scan.on('state', s => { const k = s.cover, q = v => (v * 100).toFixed(2) + '%'; document.body.style.clipPath = k ? `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${q(k.x)} ${q(k.y)},100% ${q(k.y)},100% ${q(k.b)},${q(k.x)} ${q(k.b)},${q(k.x)} ${q(k.y)})` : ''; on = s.on; floor = s.floor; geo = s.geo; if (!!s.pause !== paused) { paused = !!s.pause; clearTimeout(pauseT); if (paused) pauseT = setTimeout(() => { if (paused) { stop(); cur = null; } }, 180000); else { prev = null; prevW = null; idle = 0; done = false; } } /* 다른 창을 보는 동안에는 쉬기만 하고, 돌아오면 바로 이어서 한다 */ if (paused && !stream) return; if (!on) { if (stream) stop(); cur = null; } else if (s.source !== cur) start(s.source); else if (last.length) draw(); });
+window.scan.on('state', s => { const k = s.cover, q = v => (v * 100).toFixed(2) + '%'; document.body.style.clipPath = k ? `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${q(k.x)} ${q(k.y)},100% ${q(k.y)},100% ${q(k.b)},${q(k.x)} ${q(k.b)},${q(k.x)} ${q(k.y)})` : ''; if (on !== s.on || paused !== !!s.pause) { generation++; report('idle'); }
+  on = s.on; floor = s.floor; geo = s.geo; if (!!s.pause !== paused) { paused = !!s.pause; report(paused && on ? 'pause' : 'idle'); clearTimeout(pauseT); if (paused) pauseT = setTimeout(() => { if (paused) { stop(); cur = null; } }, 180000); else { prev = null; prevW = null; idle = 0; done = false; } } /* 다른 창을 보는 동안에는 쉬기만 하고, 돌아오면 바로 이어서 한다 */ if (paused && !stream) return; if (!on) { if (stream) stop(); cur = null; } else if (s.source !== cur) start(s.source); else if (last.length) draw(); });
 let routeKey = ''; window.scan.on('route', x => { const k = JSON.stringify(x); if (k === routeKey) return; routeKey = k; route = x; if (x) goal = x.end; paint(); }); window.scan.on('hint', x => { hint = x; }); window.scan.on('flow', x => { flow = x !== false; }); window.scan.on('drop', x => { drops = Array.isArray(x) ? x : []; tags(); }); window.scan.on('ask', x => { ask = x !== false; paint(); });
 addEventListener('resize', () => { tags(); if (last.length) draw(); paint(); });
-(async () => { try { const items = await (await fetch('items.json')).json(); const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) >> 2)) : 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 60); } catch (e) { console.error(e); say('status', 'model-failed'); } })();
+(async () => { try { const items = await (await fetch('items.json')).json(); const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) >> 2)) : 1, window.TEAM || 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 60); } catch (e) { console.error(e); say('status', 'model-failed'); } })();

@@ -1,7 +1,7 @@
 {
   "name": "blackflow-guide",
   "productName": "BlackflowGuide",
-  "version": "0.19.5",
+  "version": "0.19.6",
   "description": "명일방주 흑류수해 길잡이 오버레이 (비공식 팬 제작)",
   "author": "gerudarudal",
   "main": "main.js",
