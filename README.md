@@ -86,16 +86,43 @@ python make.py
 
 ## 출처
 
-- 맵 구조: [arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) (MIT)
-- 노드 가치, 층별 요령, 부품 30개와 소장품 59개의 등급: [Team Keo](https://www.youtube.com/@Team_Keo)의 가이드 영상 (허락을 받아 참고)
-  - [1편: 용어, 메타, 그리고 기본 운영법](https://www.youtube.com/watch?v=yfiQpR57Ofc)
-  - [3편: 층계별 할 일, 루트 설계](https://www.youtube.com/watch?v=cobqsQg5NVk) (노드 가치, 층별 요령)
-  - [4편: 부품 관련 잡기술과 팁](https://www.youtube.com/watch?v=Xlts2Vz0Pu8) (부품 등급)
-  - [5편: 유물 활용 티어표](https://www.youtube.com/watch?v=ME6mTG8Qyqo) (소장품 등급)
-- 나머지 소장품 180개의 등급: 이 앱에서 비슷한 효과를 기준으로 추정한 값. Team Keo의 평가가 아니며 앱에서 테두리만 있는 표시로 구분함
-- 각뿔런 방법: [절인것 님의 글](https://arca.live/b/arknights/193361521)
-- 이름과 효과: [테라 아카이브](https://terra-archive.net)
-- 글자 인식: PaddleOCR PP-OCRv4, EasyOCR korean_g2 (Apache 2.0), ONNX Runtime Web (MIT)
-- 글꼴: Pretendard, Barlow Condensed (SIL OFL 1.1)
+### 제작과 테스트
 
-라이선스 원문은 [`licenses`](licenses) 폴더에 있습니다. 게임의 이름, 용어, 그림에 대한 권리는 Hypergryph와 각 권리자에게 있습니다. 아이콘 인식용 데이터(`icons.bin`, `bands.bin`, `marks.json`)는 게임 그림에서 만든 것입니다.
+[gerudarudal](https://github.com/gerudarudal)이 기획하고 개발·배포하는 개인 팬 프로젝트입니다. 한국 서버 PC판에서 직접 플레이하며 경로 추천, 가공품 사용 판정, 화면 인식 결과를 확인했습니다.
+
+- **AI 도구**를 코드 작성, 오류 분석, 테스트, 시연 영상 편집에 활용했습니다. 앱 아이콘은 매커니스트의 소환물 ‘구조적 원리’를 참고해 생성형 AI로 제작했습니다.
+- **명일방주 채널**에서 한국 서버로 직접 사용해 보고 시연 영상과 앱 내 설문을 제안해 주신 분께 감사드립니다. 사용 후기는 [구글 설문지](https://docs.google.com/forms/d/e/1FAIpQLSd0FH184CvxFIwvReaCwMxXKrYs4BdJ491AlgxW5Y23lxBADQ/viewform)에서 받고 있습니다.
+
+### 경로와 게임 데이터
+
+| 참고 자료 | 길잡이에 활용한 내용 |
+| --- | --- |
+| [kamisamax9의 arknights-blacksea-route](https://github.com/kamisamax9/arknights-blacksea-route) | 맵 구조와 중국 서버 점수 자료를 참고했습니다. [MIT 라이선스](licenses/arknights-blacksea-route.txt) |
+| [테라 아카이브](https://terra-archive.net) | 소장품과 부품의 이름, 효과, 아이콘 견본을 참고했습니다. |
+| [절인것 님의 명일방주 채널 게시글](https://arca.live/b/arknights/193361521) | 각뿔런에서 1층 상점까지 전투를 피해서 이동하는 방법을 참고했습니다. |
+
+### 공략과 등급 기준
+
+[Team Keo](https://www.youtube.com/@Team_Keo)의 허락을 받아 아래 가이드 영상을 참고했습니다. **Team Keo는 이 프로그램의 개발에 관여하지 않았습니다.**
+
+| 영상 | 참고한 내용 |
+| --- | --- |
+| [1편 · 용어, 메타, 그리고 기본 운영법](https://www.youtube.com/watch?v=yfiQpR57Ofc) | 흑류수해 용어와 기본 운영법 |
+| [3편 · 층계별 할 일, 루트 설계](https://www.youtube.com/watch?v=cobqsQg5NVk) | 노드 가치와 층별 진행 요령 |
+| [4편 · 부품 관련 잡기술과 팁](https://www.youtube.com/watch?v=Xlts2Vz0Pu8) | 부품 30개의 등급 |
+| [5편 · 유물 활용 티어표](https://www.youtube.com/watch?v=ME6mTG8Qyqo) | 소장품 59개의 등급 |
+
+**테두리만 있는 등급**은 나머지 소장품 180개에 대해 앱에서 비슷한 효과를 비교해 추정한 값입니다. 이 등급은 Team Keo의 평가에 포함되지 않습니다.
+
+### 사용한 기술과 글꼴
+
+| 구성 요소 | 역할 | 라이선스 |
+| --- | --- | --- |
+| PaddleOCR PP-OCRv4 | 화면에서 글자가 있는 영역 검출 | [Apache 2.0](licenses/Apache-2.0.txt) |
+| EasyOCR korean_g2 | 검출한 영역의 한국어 글자 인식 | [Apache 2.0](licenses/Apache-2.0.txt) |
+| ONNX Runtime Web | 사용자 PC에서 인식 모델 실행 | [MIT](licenses/onnxruntime-web-MIT.txt) |
+| Koffi | Windows API를 통해 게임 창 위치와 크기 확인 | [MIT](licenses/koffi-MIT.txt) |
+| Electron · electron-builder | PC용 보조창과 오버레이 구현 및 Windows 배포 패키지 제작 | [Electron](https://github.com/electron/electron) · [electron-builder](https://github.com/electron-userland/electron-builder) |
+| Pretendard · Barlow Condensed | 화면 안내 문구와 숫자 표시 | SIL OFL 1.1 · [Pretendard](licenses/Pretendard-OFL.txt) · [Barlow Condensed](licenses/BarlowCondensed-OFL.txt) |
+
+게임 이름, 용어, 이미지에 대한 권리는 Hypergryph와 각 권리자에게 있습니다. 아이콘 인식용 데이터(`icons.bin`, `bands.bin`, `marks.json`)는 게임 그림에서 만들었습니다.
