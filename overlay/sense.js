@@ -29,7 +29,8 @@ const SENSE = (() => {
     const got = {}, L = hits.filter(h => h.k === '부품' && (h.x + h.w / 2) * W < CX(W, H, 0.6) && h.y < 0.85);
     if (!has(T, /비우기/, t => t.x > CX(W, H, 0.55) && t.x < CX(W, H, 0.72) && t.y > H * 0.75)) { // 하단 '부품 상자'를 눌러 연 화면은 단추가 다를 수 있어, 네 칸짜리 격자에 부품 이름과 '가격'이 놓였는지로도 안다
       const col = h => (h.x * W - CX(W, H, 0.027)) / (CX(W, H, 0.1445) - CX(W, H, 0)); const on = L.filter(h => { const c = col(h); return c > -0.12 && c < 3.2 && Math.abs(c - Math.round(c)) < 0.12; });
-      if (on.length < 2 || on.length < L.length || !on.some(h => Math.round(col(h)) === 0) || T.filter(t => /^가.?격$/.test(t.s.replace(/\s/g, '')) && t.x < CX(W, H, 0.6)).length < 2) return null; } for (const h of L) { const n = near(h.n, parts, 0.15); if (n) got[byName[n]] = (got[byName[n]] || 0) + 1; } return { n: L.length, got, sell: has(T, /판매/, t => t.x > CX(W, H, 0.7) && t.y > H * 0.75), limit: has(T, /초과/), tiles: L.map(h => ({ n: h.n, x: h.x, y: h.y + h.h / 2 })) };
+      const namedBox = has(T, /부품\s*상자/, t => t.y < H * 0.3) && !has(T, /구매|이동\s*방식/);
+      if (on.length < (namedBox ? 1 : 2) || on.length < L.length || !on.some(h => Math.round(col(h)) === 0) || !namedBox && T.filter(t => /^가.?격$/.test(t.s.replace(/\s/g, '')) && t.x < CX(W, H, 0.6)).length < 2) return null; } for (const h of L) { const n = near(h.n, parts, 0.15); if (n) got[byName[n]] = (got[byName[n]] || 0) + 1; } return { n: L.length, got, sell: has(T, /판매/, t => t.x > CX(W, H, 0.7) && t.y > H * 0.75), limit: has(T, /초과/), tiles: L.map(h => ({ n: h.n, x: h.x, y: h.y + h.h / 2 })) };
   }
   // 가공품 하나를 내야 하는 이벤트: 화면에 이름이 보이는 가공품을 모두 찾는다
   const like = (s, p) => { for (let i = 0; i + p.length <= s.length; i++) { let d = 0; for (let j = 0; j < p.length && d < 2; j++) if (s[i + j] !== p[j]) d++; if (d < (p.length > 4 ? 2 : 1)) return true; } return false; };

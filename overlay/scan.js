@@ -1,3 +1,42 @@
+// Reuse the full-frame OCR. Only retry a missing title in a recognized collection grid.
+let relicNames=[],retryKey='',retryValue=null;
+async function inspectBag(res,c,w,h){
+ const words=res.texts.map(t=>t.s).join('').replace(/\s/g,'');
+ const combat=/작전개시|빠른편성|적정보|배치가능인원수?[:：]|작전진행중/.test(words);
+ const data={combat,finish:/작전종료|작전성공|작전실패|작전완료/.test(words)};
+ // Require both the exact concept name and the activation wording on a single line.
+ for(const t of res.texts){
+  const line=t.s.replace(/\s/g,'');
+  const hit=line.match(/(도색된리베리|도색된페로|도색된에기르|새모형|개모형|물고기모형)(?:효과)?(?:발동|활성화)(?:!|$)/);
+  if(hit)(data.active??=[]).push(hit[1]);
+ }
+ if(!/숨기기/.test(words))return data;
+ const hits=res.hits.filter(a=>a.k==='소장품'&&a.y<.89).sort((a,b)=>a.y-b.y);
+ if(!hits.length)return data;
+ const rows=[];
+ for(const a of hits){
+  let y=a.y+a.h/2,r=rows.find(t=>Math.abs(t.y-y)<.033);
+  if(!r){r={y,l:[null,null,null]};rows.push(r)}
+  const col=Math.round((a.x-.135)/.316);
+  if(col>=0&&col<3)r.l[col]=a.n;
+ }
+ const missing=rows.slice(0,-1).find(r=>r.l.filter(Boolean).length===2);
+ if(missing){
+  const col=missing.l.indexOf(null),key=JSON.stringify(rows.map(r=>r.l));
+  if(key!==retryKey){
+   retryKey=key;retryValue=null;
+   try{const raw=await OCR.read(c,{x:w*(.128+.316*col),y:Math.max(0,h*(missing.y-.019)),w:w*.182,h:h*.038});
+   if(typeof raw==='string')retryValue=OCR.nearest(raw,relicNames,.12)}catch{}
+  }
+  if(retryValue)missing.l[col]=retryValue
+ }
+ data.grid=rows.flatMap(r=>r.l).filter(Boolean);
+ const count=res.texts.find(t=>t.x/w>.76&&t.x/w<.835&&t.y/h>.91&&/^\d{1,3}$/.test(t.s.trim()));
+ if(count)data.total=+count.s;
+ return data
+}
+
+
 const v = document.getElementById('v'), out = document.getElementById('o'), COLOR = { G: '#ff4b4b', S: '#ffa91f', A: '#ffe14d', B: '#4cc6ff', C: '#c3ccd3', D: '#959ca3', E: '#959ca3', F: '#959ca3' };
 // 아래 바의 소장품 칸만 비교한다 (64x36으로 줄인 화면에서)
 const low = (a, b) => { let s = 0; for (let y = 33; y < 36; y++) for (let x = 6; x < 26; x++) for (let c = 0; c < 3; c++) s += Math.abs(a[(y * 64 + x) * 4 + c] - b[(y * 64 + x) * 4 + c]); return s / 180; };
@@ -163,15 +202,16 @@ async function tick() {
     const plain = b => { const { num, ...r } = b; return r; };
     if (bar && !bar.fail) { say('bar', plain(bar)); const sg = bar.count + ':' + bar.list.map(q => q.i); if (sg !== barSig) { // 달라졌으면 새 화면으로 곧바로 한 번 더 확인한다
         later = async () => { await new Promise(f => setTimeout(f, 350)); if (!on || !stream) return; cx.drawImage(v, r.x, r.y, r.w, r.h, 0, 0, w, h); const again = await BAR.scan(res.texts, c, cx.getImageData(0, 0, w, h), OCR.read); if (!on || !stream) return; if (again && !again.fail) { say('bar', plain(again)); barSig = again.count + ':' + again.list.map(q => q.i); } }; } }
-    const se = SENSE.read(res.texts, res.hits, w, h, Date.now() - spareAt < 9e4); if (se.event && se.spare) spareAt = Date.now(); evt = se.event || null; tags(); farmAt = se.farm || null; guide(); const out = { ...(se.farm ? { farm: se.farm } : {}), event: evt, broke: !!se.broke, shopNow: !!se.shop, ...(se.spare ? { spare: se.spare } : {}) };
+    const se = SENSE.read(res.texts, res.hits, w, h, Date.now() - spareAt < 9e4); if (se.event && se.spare) spareAt = Date.now(); evt = se.event || null; tags(); farmAt = se.farm || null; guide(); const out = { inspect:await inspectBag(res,c,w,h), ...(se.farm ? { farm: se.farm } : {}), event: evt, broke: !!se.broke, shopNow: !!se.shop, ...(se.spare ? { spare: se.spare } : {}) };
     const now0 = Date.now(), got = id => { if (now0 - (gainAt[id] || 0) > 8000) { gainAt[id] = now0; (out.gain ||= []).push(id); } };
     if (se.gain && se.gain !== lastGain) got(se.gain); lastGain = se.gain || null;
     if (se.shop) for (const k in se.shop) { const q = shopSeen[k] ||= { sold: se.shop[k], n: 0 }; if (se.shop[k] && !q.sold) { q.sold = true; q.n = 0; got(k.split('@')[0]); } else if (!se.shop[k] && q.sold) { if (++q.n >= 2) { q.sold = false; q.n = 0; } } else q.n = 0; } else shopSeen = {};
     if (se.box) { drops = drops.filter(o => se.box.tiles.some(t => t.n === o.n && Math.abs(t.x - o.x) < 0.02 && Math.abs(t.y - o.y) < 0.02)); const tl = se.box.tiles; if (bar && bar.num) for (const t of tl) { const q = bar.q || 1; t.p = await bar.num(Math.max(0, t.x) + 0.085 * q, t.y + 0.175 * q, 0.05 * q, 0.05 * q); } out.tiles = tl; { const n = bar && bar.parts ? bar.parts[0] - bar.parts[1] : 0; out.over = n > 0 ? n : se.box.limit || bar && bar.over ? 1 : 0; out.sell = !!se.box.sell; } } else if (!se.spare && drops.length) { drops = []; tags(); }
     if (se.box) { const cnt = bar && bar.parts ? bar.parts[0] : 0, fresh = listK !== 'box'; if (fresh) { if (performance.now() - listA > 4000 || !listA) LIST.reset('box'); listK = 'box'; listG = shotC; listM = 0; } const l = LIST.add('box', se.box.tiles.map(t => ({ id: SENSE.idOf(t.n) || t.n, n: 1, x: t.x, y: t.y })), 0.2, 0.84, fresh ? null : listT, Date.now()); listA = performance.now();
       const got = {}; if (l) for (const q of l.rows) if (SENSE.isId(q.id)) got[q.id] = (got[q.id] || 0) + 1; const joined = l && (!l.gap || l.count === cnt), seen = joined ? l.count : se.box.n, of = cnt && cnt < seen && cnt + 10 >= seen ? cnt + 10 : cnt, ys = se.box.tiles.map(t => t.y); // 붉은 '13'은 앞의 1을 놓쳐 3으로 읽힐 때가 있다
+      if(joined&&seen===of)out.partNames=l.rows.map(q=>q.id);
       out.box = { got: joined ? got : se.box.got, seen, of, full: seen > 0 && (seen === of || !(of > seen) && Math.min(...ys) < 0.18 && Math.max(...ys) < 0.5) }; }
-    { const k = JSON.stringify([out.farm, out.event && [out.event.t, out.event.o.map(o => o.n)], out.gain, out.box, out.broke, out.shopNow, out.tiles && out.tiles.map(t => t.n + t.p), out.over, out.spare]); if (k !== senseKey || out.gain) { senseKey = k; say('sense', out); } }
+    { const k = JSON.stringify([out.inspect,out.partNames,out.farm, out.event && [out.event.t, out.event.o.map(o => o.n)], out.gain, out.box, out.broke, out.shopNow, out.tiles && out.tiles.map(t => t.n + t.p), out.over, out.spare]); if (k !== senseKey || out.gain) { senseKey = k; say('sense', out); } }
     let m = se.farm || se.event || se.shop || se.box || se.gain ? null : MAPREAD.read(res.texts, I, hint); const ch = m && MAPREAD.glyph(res.texts, I.width, I.height);
     if (m && m.byk && !m.sure && !m.few) { // 한 화면으로 모양을 정하지 못하면 여러 화면의 점수를 더한다
       if (votes.L !== m.L) { votes = { L: m.L, s: {} }; views = new Set(); } const vk = Object.entries(m.nodes).filter(q => q[1] !== 'emp').map(q => q[1]).sort().join() + Math.round(m.geo.ox * 20) + ',' + Math.round(m.geo.oy * 12); if (!views.has(vk)) { views.add(vk); const all = new Set([...Object.keys(votes.s), ...Object.keys(m.byk)]); for (const k of all) votes.s[k] = (votes.s[k] ?? (views.size > 1 ? -8 * (views.size - 1) : 0)) + Math.max(-8, m.byk[k] ?? -8); }
@@ -181,7 +221,7 @@ async function tick() {
     if (listK && !se.box && !(m && m.items)) { if (listK === 'box' && performance.now() - listA > 2500 || listK === 'move') listOff(); }
     if (!m) { if (map && moved()) done = false; else if (!other && ++misses < 4 && steady(r)) { done = false; idle = -10; } else unmap(); } else { if (m.geo) m.geo.ch = ch; m.ok = !!m.nodes && (m.sure || !m.tie && !!hint && hint.L === m.L && hint.k === m.k); m.ap = MAPREAD.ap(res.texts, I, null, BAR.scale(w, h)); m.apAt = MAPREAD.apAt(res.texts, I); m.gear = MAPREAD.gear(I, m.apAt, BAR.scale(w, h)); apMiss = m.nodes && m.ap === null ? apMiss + 1 : 0; if (apMiss === 3 && m.apAt) shot('ap', c); nulls = m.ok && !m.pos ? nulls + 1 : 0; m.lost = nulls > 1; { const k = [m.L, m.k, m.pos].join(); if (m.ok && m.pos && k !== readKey) { readKey = k; recheck = true; } } /* 옮긴 직후에는 주민 표시가 늦게 뜰 수 있어 한 번 더 읽는다 */ if (!on || !stream) return;
       const now = peek(r), still2 = diffOf(now, d) < 4; if (!still2) done = false;
-      if (!m.ok && map && (!still2 || m.L === map.L && ++misses < 4 && steady(r))) {} else if (!m.ok) { map = null; shot0 = null; lift(); } else if (still2) { map = m; ref = now; shot0 = shotC; lift(); } else if (map && !veil && map.L === m.L && map.k === m.k) { m.geo = { ...map.geo, ch: map.geo.ch || 0 }; m.panel = map.panel; m.pos = map.pos; map = m; } else { map = m; ref = null; shot0 = shotC; hide(); } if (m.items) { const fresh = listK !== 'move'; if (fresh) { LIST.reset('move'); listK = 'move'; listG = shotC; listM = 0; } const p = m.items, l = LIST.add('move', p.rows, 0.33, 0.9, fresh ? null : listT, Date.now()); p.sum = true; p.joined = false; p.end = false; if (l && (!l.gap || l.rows[0].id === 'foot')) { const got = {}, open = new Set(); for (const q of l.rows) { if (q.id === 'foot') continue; if (q.n == null) open.add(q.id); else got[q.id] = (got[q.id] || 0) + q.n; } if (p.got.pig && !got.pig) got.pig = p.got.pig; Object.assign(p, { got, cut: [...open], joined: l.rows[0]?.id === 'foot', end: p.bottom && !p.low, sum: true }); } } else if (listK === 'move') listOff();
+      if (!m.ok && map && (!still2 || m.L === map.L && ++misses < 4 && steady(r))) {} else if (!m.ok) { map = null; shot0 = null; lift(); } else if (still2) { map = m; ref = now; shot0 = shotC; lift(); } else if (map && !veil && map.L === m.L && map.k === m.k) { m.geo = { ...map.geo, ch: map.geo.ch || 0 }; m.panel = map.panel; m.pos = map.pos; map = m; } else { map = m; ref = null; shot0 = shotC; hide(); } if (m.items) { const fresh = listK !== 'move'; if (fresh) { LIST.reset('move'); listK = 'move'; listG = shotC; listM = 0; } const p = m.items, l = LIST.add('move', p.rows, 0.33, 0.9, fresh ? null : listT, Date.now()); p.sum = true; p.joined = false; p.end = false; if (l && (!l.gap || l.rows[0].id === 'foot')) { const got = {}, open = new Set(); for (const q of l.rows) { if (q.id === 'foot') continue; if (q.n == null) open.add(q.id); else got[q.id] = (got[q.id] || 0) + q.n; } if (p.got.pig && !got.pig) got.pig = p.got.pig; const copies={};for(const q of l.rows)if(q.id!=="foot"&&q.n!=null)(copies[q.id]??=[]).push(q.n);Object.assign(p, { copies, got, cut: [...open], joined: l.rows[0]?.id === 'foot', end: p.bottom && !p.low, sum: true }); } } else if (listK === 'move') listOff();
       if (m.ok || m.nodes) say('map', m); paint(); }
     if (m?.ok || other || se.gain || se.spare || se.broke || res.hits.length || (bar && !bar.fail)) result = 'ok';
     if (moved()) result = 'idle';
@@ -198,4 +238,4 @@ window.scan.on('state', s => { const k = s.cover, q = v => (v * 100).toFixed(2) 
   on = s.on; floor = s.floor; geo = s.geo; if (!!s.pause !== paused) { paused = !!s.pause; report(paused && on ? 'pause' : 'idle'); clearTimeout(pauseT); if (paused) pauseT = setTimeout(() => { if (paused) { stop(); cur = null; } }, 180000); else { prev = null; prevW = null; idle = 0; done = false; } } /* 다른 창을 보는 동안에는 쉬기만 하고, 돌아오면 바로 이어서 한다 */ if (paused && !stream) return; if (!on) { if (stream) stop(); cur = null; } else if (s.source !== cur) start(s.source); else if (last.length) draw(); });
 let routeKey = ''; window.scan.on('route', x => { const k = JSON.stringify(x); if (k === routeKey) return; routeKey = k; route = x; if (x) goal = x.end; paint(); }); window.scan.on('hint', x => { hint = x; }); window.scan.on('flow', x => { flow = x !== false; }); window.scan.on('drop', x => { drops = Array.isArray(x) ? x : []; tags(); }); window.scan.on('ask', x => { ask = x !== false; paint(); });
 addEventListener('resize', () => { tags(); if (last.length) draw(); paint(); });
-(async () => { try { const items = await (await fetch('items.json')).json(); const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) >> 2)) : 1, window.TEAM || 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 60); } catch (e) { console.error(e); say('status', 'model-failed'); } })();
+(async () => { try { const items = await (await fetch('items.json')).json(); relicNames=items.filter(a=>a.k==="소장품").map(a=>a.n);const js = async f => (await fetch(f)).json(); MAPREAD.init(await js('maps.json'), OCR.nearest, await js('marks.json')); BAR.init(await (await fetch('icons.bin')).arrayBuffer()); BAR.initBands(await (await fetch('bands.bin')).arrayBuffer()); events = await js('events.json'); info = await js('nodeinfo.json'); SENSE.init(events, OCR.nearest); await OCR.init(location.origin === 'null' ? 'bf://app/' : location.origin + '/', items, crossOriginIsolated ? Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) >> 2)) : 1, window.TEAM || 1); ready = true; say('status', 'ready'); setInterval(tick, 200); setInterval(watch, 60); } catch (e) { console.error(e); say('status', 'model-failed'); } })();

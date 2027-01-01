@@ -50,6 +50,85 @@ body.mini #map{max-height:calc(100vh - 176px)!important}body.mini:has(#auto.warn
 @media(max-width:470px){#bar strong{font-size:0}#bar button{padding:0 8px}}@media(max-width:380px){#w-help{font-size:0!important}#w-help::before{content:"?";font-size:14px}#bar button{padding:0 7px!important}#bar strong{font-size:0}#floors button{width:32px!important}}
 </style></head><body>
 <div id="bar"><i id="stripe"></i><nav id="tab3" aria-label="화면"><button id="w-map" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg>맵</button><button id="w-buff" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3 8-8 9-5-1-8-4-8-9V6z"/></svg>버프<b id="w-bn"></b></button><button id="w-help" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>사용법</button></nav><strong></strong><button id="w-compact"></button><button id="w-dock" aria-pressed="true" title="게임에 붙이기" aria-label="게임에 붙이기"><span class="wide-label">게임에 </span>붙이기</button><button id="w-tier" aria-pressed="true" title="화면 인식" aria-label="화면 인식"><span class="wide-label">화면 </span>인식</button><button id="w-hide" aria-label="숨기기">–</button><button id="w-quit" aria-label="끝내기">✕</button></div>
+<style>
+#reason21{background:var(--up);color:var(--ink);border-left:3px solid var(--go);font-size:13px;padding:7px 9px;margin:5px 0;line-height:1.45;overflow-wrap:anywhere}
+#reason21 summary{color:var(--go);cursor:pointer;font-weight:700;margin:4px 0}
+#reason21 .alt21{display:flex;gap:7px;padding:3px 0;border-top:1px solid var(--line);word-break:keep-all}#reason21 .alt21 b{color:var(--go);min-width:13px}#reason21 button{margin-top:6px}#reason21 p{font-size:13px;margin:6px 0;color:var(--ink)}
+#kitBar,#kitBox,#kitToast{color:var(--ink);font:inherit;-webkit-app-region:no-drag}
+#kitBar{display:flex;align-items:center;flex:none;gap:8px;background:var(--up);border-bottom:1px solid var(--line);padding:0 9px 0 0}
+#kitBar button,#kitBox button,#kitBox select{border-radius:0;clip-path:none;box-shadow:none;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;background:#2b2f33;color:var(--ink);border:1px solid var(--line);padding:0 9px;height:31px;min-height:0}
+#kitBar button{background:transparent;border:none;padding:0;color:var(--dim);font-size:12px}
+#kitBar #kitOpen{color:var(--ink);border-right:1px solid var(--line);font-size:13px;padding:0 10px;display:flex;align-items:center;gap:6px}
+#kitOpen svg{width:16px;fill:none;stroke:var(--go);stroke-width:1.8;stroke-linejoin:round}
+#kitLine{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12px}
+#kitLine.hot{color:#ffb24d;font-weight:700}
+#kitBox{background:var(--bg);width:min(540px,100vw);height:min(820px,100vh);max-width:100%;max-height:100%;border:1px solid var(--line);padding:0;margin:auto;overflow:hidden;box-sizing:border-box}
+#kitBox[open]{display:flex;flex-direction:column}
+#kitBox::backdrop{background:#000a}
+#kitBox .kitHead{display:flex;align-items:center;padding:0 8px 0 0;background:var(--deep);gap:6px;flex:none}
+.kitHead strong{flex:1;font-size:16px;display:flex;align-items:center;white-space:nowrap;gap:9px}
+.kitHead strong:before{content:'';width:12px;height:42px;background:repeating-linear-gradient(135deg,var(--go) 0 5px,var(--deep) 5px 10px)}
+#kitBox #kitClose{font-size:22px;background:none;border:none;padding:0 5px}
+#kitCheck{padding:8px 12px;color:var(--ink);font-weight:700;font-size:13px;word-spacing:2px}
+#kitNav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--deep);padding:2px 0}
+#kitNav button{border:none;height:35px;font-size:14px}
+#kitNav button[aria-pressed=true],#kitBox [data-kit=add]{background:var(--go);color:var(--deep)}
+#kitRows{padding:10px;overflow-y:auto;min-height:0;scrollbar-color:var(--line) var(--bg)}
+#kitRows article{background:var(--up);padding:0 10px 4px;border-top:2px solid var(--go)}
+#kitRows article[hidden]{display:none}
+#kitRows h3{margin:0;padding:9px 0 6px;font-size:15px;font-weight:800;color:var(--ink)}
+#kitRows p{font-size:13px;color:var(--dim);margin:0 0 9px;line-height:1.45;word-break:keep-all}
+#kitRows article:last-child p{border-top:1px solid var(--line);padding:9px 0;margin:0;color:var(--ink)}
+.kitRow{display:flex;align-items:center;gap:4px;padding:5px 0;border-top:1px solid var(--line)}
+.kitRow span{flex:1;min-width:0;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.kitRow b{font:700 21px/1 var(--num);color:var(--go);margin-right:8px}
+.kitRow b.zero{color:var(--dim)}
+.kitRow small{color:#ffb24d;font-size:11px}
+#kitBox .kitRow button{font-size:17px;min-width:33px;padding:0 6px}
+#kitBox button[data-kit=remove]{font-size:13px}
+#kitBox #kitSelect{width:calc(100% - 60px);margin:0 6px 9px 0;background:var(--deep)}
+#kitBox button:disabled{opacity:.4;cursor:default}
+#kitBox button:enabled:hover,#kitBar button:hover,#kitBox #kitClose:hover{background:#41474d;color:white}
+#kitBox button:focus-visible,#kitBar button:focus-visible{outline:2px solid var(--go);outline-offset:-2px}
+#kitToast:not(:empty){position:fixed;z-index:1000;bottom:10px;left:10px;right:10px;background:var(--deep);border-left:4px solid var(--go);padding:10px 12px;font-size:14px;font-weight:700;box-shadow:0 3px 16px #0008;pointer-events:none}
+@media(max-width:350px){#kitBox button{padding:0 6px;font-size:12px}.kitHead strong{font-size:14px}#kitRows{padding:6px}}
+</style>
+<style>
+#kitBar #updBadge{font-weight:800;color:var(--deep);background:var(--go);padding:0 7px;height:23px}
+#updBox{width:min(450px,96vw);max-width:96vw;max-height:92vh;box-sizing:border-box;background:var(--bg);color:var(--ink);margin:auto;padding:0;border:1px solid var(--line);font:inherit;overflow:auto;-webkit-app-region:no-drag}
+#updBox::backdrop{background:#000a}
+#updBox .upHead{background:var(--deep);font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px}
+.upHead:before{content:'';height:42px;width:12px;background:repeating-linear-gradient(135deg,var(--go) 0 5px,var(--deep) 5px 10px)}
+#updBox #updX{margin-left:auto;background:none;border:0;font-size:22px}
+#updBox .upBody{padding:14px;font-size:14px;line-height:1.5}
+#updBox strong{font-size:18px;color:var(--go);word-break:break-word}
+#updBox #updNotes{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:33vh;background:var(--up);padding:10px;border-top:2px solid var(--go);margin:10px 0;font-size:13px;user-select:text}
+#updBox #updActions{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+#updBox button,#updHelp button{font:inherit;font-weight:700;font-size:13px;color:var(--ink);background:#303438;border:1px solid var(--line);border-radius:0;clip-path:none;padding:6px 9px;cursor:pointer}
+#updBox button[hidden],#updBadge[hidden],#updNotes[hidden],#updProgress[hidden]{display:none!important}
+#updBox #updInstall{background:var(--go);color:var(--deep)}
+#updBox button:enabled:hover,#updHelp button:hover{border-color:var(--go)}
+#updBox label,#updHelp label{display:flex;gap:7px;align-items:center;cursor:pointer;font-size:13px}
+#updBox input,#updHelp input{accent-color:var(--go)}
+#updBox progress{width:100%;accent-color:var(--go)}
+#updBox small,#updHelp small{display:block;color:var(--dim);margin-top:6px;font-size:12px}
+#updHelp button{margin:7px 0}
+</style>
+<dialog id="updBox" aria-label="가이드 업데이트">
+<div class="upHead">구조적 원리 업데이트<button id="updX" aria-label="닫기">×</button></div>
+<div class="upBody"><strong id="updVersions"></strong><div id="updNotes" hidden></div>
+<div id="updMsg" role="status"></div><progress id="updProgress" max="100" hidden></progress>
+<div id="updActions">
+<button id="updInstall" hidden>업데이트 및 재시작</button><button id="updLater" hidden>내일 알림</button><button id="updSkip" hidden>이 버전 건너뛰기</button>
+<button id="updCancel" hidden>다운로드 취소</button><button id="updCheck">다시 확인</button><button id="updWeb">GitHub ↗</button>
+</div><label><input type="checkbox" id="updAuto">시작할 때 새 버전 확인</label>
+<small>GitHub에서 정식 릴리즈를 확인합니다. 설치 중에는 가이드만 재시작하며 설정과 진행 기록은 유지합니다.</small></div></dialog>
+
+
+<div id="kitBar"><button id="kitOpen"><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l10 5"/></svg>소지품</button><span id="kitLine"></span><button id="updBadge" hidden>새 버전</button><button id="kitForm">의견 보내기 ↗</button></div>
+<div id="kitToast" role="status"></div>
+<dialog id="kitBox" aria-label="소지품 관리"><div class="kitHead"><strong>소지품</strong><button data-kit="undo" id="kitUndo">실행 취소</button><button data-kit="auto">자동 복귀</button><button id="kitClose" aria-label="닫기">×</button></div><div id="kitCheck"></div><div id="kitNav"><button>가공품</button><button>개념체</button><button>소장품</button><button>기록</button></div><div id="kitRows"></div></dialog>
+
 <div id="find"><span id="w-msg"></span><button id="w-list">직접 고르기</button><select id="w-win" aria-label="게임 창"></select></div><main><section id="drop" aria-live="polite"><h2>버릴 부품 추천</h2><ol id="w-drop"></ol><small>가까이에 상인이 있으면 버리지 말고 파는 게 이득이에요.</small></section><section id="evt" aria-live="polite"><h2>선택지 결과</h2><ul id="w-evt"></ul></section><section id="seen" aria-live="polite"><h2>지금 화면에 보이는 것</h2><ul id="w-seen"></ul></section>
 <style>
 #tabs{gap:2px;margin-right:auto;margin-left:16px}@media(max-width:600px){#tabs{margin-left:0}}
@@ -89,11 +168,11 @@ body.help main>p,body.help #shapes,body.help #work,body.help main>details,body.h
 <div><h2>맵 자동 입력</h2><dl>
 <dt>맵을 축소해 두세요</dt><dd>확대하면 보이는 칸이 적어서 맵 모양을 구별하지 못할 때가 있어요. 그때는 맵 모양 옆 안내 아이콘이 주황색으로 바뀌어요. 맵을 축소하거나 '맵 모양'에서 직접 고르세요.</dd>
 <dt>잘못 읽은 칸은 눌러서 고치세요</dt><dd>고친 값은 게임 화면이 바뀔 때까지 그대로 남아요.</dd>
-<dt>도토리와 늑대 표시도 읽어요</dt><dd>도토리가 붙은 칸은 8점(중국 서버 점수에서는 12점)을 더하고, 늑대가 있는 빈칸은 떠돌이 '주민'으로 넣어요. 8점은 Team Keo의 값이 아니라 중국 공략을 보고 제가 정한 값이에요.</dd>
+<dt>도토리와 늑대 표시도 읽어요</dt><dd>도토리가 붙은 칸은 8점(대체 점수에서는 12점)을 더하고, 늑대가 있는 빈칸은 떠돌이 '주민'으로 넣어요.</dd>
 <dt>소장품은 최근 6개만 화면에 나와요</dt><dd>더 오래된 소장품이 없어지면 어떤 것인지 알 수 없어서 버프 탭에 노란 안내가 떠요. 앱을 도중에 켰다면 그전에 얻은 소장품은 직접 추가해 주세요.</dd>
 <dt>3~5층 오른쪽 구역과 '미태동의 요람'</dt><dd>맵 모양 자료가 없어서 화면에 보이는 칸과 길을 직접 읽어 그려요. 길이 빠졌으면 맵을 조금 움직여 주세요. 여러 화면을 합쳐서 채워요.</dd>
 <dt>부품이 넘쳤을 때</dt><dd>부품을 버리거나 가공품 하나를 써야 하는 화면이 나오면 무엇을 고를지 표시해요. 지금 경로에 쓰는 가공품, 경로에서 효과가 나오는 개념체는 남기고, 경로에 없는 것 가운데 등급과 판매가가 낮은 것부터 골라요. 평소에는 위쪽의 <b>부품</b> 숫자를 누르면 순서를 볼 수 있어요.</dd></dl></div>
-<div><h2>등급 보는 법</h2><div class="ti"><b style="background:#f5f6f7">GOD</b><b style="background:#23b8ff">S</b><b style="background:#f5f6f7">A</b><b style="background:#a3c7da">B</b><b style="background:#8f98a1">C</b><b style="background:#6b737b">D~F</b></div><p>왼쪽일수록 좋아요. +는 같은 등급에서 조금 더, −는 조금 덜 좋다는 뜻이에요. SS와 SSS는 S보다 좋아요.</p><p><small>색이 찬 등급은 Team Keo 영상의 등급이에요. 테두리만 있는 등급은 영상에 없어서 희귀도와 비슷한 효과를 보고 제가 매긴 추정이에요. '결말'은 결말을 바꾸는 소장품이에요.</small></p></div>
+<div><h2>등급 보는 법</h2><div class="ti"><b style="background:#f5f6f7">GOD</b><b style="background:#23b8ff">S</b><b style="background:#f5f6f7">A</b><b style="background:#a3c7da">B</b><b style="background:#8f98a1">C</b><b style="background:#6b737b">D~F</b></div><p>왼쪽일수록 좋아요. +는 같은 등급에서 조금 더, −는 조금 덜 좋다는 뜻이에요. SS와 SSS는 S보다 좋아요.</p><p><small>테두리만 있는 등급은 희귀도와 효과를 바탕으로 추정했어요. '결말'은 결말을 바꾸는 소장품이에요.</small></p></div>
 <div><h2>직접 입력하기</h2><p>자동 입력을 끄거나 맵을 못 읽을 때 쓰세요.</p><ol>
 <li>게임에서 지금 있는 층의 번호를 누르세요.</li>
 <li>게임 화면과 <b>같은 맵 모양</b>을 고르세요.<small>파란 점이 시작 위치예요. 점이 없는 모양은 '현재 위치'를 직접 찍어 주세요.</small></li>
@@ -110,10 +189,10 @@ body.help main>p,body.help #shapes,body.help #work,body.help main>details,body.h
 <dt>이미 쓴 효과</dt><dd>희망처럼 얻을 때 끝난 효과, 정해진 층이 지난 효과, 없어진 소장품이 모여요.</dd></dl></div>
 <div><h2>내 방식에 맞추기</h2><dl>
 <dt>이 층을 어떻게 끝낼까요?</dt><dd>출구로 나갈지, 행동력을 다 쓰고 추격전을 할지 정해요. 추격전은 어려우니 익숙하지 않으면 출구를 고르세요.</dd>
-<dt>노드 점수 기준</dt><dd>서리 나무나 피버섯처럼 전투로 값이 오르는 자연물이 많으면 '전투로 오르는 자연물이 많을 때'로 바꾸세요.</dd>
-<dt>상점은 몇 번 추천하나요?</dt><dd>한 번 들른 상점은 상품이 다시 채워지지 않아서 또 추천하지 않아요. 캔낫 상점은 1층에서 한 번(각뿔이 12개 이상 남으면 다른 곳도), 2~3층은 빼고, 4층은 각뿔 16개 이상일 때, 5~6층은 각뿔과 팔 부품을 합쳐 8개 이상이면 추천해요. 소장품 가격이 8·12·16각뿔이라 그렇게 정했어요. 비경 상인은 층마다 한 번이고, 각뿔과 팔 부품을 합쳐 8개가 안 되면 빼요. 다르게 하고 싶으면 맨 아래에서 상점 점수를 직접 넣으세요.</dd>
+<dt>노드 점수 기준</dt><dd>자동 모드는 층과 부품, 각뿔, 시야를 반영합니다. 부품 상자를 열면 서리 나무와 피버섯을 전투 점수에 반영합니다.</dd>
+<dt>상점은 어떻게 추천하나요?</dt><dd>자동 기준에서는 층, 각뿔, 부품 예상가와 여유 칸을 고려합니다. 들렀던 상점은 제외하고 캔낫의 촉수로 이동할 때 각뿔 4개를 반영해요. 같은 종류의 상점은 한 경로에서 한 번만 점수를 줍니다.</dd><dt>추천 경로가 두 개인가요?</dt><dd>잔여 횟수가 불분명하면 확인된 가공품을 우선 사용합니다. 추가 확인으로 더 좋은 길이 열리면 다음 이동 아래에서 펼쳐 볼 수 있어요. 기이한 공간은 가공품 하나를 내는 조건으로 계산하니 실제 제물을 고른 뒤 다시 확인하세요.</dd>
 <dt>부품을 얼마나 아낄까요?</dt><dd>아낄수록 가공품을 덜 쓰는 길을 추천해요.</dd>
-<dt>이 층의 노드 점수 고치기</dt><dd>맨 아래에 있어요. 추천이 내 생각과 다르면 점수를 직접 바꾸세요. 비우면 그 노드를 피해 가요.</dd></dl></div><div><h2>단축키</h2><ul id="w-kb"></ul></div>
+<dt>이 층의 노드 점수 고치기</dt><dd>맨 아래에 있어요. 추천이 내 생각과 다르면 점수를 직접 바꾸세요. 비우면 그 노드를 피해 가요.</dd></dl></div><div id="updHelp"><h2>업데이트</h2><small id="updCurrent"></small><button id="updManual">업데이트 확인</button><label><input type="checkbox" id="updPref">시작할 때 새 버전 확인</label><small>게임 중에는 상단에 새 버전 표시만 뜹니다. 건너뛴 버전도 직접 확인할 수 있습니다.</small></div><div><h2>단축키</h2><ul id="w-kb"></ul></div>
 <div><h2>잘 안 될 때</h2><dl>
 <dt>명일방주 창을 찾지 못해요</dt><dd>노란 줄의 '직접 고르기'를 눌러 게임 창을 고르세요.</dd>
 <dt>등급이 안 떠요</dt><dd>위쪽 '화면 인식'에 파란 줄이 있는지 보세요. 이름이 마우스나 알림에 가려져도 못 읽어요. 게임이 맨 앞에 있을 때만 표시돼요.</dd>
@@ -158,38 +237,21 @@ label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px
  <div id="brush" role="group" aria-label="노드 종류"></div>
 </div>
 <aside>
- <section aria-live="polite"><small id="score"></small><p id="next"></p><ol id="steps"></ol><button id="did">이대로 이동했어요</button><p style="margin-top:8px"><small id="note"></small></p></section>
- <section><h2 id="th"></h2><ul id="tips"></ul><small><a id="tl" href="https://www.youtube.com/watch?v=cobqsQg5NVk">Team Keo 3편에서 보기</a></small></section>
+ <section aria-live="polite"><small id="score"></small><p id="next"></p><div id="reason21" hidden></div><ol id="steps"></ol><button id="did">이대로 이동했어요</button><p style="margin-top:8px"><small id="note"></small></p></section>
+ <section><h2 id="th"></h2><ul id="tips"></ul></section>
  <section><div class="row" style="justify-content:space-between"><h2>남은 행동력</h2><div class="num"><button id="ap-" aria-label="행동력 줄이기">−</button><output id="ap"></output><button id="ap+" aria-label="행동력 늘리기">+</button></div></div>
  <div class="row" style="justify-content:space-between;margin:4px 0"><label for="gold"><small>가진 각뿔 (상점에 들를지 정할 때 써요)</small></label><input id="gold" type="number" min="0" max="999" placeholder="모름"></div>
  <label for="goal"><small>이 층을 어떻게 끝낼까요?</small></label><select id="goal"><option value="exit">출구나 보스로 나가기</option><option value="hunt">행동력을 다 쓰고 추격전 하기</option></select>
- <label for="pre"><small>노드 점수 기준</small></label><select id="pre"><option value="base">기본 (한국 공략)</option><option value="fight">전투로 오르는 자연물이 많을 때</option><option value="cn">중국 서버 점수</option></select>
+ <label for="pre"><small>노드 점수 기준</small></label><select id="pre"><option value="base">자동 · 층과 소지품 반영</option><option value="legacy">기존 기본 점수</option><option value="fight">전투로 오르는 자연물이 많을 때</option><option value="cn">대체 점수</option></select>
  <label class="ck"><input type="checkbox" id="root2">이상원을 깨면 행동력 +2를 받는 분대</label>
  <label for="save"><small>부품을 얼마나 아낄까요?</small></label><select id="save"><option value="0.02">아낌없이 쓰기</option><option value="0.3">보통</option><option value="0.7">다음 층을 위해 아끼기</option></select></section>
- <section><h2>가진 가공품 (남은 사용 횟수)</h2><small>S~D는 Team Keo의 등급입니다.</small><div id="items" style="margin-top:8px"></div></section>
+ <section><h2>가진 가공품 (남은 사용 횟수)</h2><div id="items" style="margin-top:8px"></div></section>
 </aside></div>
 <style>details{border-top:1px solid var(--line);padding:6px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}summary::before{content:"+";font:600 22px/1 var(--num);color:var(--go);width:22px}details[open]>summary::before{content:"−"}
 #vals{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px}#vals label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
 #vals input{width:76px;min-height:44px;background:var(--deep);border:1px solid var(--line);border-radius:0;padding:0 8px;font-size:16px}details p{max-width:70ch;margin:6px 0}</style>
-<details><summary>이 층의 노드 점수 고치기</summary><p><small>기본 점수는 Team Keo 영상의 노드 가치 순위를 숫자로 바꾼 값입니다. 상인, 부감 포인트, 미지의 신비와 위협은 순위에 없어 층별 설명을 보고 정했습니다. 비워 두면 그 노드를 피해 갑니다.</small></p><div id="vals"></div><p><button id="vreset">기본 점수로</button></p></details>
-<details><summary>아직 반영하지 않은 것과 출처</summary>
-<p>3~5층은 왼쪽 구역 모양만 자료가 있습니다. 엔딩용 소장품을 얻으면 열리는 오른쪽 구역은 PC 앱이 화면에서 읽어 그립니다. 개념체 효과, 4번 엔딩의 재료는 빠져 있습니다. 5층은 맵 모양 6개의 시작 위치를 아직 모릅니다. 떠돌이 '주민'은 움직일 때마다 위치가 바뀌니 다시 칠해 주세요.</p>
-<p>노드 가치, 부품과 소장품 등급, 층별 요령은 Team Keo의 <a href="https://www.youtube.com/watch?v=yfiQpR57Ofc">1편</a>, <a href="https://www.youtube.com/watch?v=cobqsQg5NVk">3편</a>, <a href="https://www.youtube.com/watch?v=Xlts2Vz0Pu8">4편</a>, <a href="https://www.youtube.com/watch?v=ME6mTG8Qyqo">5편</a>을, 노드와 부품 이름, 소장품 효과는 <a href="https://terra-archive.net/rogue?future=1&amp;topic=is6">테라 아카이브</a>를 참고했습니다.</p>
-<p>개인이 독립적으로 제작한 프로그램이며, Team Keo는 개발에 관여하지 않았습니다. 영상은 허락을 받아 참고했습니다.</p>
-<p>맵 구조와 중국 서버 점수는 <a href="https://github.com/kamisamax9/arknights-blacksea-route">arknights-blacksea-route</a>(Copyright © 2026 The arknights-blacksea-route Authors, MIT License)를 바탕으로 했습니다. 비공식 팬 도구이며 Hypergryph, Yostar와 관련이 없습니다.</p>
-<details><summary>MIT License 전문</summary><p><small>MIT License<br><br>Copyright (c) 2026 The arknights-blacksea-route Authors<br><br>Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the &quot;Software&quot;), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:<br><br>The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.<br><br>THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</small></p></details></details>
+<details><summary>이 층의 노드 점수 고치기</summary><p><small>상점과 부감 포인트 등은 상황에 따라 달라지며 입력한 값이 우선합니다. 비워 두면 그 노드를 피해 갑니다.</small></p><div id="vals"></div><p><button id="vreset">기본 점수로</button></p></details>
+<details><summary>맵 인식 시 참고 사항</summary><p>3~5층의 오른쪽 구역은 화면에 나타나면 읽어서 그려요. 5층의 일부 맵은 시작 위치를 직접 지정해 주세요. 떠돌이 주민은 이동할 때마다 위치가 바뀔 수 있어요.</p></details>
 <div id="set"><label for="w-op"><small>투명도</small> <input id="w-op" type="range" min="35" max="100"></label><label for="w-size"><small>크기</small> <input id="w-size" type="range" min="70" max="150" step="5"> <small id="w-sz"></small></label><label class="ck"><input type="checkbox" id="w-ask" checked>게임 맵에 물음표 표시</label><label class="ck"><input type="checkbox" id="w-flow" checked>경로 빛 흐르기</label><small id="w-keys"></small></div></main><style>
 #floors button{flex:1;width:auto!important;min-height:36px!important}#floors{flex:1}
 #board{padding:4px!important}#map .e{stroke:#737a82!important;stroke-width:4!important}#map .r{stroke-width:7!important}#map .j{stroke-width:6!important;stroke-dasharray:14 9!important}
@@ -259,7 +321,7 @@ body.mini #log{flex-direction:row}body.mini #log .lh{display:flex;padding-right:
 function solve(q){
   // q: {cells:[{x,y,v,g,block,stop,kind}], adj:[[i]], start, ap, items:[{id,n,cov,free,bonus,only,not,cost}], ms}
   const C=q.cells,N=C.length,I=q.items,t0=Date.now();
-  const track=[];C.forEach((c,i)=>{if(!c.done&&!c.block&&i!==q.start&&(c.v>0||c.g))track.push(i)});
+  const potential=c=>(c.boost||0)+(c.once||[]).reduce((s,e)=>s+e[1],0), cap=Math.max(0,...C.map(potential));const track=[];C.forEach((c,i)=>{if(!c.done&&!c.block&&i!==q.start&&(c.v>0||c.g||potential(c)))track.push(i)});
   track.sort((a,b)=>C[b].v-C[a].v);
   const bit=Array(N).fill(-1);track.forEach((c,k)=>bit[c]=k);
   const can=(it,a,b)=>{
@@ -279,24 +341,50 @@ function solve(q){
   const bound=ap=>{let k=ap;for(let i=0;i<I.length;i++)k+=left[i]*((I[i].free?1:0)+(I[i].bonus||0));
     for(let i=0;i<track.length;i++)if(!seen[i])k+=C[track[i]].g||0;
     let s=0;for(let i=0;i<track.length&&k>0;i++)if(!seen[i]&&C[track[i]].v>0){s+=C[track[i]].v;k--}return s};
-  const extra=()=>{let s=0;for(let i=0;i<I.length;i++)if(I[i].cost<0)s-=left[i]*I[i].cost;return s}; // 이 층이 끝나면 사라지는 가공품은 쓰는 쪽에 점수를 준다
-  const go=(p,ap,s)=>{
+  const extra=()=>{let s=0;for(let i=0;i<I.length;i++)if(I[i].cost<cap||I[i].id==="tent")s+=left[i]*Math.max(0,cap+(I[i].id==="tent"?2:0)-I[i].cost);return s}; // 이 층이 끝나면 사라지는 가공품은 쓰는 쪽에 점수를 준다
+  let usedTypes=0;const modelBits={'새 모형':1,'개 모형':2,'물고기 모형':4};const go=(p,ap,s)=>{
     if(cut)return;if((++n&1023)===0&&Date.now()-t0>q.ms){cut=true;return}
     if((!q.exit||path.length&&at[p])&&s>best.s+1e-9)best={s,path:path.slice()};
     if(ap<=0||path.length&&C[p].stop)return;
     if(s+bound(ap)+extra()<=best.s+1e-9)return;
     if(q.exit&&dist[p]>ap&&!left.some(x=>x)){let g=0;for(let i=0;i<track.length;i++)if(!seen[i])g+=C[track[i]].g||0;if(dist[p]>ap+g)return}
-    let key=p+'|'+left.join('')+'|';for(let i=0;i<seen.length;i+=16){let w=0;for(let j=0;j<16&&i+j<seen.length;j++)if(seen[i+j])w|=1<<j;key+=String.fromCharCode(w+1)}
-    const m=memo.get(key);if(m!==undefined&&m>=ap)return;memo.set(key,ap);
+    let key=(usedTypes?usedTypes+'#':'')+p+'|'+left.join('')+'|';for(let i=0;i<seen.length;i+=16){let w=0;for(let j=0;j<16&&i+j<seen.length;j++)if(seen[i+j])w|=1<<j;key+=String.fromCharCode(w+1)}
+    if(res_.length)key+=':'+Math.min(path.length,4);
+    const m=memo.get(key);
+    if(m&&m.ap>=ap&&m.score>=s-1e-9)return;
+    if(memo.size<180000)memo.set(key,{ap,score:s});
     const step=(b,it)=>{const k=bit[b],fresh=k>=0&&!seen[k];if(C[b].grp&&!fresh||C[b].noBack&&b===q.start)return;
       const e=land_(b),k2=e===b?-1:bit[e],was2=k2>=0&&seen[k2],a=ap-(it>=0&&I[it].free?0:1)+(it>=0&&I[it].bonus||0)+(fresh?C[b].g||0:0);
-      const gain=(fresh?C[b].v:0),cost=(it>=0?I[it].cost:0)+(C[b].pen||0),off=fresh&&C[b].grp?grp.filter(j=>!seen[j]&&C[track[j]].grp===C[b].grp):fresh&&C[b].clear?res_.filter(j=>!seen[j]):null; // 거점을 깨면 떠돌이 주민이 모두 사라진다
-      if(fresh)seen[k]=true;if(k2>=0)seen[k2]=true;if(off)for(const j of off)seen[j]=true;if(it>=0)left[it]--;path.push({to:b,it:it>=0?I[it].id:null,ap:a,gain,...(e===b?{}:{land:e})});
-      go(e,a,s+gain-cost);
-      path.pop();if(it>=0)left[it]++;if(off)for(const j of off)seen[j]=false;if(fresh)seen[k]=false;if(k2>=0)seen[k2]=was2};
+      const oldTypes=usedTypes;
+      // Preserve one actual copy for entry. Charges on a sacrificed copy cannot be spent later.
+      let offering=-1,charges=0,fee=0;
+      if(fresh&&C[b].kind==='wonder'){
+        let bestFee=Infinity;
+        for(let j=0;j<I.length;j++){
+          const available=left[j]-(it===j?1:0);if(available<=0)continue;
+          const group=I[j].copies||[1];let used=I[j].n-available,loss=1;
+          for(const cnt of group){if(used<cnt){loss=Math.min(available,cnt-used);break}used-=cnt}
+          const value=.5+Math.max(0,I[j].cost)*loss;
+          if(value<bestFee){offering=j;bestFee=value;charges=loss}
+        }
+        if(offering<0)return;
+        fee=Math.min(6,Math.round(bestFee*2)/2);left[offering]-=charges
+      }
+      let benefit=0;
+      if(cap&&it>=0&&fresh){
+        benefit=C[b].boost||0;
+        for(const [n,v] of C[b].once||[]){const bit=modelBits[n];if(!(oldTypes&bit)){benefit+=v;usedTypes|=bit}}
+      }
+      const decay=q.dynamic&&C[b].resid?Math.min(4,path.length):0;
+      const tent=fresh&&it>=0&&I[it].id==='tent'?2:0;
+      const gain=fresh?Math.max(0,C[b].v-decay-fee)+tent:0,cost=-benefit+(it>=0?I[it].cost:0)+(C[b].pen||0),off=fresh&&C[b].grp?grp.filter(j=>!seen[j]&&C[track[j]].grp===C[b].grp):fresh&&C[b].clear?res_.filter(j=>!seen[j]):null; // 거점을 깨면 떠돌이 주민이 모두 사라진다
+      if(fresh)seen[k]=true;if(k2>=0)seen[k2]=true;if(off)for(const j of off)seen[j]=true;if(it>=0)left[it]--;path.push({to:b,offer:offering<0?null:I[offering].id,charges,it:it>=0?I[it].id:null,ap:a,gain,...(e===b?{}:{land:e})});
+      go(e,a,s+gain-cost);usedTypes=oldTypes;
+      path.pop();if(offering>=0)left[offering]+=charges;if(it>=0)left[it]++;if(off)for(const j of off)seen[j]=false;if(fresh)seen[k]=false;if(k2>=0)seen[k2]=was2};
     if(warp[p]!==undefined&&!C[p].block)step(p,-1); // 통로 위에서 제자리로 다시 들어가면 1을 쓰고 건너간다
+    if(!path.length)for(let i=0;i<I.length;i++)if(left[i]>0)for(const b of land[i][p])if(C[b].kind==='wonder'&&!C[b].done&&!q.adj[p].includes(b))step(b,i);
     for(const b of walk[p])step(b,-1);
-    for(let i=0;i<I.length;i++)if(left[i]>0)for(const b of land[i][p])if(I[i].free||!q.adj[p].includes(b))step(b,i)};
+    for(let i=0;i<I.length;i++)if(left[i]>0)for(const b of land[i][p])if((path.length||C[b].kind!=='wonder'||C[b].done||q.adj[p].includes(b))&&(I[i].free||I[i].id==='tent'||cap&&potential(C[b])||!q.adj[p].includes(b)))step(b,i)};
   go(q.start,q.ap,0);
   if(q.exit&&best.s===-1e9){const r=solve({...q,exit:false,cells:C.map(c=>({...c,stop:false,block:c.block||c.stop}))});r.noexit=true;r.cut=r.cut||cut;return r}
   return{score:best.s,path:best.path,cut,n,ms:Date.now()-t0,gain:best.path.reduce((t,s)=>t+s.gain,0)};
@@ -339,12 +427,12 @@ const T={
  trail:['험로의 샛길','险路小径','#9aa4ad',1,[0,0,0,0,0,0]],
  end:['험로의 끝 (출구)','险路尽头','#f5f6f7',1,[null,null,null,null,null,null]],
  boss:['험난한 길 (보스)','险路恶敌','#ff5a47',3,[null,null,null,null,null,null]]};
-// Team Keo 3편 7분 18초의 순위를 숫자로 옮긴 값. 순위에 없는 상인·부감 포인트·미확인 노드는 층별 설명을 보고 정한 값.
+// 기존 점수 프리셋
 const KEO={
  base:{wonder:12,narrow:11,base:10,ahead:8,emg:8,root:9,roam:7,enc:6,gain:6,safe:4,wish:3,fight:2,aid:1,unk:4,haz:4,secret:[11,12,11,10,10,10],shop:[9,5,5,8,8,10],view:3},
  fight:{wonder:12,narrow:11,base:10,emg:9,root:10,roam:8,fight:7,ahead:7,enc:6,gain:6,safe:4,wish:3,aid:1,unk:4,haz:7.5,secret:[11,12,11,10,10,10],shop:[9,5,5,8,8,10],view:3}};
-const ODDS={3:{b:45,j:34,e:30},4:{g:76,e:71,j:70}};
-const YT=(id,t)=>`https://www.youtube.com/watch?v=${id}&t=${t}s`,V3='cobqsQg5NVk';
+KEO.legacy=KEO.base;const ODDS={3:{b:45,j:34,e:30},4:{g:76,e:71,j:70}};
+
 const TIPS={1:['전투를 최대한 많이 거치세요.','상점에서는 자연물을 팔고, 아주 좋은 소장품이 아니면 사지 마세요.','행동력이 1 남아도 출구로 나가는 편이 이득입니다. 황금 출구는 고급 가공품을 줍니다.',462],
  2:['비경 상인(메카니스트)부터 찾으세요. 2층에서는 반드시 가공품 위주로 팝니다.','각뿔을 모은 뒤에 들어가세요. 여기서는 저금을 찾을 수 없습니다.',"'주민' 거점이 있으면 꼭 깨고, 3층에 대비해 '앞서 출발'도 챙기세요.",566],
  3:['도착한 곳에서 2칸 안에는 긴급 작전이 없습니다. 먼저 시야를 넓히세요.','비경 상인, 득과 실, 외나무다리 순서가 가장 좋습니다.',"3층에는 '주민' 거점이 없습니다. 모은 자연물은 층을 마칠 때 파세요.",749],
@@ -378,21 +466,124 @@ let S={L:2,k:{2:4},b:{'2-4':sample()},items:{eng:3},root2:false,save:'0.3',goal:
 const ok=s=>s&&s.b&&M[s.L]&&s.items;
 const id=()=>S.L+'-'+(S.k[S.L]||1),B=()=>S.b[id()]||(S.b[id()]=fresh(S.L,S.k[S.L]||1));
 const ex=()=>S.goal==='exit'&&(S.L<6||S.L===6&&(S.k[6]||1)==2); // 6층은 3번 엔딩 맵에만 보스 칸이 있다
-const val=t=>{const o=S.v[S.L+t];if(o!==undefined)return o;const out=ex(),LL=S.L===7?Math.min(6,Math.max(3,S.run||4)):S.L;if(OUT.includes(t))return out?0:t==='trail'?0:null;const k=KEO[S.pre]?.[t];if(k!==undefined)return Array.isArray(k)?k[LL-1]:k;if(t==='root'&&!S.root2)return S.pre==='cn'?T.emg[4][LL-1]:KEO[S.pre].root;return T[t][4][LL-1]};
+// 0.21.0 — heuristic node values. User overrides take precedence.
+const adaptive=()=>S.pre==='base',floor21=()=>S.L===7?Math.max(1,Math.min(6,S.run||4)):S.L;
+const remaining21=()=>Math.max(0,(S.end===3?6:5)-floor21());
+const stocks21=()=>Math.min(2,(S.bx||[]).filter(t=>['서리 나무','피버섯'].includes(t.n)).length);
+const room21=()=>S.parts?.[1]>0?Math.max(0,S.parts[1]-S.parts[0]):3;
+function vision21(k){
+ const b=B(),g=G[id()],p=g.c[k];if(!p)return 0;
+ return Object.entries(g.c).filter(([j,q])=>j!==k&&!b.done.includes(j)&&(!b.n[j]||['haz','unk'].includes(b.n[j]))&&Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])<=3).length
+}
+function market21(t,L){
+ const gold=S.goldNow,sale=Math.max(0,S.est||0),money=(gold??8)+sale;
+ const power=money>=16?2:money>=12?1:money>=8?0:-2;
+ if(t==='secret'){
+  const low=ITEMS.reduce((a,[i])=>a+usable(i),0)<3;
+  return Math.max(L===2?10:4,Math.min(L===2?14:12,[0,9,11,9,8,6,5][L]+power+(low?1:0)))
+ }
+ const raw=[0,9,3,4,6,8,8][L]+power+(sale>=8?1:0)+(room21()===0&&sale>0?1:0);
+ return Math.max(L===1?8:2,Math.min(L===1?10:12,raw))
+}
+function weight21(t,L){
+ const stock=stocks21(),early=L<=2;
+ if(isShop(t))return market21(t,L);
+ switch(t){
+ case 'wonder':return 12;
+ case 'narrow':return 11;
+ case 'base':return (early?10:L>=5?7:9)+(stock?1:0);
+ case 'roam':return 5.5+stock;
+ case 'emg':return 8+stock;
+ case 'fight':return (L===1?5:L===3?2:3)+2*stock;
+ case 'root':return 9;
+ case 'ahead':return early?8.5:remaining21()?8:5;
+ case 'enc':return 6.5;
+ case 'gain':return L===3?8:6;
+ case 'safe':return 4;
+ case 'wish':return 3.5;
+ case 'aid':return 2;
+ case 'unk':return L===3?5:4;
+ case 'haz':return (L===3?3:4)+stock;
+ case 'view':return 3;
+ }
+}
+function tile21(k){
+ const b=B(),t=b.n[k],v=val(t);
+ if(!adaptive()||v==null||S.v[S.L+t]!==undefined)return v;
+ if(t==='view')return Math.min(7,1+vision21(k));
+ if(t==='haz'&&floor21()===3&&M[S.L]?.[S.k[S.L]||1]?.s){
+  const start=M[S.L][S.k[S.L]||1].s.join();
+  if(G[id()].c[start]&&walk(G[id()],start,k,b.n)<=2)return Math.max(2,v-1)
+ }
+ if(t==='unk'&&floor21()>=2&&!Object.values(b.n).includes('secret'))return v+1;
+ return v
+}
+function spendPrice21(i){
+ const [id,,,,rule,price]=i;
+ if(rule.exp&&ex())return -1.5;
+ const later=[0,.2,.5,.8,1][Math.min(4,remaining21())];
+ const copies=units(id).length;
+ const discount=(copies>1?.55:1)*(room21()===0?.35:room21()===1?.7:1);
+ const low=['wheel','leg','tent'].includes(id);
+ return +(price*Number(S.save)*later*discount*(low?.15:1)+(low?0:.001*price)).toFixed(4)
+}
+function routeInfo21(r){
+ const el=$('reason21'),b=B();if(!r?.path?.length||r.farm||r.err||r.pig?.go){el.hidden=true;el.replaceChildren();return}
+ const f=r.path[0],kind=b.n[f.to],why=[],it=i=>ITEMS.find(a=>a[0]===i)?.[1]||'가공품';
+ if(f.end)why.push('목표 엔딩 조건을 우선합니다.');
+ if(f.it==='tent')why.push('밝혀진 상점으로 이동해 각뿔 4개를 얻습니다.');
+ else if(f.it){
+  const d=walk(G[id()],b.pos,f.land||f.to,b.n),item=ITEMS.find(i=>i[0]===f.it);
+  if(d<99&&d>1)why.push('도보 '+d+'칸을 한 번에 이동합니다.');
+  if(item?.[4].free)why.push('행동력을 쓰지 않습니다.');
+  if(['leg','wheel'].includes(f.it))why.push('활용 범위가 좁은 가공품부터 씁니다.');
+  if(!remaining21())why.push('마지막 층이라 다음 층에 남길 필요가 없습니다.');
+  else if(units(f.it).length>1||room21()<=1)why.push('여분이나 부품 상자 공간을 고려했습니다.')
+ }
+ if(isShop(kind))why.push('보유 각뿔 '+(S.goldNow??'미확인')+' · 부품 예상가 '+(S.est??'미확인'));
+ if(kind==='base')why.push('부품 2종을 얻고 남은 주민을 제거할 기회입니다.');
+ if(kind==='roam')why.push('주민은 이동하므로 다음 이동 후 다시 확인하세요.');
+ if(kind==='view')why.push('행동력 +1 · 주변 미확인 칸 '+vision21(f.to)+'개');
+ if(kind==='narrow')why.push('2단계 클리어 기준입니다. 전력을 확인하세요.');
+ if(kind==='wonder')why.push('진입 시 가공품 1개 필요 · 제물 선택 후 재계산하세요.');
+ if(adaptive()&&stocks21()&&['fight','emg','roam','base'].includes(kind))why.push('전투로 값이 오르는 자연물 보유');
+ const offering=r.path.find(s=>s.offer);
+ if(offering)why.push('제물 가정 · '+it(offering.offer));
+ const next=r.path.slice(1).find(s=>s.gain>0||s.end);
+ if(!why.length)why.push(next?'이후 '+name(next.to)+' 방문을 위한 이동입니다.':f.gain?'이 칸에서 '+f.gain+'점을 얻습니다.':'남은 행동력으로 출구에 도달합니다.');
+ if(!r.noexit&&ex()&&r.path.length>1)why.push('출구 도착 시 행동력 '+r.path.at(-1).ap);
+ el.hidden=false;el.replaceChildren();
+ const text=document.createElement('div');text.textContent=why.join(' ');el.append(text);
+ if(r.alt){
+  const d=document.createElement('details'),title=document.createElement('summary');
+  title.textContent=(r.alt.cut?'탐색 제한 · ':'')+'잔여 확인 시 '+r.alt.gain+'점 경로 · '+r.alt.need.map(([i,n])=>it(i)+' '+n+'회').join(', ');
+  const p=document.createElement('div');
+  r.alt.path.forEach((s,j)=>{
+   const row=document.createElement('div'),num=document.createElement('b'),detail=document.createElement('span');
+   num.textContent=j+1;detail.textContent=(s.it?it(s.it)+' · ':'')+name(s.to)+(s.offer?' ('+it(s.offer)+' 제물 가정)':'');
+   row.className='alt21';row.append(num,detail);p.append(row)
+  });
+  const btn=document.createElement('button');btn.textContent='소지품 확인';btn.onclick=()=>{setKitPage(0);$('kitOpen').click()};
+  d.append(title,p,btn);el.append(d)
+ }
+}
+
+
+const val=t=>{const o=S.v[S.L+t];if(o!==undefined)return o;const out=ex(),LL=S.L===7?Math.min(6,Math.max(3,S.run||4)):S.L;if(OUT.includes(t))return out?0:t==='trail'?0:null;if(adaptive()){const w=weight21(t,LL);if(w!=null)return w}const k=KEO[S.pre]?.[t];if(k!==undefined)return Array.isArray(k)?k[LL-1]:k;if(t==='root'&&!S.root2)return S.pre==='cn'?T.emg[4][LL-1]:KEO[S.pre].root;return T[t][4][LL-1]};
 // 숨바꼭질 도토리가 붙은 칸에 더하는 점수
 const acorn=()=>S.pre==='cn'?12:8,has=k=>!!B().m?.[k]&&!B().done.includes(k);
 const tell=(w,v)=>{const o=window.overlay;if(o)o.do(w,v)},hint=()=>tell('hint',S.k[S.L]&&!S.sample?{L:S.L,k:S.k[S.L],nodes:B().n,firm:!!B().a,cells:Object.keys(B().ext?.c||{})}:null);
-// 상점 기준. 근거: 이번 테마의 소장품 가격은 8·12·16각뿔, 한 번 들른 상점은 상품이 다시 채워지지 않는다(PRTS, 중국 공략).
+// 상점 기준. 근거: 이번 테마의 소장품 가격은 8·12·16각뿔, 한 번 들른 상점은 상품이 다시 채워지지 않는다.
 // 캔낫: 1층은 들르고, 2~3층은 아껴 둔다. 4층은 비싼 소장품(16)을 살 수 있을 때, 5~6층은 팔 부품까지 합쳐 8 이상이면 모두 들른다. 비경 상인은 층마다 한 번
 const isShop=t=>t==='shop'||t==='secret',visitShop=(b,k)=>{if(isShop(b.n[k]))(b.sv||(b.sv={}))[k]=S.goldNow??0};
-const shopRule=k=>{const b=B(),t=b.n[k];if(!isShop(t))return null;const been=b.sv||{},was=c=>been[c]!==undefined||b.done.includes(c);if(was(k))return'off';
+const shopRule=k=>{const b=B(),t=b.n[k];if(!isShop(t))return null;const been=b.sv||{},was=c=>been[c]!==undefined||b.done.includes(c);if(was(k))return'off';if(adaptive())return S.v[S.L+t]!==undefined?'free':'once';
  const again=Object.keys(b.n).some(c=>c!==k&&b.n[c]===t&&was(c)),g=S.goldNow,LL=S.L===7?S.run||4:S.L;if(S.v[S.L+t]!==undefined)return'free';if(t==='shop'&&wantE().some(q=>q.t==='shop')&&g!==0)return'once';
  if(t==='secret')return again||g!=null&&g+(S.est||0)<8?'skip':'once';
  if(LL===1)return again&&!(g>=12)?'skip':g>=12?'free':'once';if(LL<4)return'skip';if(LL===4)return g==null||g>=16?'free':'skip';return g==null||g+(S.est||0)>=8?'free':'skip'};
 // 떠돌이 주민이 보이면 거점이 하나 숨어 있다(3층 제외). 주민은 처음에 거점에서 5칸 안에 있고 내가 움직일 때마다 1칸씩 움직이므로, 거리로 후보를 좁혀 그만큼 점수를 더한다
 const lair=()=>{const b=B(),g=G[id()],rs=Object.entries(b.rs||{});if(![2,4,5].includes(S.L)||!rs.length||Object.values(b.n).includes('base')||!Object.values(b.n).includes('roam'))return[];const h=Object.keys(b.n).filter(k=>b.n[k]==='haz'&&!b.done.includes(k)),c=h.filter(k=>rs.every(([p,t])=>walk(g,p,k)<=4+t));return c.length?c:h};
 // ---------- 목표 엔딩 ----------
-// 조건: 테라 아카이브의 엔딩 달성 조건. 재료가 있을 수 있는 노드에 점수를 더해 길을 그쪽으로 끌고 간다
+// 조건: 엔딩 달성 조건. 재료가 있을 수 있는 노드에 점수를 더해 길을 그쪽으로 끌고 간다
 const END={1:['강제 재가동','특별한 재료 없이 5층 보스를 이겨요'],2:['차원 재구축','전술판 α와 β를 모으고 5층 운명의 암시로'],3:['얽힘, 조화','앞서 출발에서 고동치는 비콘을 얻어 6층으로']};
 const NEED={2:[{id:'b',n:'전술판 β',f:[1,3],at:'교활한 상인',pick:'각뿔 1개로 구매',t:'shop'},{id:'a',n:'전술판 α',f:[2,4],at:"우연한 만남 '정보원'",pick:'난 메이랜더 소속이야',t:'enc',g:'informant'}],3:[{id:'c',n:'고동치는 비콘',f:[2,4],at:'앞서 출발',pick:'나무의 근원을 알아본다',t:'ahead'}]};
 const SOFT={tears:["우연한 만남 '눈물의 취락'",'가진 것을 모두 털어 도와준다'],ram:['득과 실',"'문명'을 복원한다"],wolf:["작전 '무의미한 부검'",'']};
@@ -425,15 +616,15 @@ const farmSay=r=>!farmOn()||S.ph?'':r.farm==='box'?r.part?'가공품 목록을 �
 const secs=s=>s<60?`${Math.round(s)}초`:`${Math.floor(s/60)}분 ${Math.round(s%60)}초`,per=()=>F.runs?F.got/F.runs:0,totF=()=>Math.max(F.tot||0,F.bal||0);
 const farmLine=()=>{if(F.bal==null&&F.tot==null)return'상점의 투자 화면이나 첫 화면을 읽으면 각뿔을 자동으로 세요.';const t=totF(),g=GOAL.find(g=>g[0]>t),n=F.tot!=null?'누적':'잔액';return g?`${n} ${t}개. ${g[0]}개까지 ${g[0]-t}개 남았어요${per()>0?` (약 ${Math.ceil((g[0]-t)/per())}판)`:''}.`:`${n} ${t}개. 투자 보상을 모두 열었어요.`};
 const farmUI=(o,open)=>{const t=totF(),row=(a,b)=>`<li><small>${a}</small><b>${b}</b></li>`;o.className='farm';o.innerHTML=`<button class="eh" data-eo="1" aria-expanded="${open}"><b>각뿔런</b><span>${esc((r=>r&&r.farm!=='go'?farmText(r)[0]+'. ':'')(S.fr||farmOn()||S.ph?farmRes():null)+farmLine())}</span><em>${open?'접기':'자세히'}</em></button>`+(open?`<ul class="st">${row('입금한 판',(F.runs||0)+'판')}${row('입금한 각뿔',(F.got||0)+'개')}${row('한 판 평균',F.mn?secs(F.ms/F.mn/1e3):'아직 없음')}</ul><ul class="gl">${GOAL.map(g=>`<li class="${t>=g[0]?'on':''}"><b>${g[0]}</b><span>${esc(g[1])}</span></li>`).join('')}</ul><p>${F.tot==null?"상점에서 '투자 보상 보기'를 한 번 열면 누적 개수를 정확히 맞춰요. ":''}길과 할 일만 알려 주고, 게임을 대신 누르지는 않아요.</p><div class="fb"><button data-fm="0">각뿔런 끄기</button><button data-fz="1">기록 지우기</button></div>`:'')};
-const newRun=()=>{Object.assign(S,{sample:false,b:{},k:{},L:1,items:{},pending:{},ai:{},end:0,eg:{},goldNow:null,est:null,gone:[],bx:null,rel:[],relC:null,miss:0,run:0,parts:null,itemQ:false,bandA:null,fr:1,frAt:Date.now(),ph:''});setBand(null);F.cnt=0;saveF();lastBar=null;lastL=0;seenTop=seenEnd=null;panelSig='';gearNow=eqNow=manualPig=lastMv=null;lossAt=usedAt=usedUp=brokeAt=0;hist=[]};
+const newRun=()=>{resetKit();Object.assign(S,{sample:false,b:{},k:{},L:1,items:{},pending:{},ai:{},end:0,eg:{},goldNow:null,est:null,gone:[],bx:null,rel:[],relC:null,miss:0,run:0,parts:null,itemQ:false,bandA:null,fr:1,frAt:Date.now(),ph:''});setBand(null);F.cnt=0;saveF();lastBar=null;lastL=0;seenTop=seenEnd=null;panelSig='';gearNow=eqNow=manualPig=lastMv=null;lossAt=usedAt=usedUp=brokeAt=0;hist=[]};
 let pend=null;const readFarm=x=>{const o=JSON.stringify([S.fr,S.ph,F]);if(x.fresh){if(!S.fr)newRun();S.ph=x.fresh}
  if(x.at==='shop')S.ph=x.lim?'out':'pay';else if(x.at==='home'&&!S.fr)S.ph='home';
  if(x.tot!=null&&x.tot>=(x.bal||0))F.tot=x.tot;
  if(x.bal!=null&&x.bal!==F.bal){const d=F.bal==null?0:x.bal-F.bal;if(F.bal==null||d>0&&d<=35||pend===x.bal){if(d>0&&d<=35&&F.on){F.got=(F.got||0)+d;if(!F.cnt){F.cnt=1;F.runs=(F.runs||0)+1;const t=Date.now(),w=t-(F.last||0);if(w<36e4){F.ms=(F.ms||0)+w;F.mn=(F.mn||0)+1}F.last=t}}if(d>0&&F.tot!=null&&x.tot==null)F.tot+=d;F.bal=x.bal;pend=null}else pend=x.bal}else if(x.bal!=null)pend=null;
  if(JSON.stringify([S.fr,S.ph,F])!==o){saveF();all()}};
 const more=k=>endMore(k)+lairMore(k);
-const lairMore=k=>{if(B().n[k]!=='haz')return 0;const c=lair();return c.includes(k)?Math.round((val('base')-val('haz'))/c.length*2)/2:0};
-const shopWhy=()=>{if(S.goldNow!=null&&S.goldNow+(S.est||0)<8&&Object.values(B().n).some(isShop))return`각뿔 ${S.goldNow}개${S.est?`에 팔 부품 ${S.est}어치`:''}로는 소장품을 못 사서 상점을 뺐어요. `;const LL=S.L===7?S.run||4:S.L,b=B(),h=Object.keys(b.n).some(k=>b.n[k]==='shop'&&shopRule(k)==='skip');return h?LL===1?'캔낫 상점은 이미 들렀어요. 각뿔이 12개 이상 남아야 다른 상점도 추천해요. ':LL<4?`${LL}층 캔낫 상점은 뺐어요. 각뿔은 비경 상인과 다음 층을 위해 아끼는 편이 좋아요. `:LL===4?'4층 캔낫 상점은 각뿔이 16개 이상일 때만 추천해요. ':'살 돈이 8각뿔도 안 돼서 상점을 뺐어요. ':''};
+const lairMore=k=>{if(B().n[k]!=='haz'||S.v[S.L+'haz']!==undefined)return 0;const c=lair();return c.includes(k)?Math.round(Math.max(0,val('base')-val('haz'))*(adaptive()?.5:1)/c.length*2)/2:0};
+const shopWhy=()=>{if(adaptive())return "";if(S.goldNow!=null&&S.goldNow+(S.est||0)<8&&Object.values(B().n).some(isShop))return`각뿔 ${S.goldNow}개${S.est?`에 팔 부품 ${S.est}어치`:''}로는 소장품을 못 사서 상점을 뺐어요. `;const LL=S.L===7?S.run||4:S.L,b=B(),h=Object.keys(b.n).some(k=>b.n[k]==='shop'&&shopRule(k)==='skip');return h?LL===1?'캔낫 상점은 이미 들렀어요. 각뿔이 12개 이상 남아야 다른 상점도 추천해요. ':LL<4?`${LL}층 캔낫 상점은 뺐어요. 각뿔은 비경 상인과 다음 층을 위해 아끼는 편이 좋아요. `:LL===4?'4층 캔낫 상점은 각뿔이 16개 이상일 때만 추천해요. ':'살 돈이 8각뿔도 안 돼서 상점을 뺐어요. ':''};
 const push=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()};
 // ---------- 인식 기록: 저장할 때마다 바로 전 상태와 견줘 달라진 것을 적는다 ----------
 let snap0=null,byHand=false;
@@ -459,13 +650,13 @@ function run(){
  const b=B(),g=G[id()],keys=Object.keys(g.c),ix=Object.fromEntries(keys.map((k,i)=>[k,i]));res=null;{const k=[S.L,S.k[S.L],b.pos,farmOn(),S.fr].join();if(k!==routeAt||!b.pos){routeAt=k;tell('route',null)}}if(worker){worker.terminate();worker=null}
  if(S.fr||farmOn()||F.on&&S.ph){res=F.on?farmRes():{path:[],fr:1};const me=++tick;draw();panel();tell('farm',{on:!!F.on,say:farmSay(res)});if(!res.path.length)tell('route',null);else tell('route',{end:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:null,steps:res.path.map(s=>({end:0,to:s.to,it:!!s.it,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]:''}))});return}tell('farm',{on:!!F.on,say:''});
  if(!b.pos){panel();return}
- const wp=warpOf(b.n);const door=keys.some(doorE);const cells=keys.map(k=>{const t=b.n[k],sr=shopRule(k),v=t?sr==='off'||sr==='skip'?0:t==='fate'&&S.end===2&&S.L===5&&readyE()?(b.bd?.[k]?0:7)+more(k):val(t)===null?null:val(t)+more(k):0;return{clear:t==='base',resid:t==='roam',grp:sr==='once'&&!has(k)&&k!==b.pos?t:'',pen:sr==='skip'&&!has(k)?2.5:0,off:sr==='off'&&k!==b.pos&&!has(k),noBack:sr==='off'&&k===b.pos,x:g.c[k][0],y:g.c[k][1],kind:t||'',v:Math.max(v||0,0)+(has(k)?acorn():0),g:t==='view'?1:t==='root'&&S.root2?2:0,block:(v===null||t==='port'&&!wp[k])&&k!==b.pos,stop:door?ex()&&doorE(k)&&(!!b.bd?.[k]):ex()&&OUT.includes(t),done:b.done.includes(k)}});
+ const wp=warpOf(b.n);const door=keys.some(doorE);const cells=keys.map(k=>{const t=b.n[k],sr=shopRule(k),v=t?sr==='off'||sr==='skip'?0:t==='fate'&&S.end===2&&S.L===5&&readyE()?(b.bd?.[k]?0:7)+more(k):tile21(k)===null?null:tile21(k)+more(k):0;return{...bonusFor(t),clear:t==='base',resid:t==='roam',grp:sr==='once'&&!has(k)&&k!==b.pos?t:'',pen:sr==='skip'&&!has(k)?2.5:0,off:sr==='off'&&k!==b.pos&&!has(k),noBack:sr==='off'&&k===b.pos,x:g.c[k][0],y:g.c[k][1],kind:t||'',v:Math.max(v||0,0)+(has(k)?acorn():0),g:t==='view'?1:t==='root'&&S.root2?2:0,block:(v===null||t==='port'&&!wp[k])&&k!==b.pos,stop:door?ex()&&doorE(k)&&(!!b.bd?.[k]):ex()&&OUT.includes(t),done:b.done.includes(k)}});
  const adj=keys.map(()=>[]);for(const[p,q]of g.E){adj[ix[p]].push(ix[q]);adj[ix[q]].push(ix[p])}
- const items=ITEMS.filter(i=>usable(i[0])>0&&i[4].cov!=='none').map(i=>({id:i[0],n:usable(i[0]),cost:i[4].exp&&ex()?-1.5:i[5]*+S.save,...i[4]})),pigs=!b.a?.mv&&usable('pig')>0&&(!S.itemQ||sureN('pig')>0)?keys.filter(k=>b.n[k]&&k!==b.pos&&!b.done.includes(k)&&!['emp','port','view',...HIT].includes(b.n[k])).map(k=>ix[k]):[];
- const me=++tick;const w=worker=new Worker(URL.createObjectURL(new Blob([$('solver').textContent+';onmessage=e=>{const q=e.data;let r=plan(q.doubt?{...q,items:q.sure}:q);if(q.doubt&&q.items.length){const m=plan({...q,ms:1500});if(q.exit&&(r.noexit||!r.path.length)&&m.path.length&&!m.noexit){m.maybe=true;r=m}else if(m.gain>=r.gain+3&&!m.noexit)r.up=m.gain}postMessage(r);if(q.pigs.length){const its=q.doubt?q.sure:q.items;let s=0,ok=0;for(const d of q.pigs){const c=q.cells[d],p=plan({...q,start:d,items:its,ms:180}),out=!q.exit||p.path.length&&!p.noexit;s+=(c.done?0:c.v)+p.gain-(out?0:10);if(out)ok++}postMessage({pig:{ev:Math.round(s/q.pigs.length*10)/10,ok,n:q.pigs.length}})}}'])));
- w.onmessage=e=>{if(me!==tick)return;if(e.data.pig){w.terminate();worker=null;const p=res.pig=e.data.pig;p.go=p.ok*2>=p.n&&p.ev+4>=res.gain;panel();if(p.go)tell('farm',{on:false,tip:'꼬마 팔계부터 쓰세요 (이 구역에서만 쓸 수 있어요)'});return}res=e.data;res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to;const e=s.gain>0?endMore(s.to):0;s.gain-=e;res.gain-=e;s.end=e>=6&&(e>=40||SOFT[b.bd?.[s.to]])?S.end:0}}if(!pigs.length){w.terminate();worker=null}draw();panel();if(lastSp)advise(lastSp);if(b.pos)tell('route',{end:S.end>1?{n:S.end,name:END[S.end][0],pick:[...NEED[S.end].map(q=>q.pick),...(S.end===2?['증거를 확보하고, 기계를 전부 압수한다!']:Object.values(SOFT).map(x=>x[1]).filter(Boolean))],buy:S.end===2&&!gotE(NEED[2][0])?'전술판 β':''}:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({end:s.end||0,to:s.to,land:s.land,it:!!s.it,free:!!s.it&&!!ITEMS.find(i=>i[0]===s.it)[4].free,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]+(res.maybe?' (남았으면)':''):''}))})};
+ const items=ITEMS.filter(i=>usable(i[0])>0&&i[4].cov!=='none').map(i=>({id:i[0],n:usable(i[0]),cost:spendPrice21(i),copies:units(i[0]).slice(),...i[4]})).sort((a,b)=>a.cost-b.cost),pigs=!b.a?.mv&&usable('pig')>0&&(!S.itemQ||sureN('pig')>0)?keys.filter(k=>b.n[k]&&k!==b.pos&&!b.done.includes(k)&&!['emp','port','view',...HIT].includes(b.n[k])).map(k=>ix[k]):[];
+ const me=++tick;const w=worker=new Worker(URL.createObjectURL(new Blob([$('solver').textContent+';onmessage=e=>{const q=e.data;let r=plan(q.doubt?{...q,items:q.sure}:q);if(q.doubt&&q.items.length){const m=plan({...q,ms:1500});if(q.exit&&(r.noexit||!r.path.length)&&m.path.length&&!m.noexit){m.maybe=true;r=m}else if(m.gain>=r.gain+1&&!m.noexit&&m.path.length){const cnt={};for(const step of m.path){if(step.it)cnt[step.it]=(cnt[step.it]||0)+1;if(step.offer)cnt[step.offer]=(cnt[step.offer]||0)+step.charges}const need=Object.entries(cnt).filter(([i,n])=>n>(q.sure.find(x=>x.id===i)?.n||0));if(need.length){r.up=m.gain;r.alt={gain:m.gain,path:m.path,need,cut:m.cut}}}}postMessage(r);if(q.pigs.length){const its=q.doubt?q.sure:q.items;let s=0,ok=0;for(const d of q.pigs){const c=q.cells[d],p=plan({...q,start:d,items:its,ms:180}),out=!q.exit||p.path.length&&!p.noexit;s+=(c.done?0:c.v)+p.gain-(out?0:10);if(out)ok++}postMessage({pig:{ev:Math.round(s/q.pigs.length*10)/10,ok,n:q.pigs.length}})}}'])));
+ w.onmessage=e=>{if(me!==tick)return;if(e.data.pig){w.terminate();worker=null;const p=res.pig=e.data.pig;p.go=p.ok*2>=p.n&&p.ev+4>=res.gain;panel();if(p.go)tell('farm',{on:false,tip:'꼬마 팔계부터 쓰세요 (이 구역에서만 쓸 수 있어요)'});return}res=e.data;if(res.alt)for(const a of res.alt.path)a.to=keys[a.to];res.path.forEach(s=>{s.to=keys[s.to];if(s.land!==undefined)s.land=keys[s.land]});{let at=b.pos;for(const s of res.path){s.again=s.to===at;at=s.land||s.to;const e=s.gain>0?endMore(s.to):0;s.gain-=e;res.gain-=e;s.end=e>=6&&(e>=40||SOFT[b.bd?.[s.to]])?S.end:0}}if(!pigs.length){w.terminate();worker=null}draw();panel();if(lastSp)advise(lastSp);if(b.pos)tell('route',{end:S.end>1?{n:S.end,name:END[S.end][0],pick:[...NEED[S.end].map(q=>q.pick),...(S.end===2?['증거를 확보하고, 기계를 전부 압수한다!']:Object.values(SOFT).map(x=>x[1]).filter(Boolean))],buy:S.end===2&&!gotE(NEED[2][0])?'전술판 β':''}:null,L:S.L,k:S.k[S.L]||1,from:b.pos,val:Object.fromEntries(Object.keys(g.c).filter(k=>b.n[k]&&k!==b.pos).map(k=>{const r=shopRule(k),v=r==='off'||r==='skip'?0:tile21(k)===null?null:tile21(k)+lairMore(k);return[k,v===null?null:b.done.includes(k)?0:v+(has(k)?acorn():0)]})),steps:res.path.map(s=>({end:s.end||0,to:s.to,land:s.land,it:!!s.it,free:!!s.it&&!!ITEMS.find(i=>i[0]===s.it)[4].free,name:s.it?ITEMS.find(i=>i[0]===s.it)[1]+(res.maybe?' (남았으면)':''):''}))})};
  w.onerror=()=>{if(me!==tick)return;res={err:1};tell('route',null);panel()};
- w.postMessage({pigs,doubt:!!S.itemQ,sure:S.itemQ?items.map(i=>({...i,n:sureN(i.id)})).filter(i=>i.n>0):items,cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:ex()&&(!door||keys.some(k=>doorE(k)&&b.bd?.[k]))});panel();
+ w.postMessage({dynamic:adaptive(),pigs,doubt:!!S.itemQ,sure:S.itemQ?items.map(i=>({...i,n:sureN(i.id)})).filter(i=>i.n>0):items,cells,adj,warp:Object.fromEntries(Object.entries(warpOf(b.n)).filter(e=>ix[e[0]]!==undefined&&ix[e[1]]!==undefined).map(([p,q])=>[ix[p],ix[q]])),start:ix[b.pos],ap:b.ap,items,ms:2500,exit:ex()&&(!door||keys.some(k=>doorE(k)&&b.bd?.[k]))});panel();
 }
 const U=100,name=k=>{const t=B().n[k];return t?T[t][0]:'입력 안 한 칸'};
 function draw(){
@@ -475,7 +666,7 @@ function draw(){
  const route=res&&res.path||[];let at=b.pos;const num={};
  route.forEach((s,i)=>{const x1=X(at),y1=Y(at),x2=X(s.to),y2=Y(s.to);
   h+=s.it?`<path class="r j" d="M${x1} ${y1}L${x2} ${y2}"/>`:`<path class="r" d="M${x1} ${y1}L${x2} ${y2}"/>`;(num[s.to]=num[s.to]||[]).push(i+1);at=s.to;if(s.land){h+=`<path class="r j" d="M${X(at)} ${Y(at)}L${X(s.land)} ${Y(s.land)}"/>`;at=s.land;(num[at]=num[at]||[]).push(i+1)}});
- for(const k in g.c){const ac=has(k),t=b.n[k]==='emp'&&ac?'enc':b.n[k],x=X(k),y=Y(k),sr=shopRule(k),v0=b.n[k]?sr==='off'||sr==='skip'?0:val(b.n[k])===null?null:val(b.n[k])+lairMore(k):0,v=ac&&v0!==null?v0+acorn():v0,done=b.done.includes(k),me=k===b.pos;
+ for(const k in g.c){const ac=has(k),t=b.n[k]==='emp'&&ac?'enc':b.n[k],x=X(k),y=Y(k),sr=shopRule(k),v0=b.n[k]?sr==='off'||sr==='skip'?0:tile21(k)===null?null:tile21(k)+lairMore(k):0,v=ac&&v0!==null?v0+acorn():v0,done=b.done.includes(k),me=k===b.pos;
   h+=`<g class="n" tabindex="0" role="button" data-k="${k}" aria-label="${esc((me?'현재 위치, ':'')+name(k)+', 가로 '+(g.c[k][0]+1)+' 세로 '+(H-g.c[k][1]+1))}"><rect x="${x-46}" y="${y-44}" width="92" height="96" fill="transparent"/>`+
   (()=>{const out=t&&OUT.includes(t),hi=t&&v>=9&&!done,co=hi&&!out?'#23b8ff':!t?'#8a9097':v!==null&&v<=1&&!out?'#6b737b':T[t][2],ok=!done&&(hi||out&&v!==null),r=26.5,box=(z,f,s,w,x2='')=>`<rect class="c" x="${x-z}" y="${y-z}" width="${2*z}" height="${2*z}" fill="${f}" stroke="${s}" stroke-width="${w}" ${x2}/>`,on=num[k],first=on&&on[0]===1;
    if(me)return`<rect x="${x-33}" y="${y-33}" width="66" height="66" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`+box(r,'#f5f6f7','#f5f6f7',0)+`<path d="M${x-11} ${y-8}h22l-11 18z" fill="#0f1011"/>`;
@@ -490,7 +681,7 @@ function draw(){
 }
 const move=(s)=>s.again?'비밀통로 (제자리에서 다시 들어가기)':s.land&&!s.it?'비밀통로 (밟으면 반대편으로 이동)':s.it?`${ITEMS.find(i=>i[0]===s.it)[1]} → ${name(s.to)}`:name(s.to);
 const dir=(a,b)=>{const c=G[id()].c,dx=c[b][0]-c[a][0],dy=c[b][1]-c[a][1];return[dy>0?`위 ${dy}`:dy<0?`아래 ${-dy}`:'',dx>0?`오른쪽 ${dx}`:dx<0?`왼쪽 ${-dx}`:''].filter(Boolean).join(', ')||'제자리'};
-function panel(){
+function panel(){kitRoute();routeInfo21(res);
  const b=B(),r=res;$('did').textContent='이대로 이동했어요';$('did').disabled=!(r&&r.path&&r.path.length);$('steps').innerHTML='';$('note').textContent='';$('score').textContent='다음 이동';
  if(r&&(r.fr||r.farm&&r.farm!=='go')){const[x,y]=r.fr?['새 판을 준비하고 있어요','맵을 열면 읽어서 바로 길을 찾아요.']:farmText(r);$('score').textContent=r.farm?'각뿔런':'다음 이동';$('next').textContent=x;$('note').textContent=y;return}
  if(!b.pos){$('next').textContent='현재 위치를 찍어 주세요';$('note').textContent="'현재 위치' 붓을 고르고 맵에서 서 있는 칸을 누르면 계산을 시작합니다.";return}
@@ -535,10 +726,10 @@ function sumUp(){
    else if(s.k==='pick'){pend.push([r.n,r.x,ix,!!e.off]);return}
    else if(s.k==='now')done.push([r.n,s.t,ix,false])}
   if(r.x&&!over&&!(s&&s.k==='stack'))cond.push([r.x,r.n,s&&s.k==='once'?ix:null,s&&s.t])});
- return{g,now,cond,pend,stack,done};
+ if(temporary?.speed)add(['aspd',temporary.speed,'',0],1);return{g,now,cond,pend,stack,done};
 }
 const opt=(a,v)=>a.map(([x,t])=>`<option value="${x}"${x===v?' selected':''}>${esc(t)}</option>`).join('');
-function buff(){
+function buff(){kitStatus();
  const R=rel(),u=sumUp(),n=R.length,un=Math.max(0,(S.relC??n)-n),box=(t,h,c='')=>`<section class="${c}"><h2>${t}</h2>${h}</section>`,order=['모든 아군','근거리','원거리','뱅가드','가드','디펜더','스나이퍼','캐스터','메딕','서포터','스페셜리스트','소환물','랜덤 1명','적','탐험'];
  $('b-n').textContent=n||'';
  const total=order.filter(w=>u.g[w]).map(w=>`<div class="grp"><b>${w}</b><div class="tiles">${Object.keys(ST).filter(k=>u.g[w][k]).map(k=>{const c=u.g[w][k],v=ST[k][1]==='%'&&c.m!==1?((1+c.a/100)*c.m-1)*100:c.a;return Math.abs(v)<.005?'':`<div class="${bad(k,v)?'bad':''}"><small>${ST[k][0]}</small><strong>${plus(+v.toFixed(1)==v?v:+v.toFixed(ST[k][1]==='%'?1:2))}<i>${ST[k][1]}</i></strong></div>`}).join('')}</div></div>`).join('');
@@ -554,15 +745,15 @@ function buff(){
  {const q=R.filter(e=>e.q).length;if(q)h+=`<p class="warn">아이콘이 비슷해서 확인이 필요한 소장품이 ${q}개 있어요. 아래 '가진 소장품'에서 골라 주세요.</p>`}
  const ns=Object.keys(u.now).map(k=>`${ST[k][0]} ${plus(u.now[k])}`),gone=S.gone||[];
  if(ns.length||u.done.length||gone.length)h+=box('이미 쓴 효과',(ns.length?`<div class="ln dim"><div>${ns.join(', ')}<small>얻을 때 한 번 적용</small></div></div>`:'')+u.done.map(([nm,t,ix,b])=>`<div class="ln dim"><div>${esc(nm)}<small>${esc(t)}</small></div>${b?`<button data-off="${ix}">되돌리기</button>`:''}</div>`).join('')+gone.map((x,j)=>`<div class="ln dim"><div>${esc(RL[x.i].n)}<small>${x.f}층에서 없어짐</small></div><button data-back="${j}">되돌리기</button></div>`).join(''));
- h+=box('가진 소장품',`<p style="margin:4px 0 0"><small>색이 찬 등급은 Team Keo, 테두리만 있는 등급은 추정이에요.</small></p><div class="ad"><input id="b-add" list="b-l" placeholder="이름으로 추가" aria-label="소장품 추가"></div>`+R.map((e,ix)=>{const r=RL[e.i],t=(r.t||'').split('|').pop();return`<div class="ln"><b class="t${r.g?' g':''}" style="--c:${{G:'#f5f6f7',S:'#23b8ff',A:'#f5f6f7',B:'#a3c7da',C:'#8f98a1'}[t[0]]||'#959ca3'}">${t||'–'}</b><div>${e.q?`<select data-q="${ix}" aria-label="소장품 고르기">${opt(e.q.map(i=>[i,RL[i].n]),e.i)}</select><small>아이콘이 비슷해요. 맞는지 골라 주세요</small>`:esc(r.n)}${r.v?`<select data-v="${ix}" aria-label="${esc(r.n)} 종류">${opt([[0,'기본'],[1,'α'],[2,'β'],[3,'γ']],e.v||0)}</select>`:''}</div><button data-rm="${ix}" aria-label="${esc(r.n)} 지우기">✕</button></div>`}).join(''),'own');
- const f=document.activeElement?.id==='b-add';$('b-body').innerHTML=h;if(f)$('b-add').focus();
+ h+=box('가진 소장품',`<p style="margin:4px 0 0"><small>테두리만 있는 등급은 추정치예요.</small></p><div class="ad"><input id="b-add" list="b-l" placeholder="이름으로 추가" aria-label="소장품 추가"></div>`+R.map((e,ix)=>{const r=RL[e.i],t=(r.t||'').split('|').pop();return`<div class="ln"><b class="t${r.g?' g':''}" style="--c:${{G:'#f5f6f7',S:'#23b8ff',A:'#f5f6f7',B:'#a3c7da',C:'#8f98a1'}[t[0]]||'#959ca3'}">${t||'–'}</b><div>${e.q?`<select data-q="${ix}" aria-label="소장품 고르기">${opt(e.q.map(i=>[i,RL[i].n]),e.i)}</select><small>아이콘이 비슷해요. 맞는지 골라 주세요</small>`:esc(r.n)}${r.v?`<select data-v="${ix}" aria-label="${esc(r.n)} 종류">${opt([[0,'기본'],[1,'α'],[2,'β'],[3,'γ']],e.v||0)}</select>`:''}</div><button data-rm="${ix}" aria-label="${esc(r.n)} 지우기">✕</button></div>`}).join(''),'own');
+ const f=document.activeElement?.id==='b-add';$('b-body').innerHTML=(temporary?box(temporary.confirmed?'이번 전투 · 발동 문구 확인':'이번 전투 · 추정',esc(temporary.msg)+' · 합계에 반영'):'')+h;if(f)$('b-add').focus();
 }
 const gone=e=>{(S.gone||(S.gone=[])).unshift({i:e.i,f:floorNow()});S.gone.length=Math.min(S.gone.length,30)},count=()=>{if(S.relC!=null)S.miss=Math.max(0,rel().length-S.relC)};
 $('buff').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;e.stopPropagation();if(d.go){document.querySelector('#buff .top').scrollIntoView({block:'start',behavior:'smooth'});return}const R=rel();
- if(d.add)act(()=>{R.push({i:+d.add,f:floorNow(),m:1});count()});else if(d.rm)act(()=>{const[x]=R.splice(+d.rm,1);if(S.miss)gone(x);if(S.miss)S.miss--;else if(S.relC!=null)S.relC=null});
+ if(d.add)act(()=>{(S.pins??={}).rel=true;R.push({i:+d.add,f:floorNow(),m:1});count()});else if(d.rm)act(()=>{(S.pins??={}).rel=true;const[x]=R.splice(+d.rm,1);if(S.miss)gone(x);if(S.miss)S.miss--;else if(S.relC!=null)S.relC=null});
  else if(d.st)act(()=>{const x=R[d.st],s=RL[x.i].s,p=s.step||1;x.n=Math.max(0,Math.min(s.max||9,(x.n||0)+p*d.d))});
  else if(d.off)act(()=>{R[d.off].off=!R[d.off].off});else if(d.back)act(()=>{const[x]=S.gone.splice(+d.back,1);R.push({i:x.i,f:x.f});count()})});
-$('buff').addEventListener('change',e=>{const t=e.target,R=rel(),q=t.dataset;if(t.id==='b-add'){const i=RL.findIndex(r=>r.n===t.value.trim());if(i>=0)act(()=>{R.push({i,f:floorNow(),m:1});count()})}
+$('buff').addEventListener('change',e=>{const t=e.target,R=rel(),q=t.dataset;if(t.id==='b-add'){const i=RL.findIndex(r=>r.n===t.value.trim());if(i>=0)act(()=>{(S.pins??={}).rel=true;R.push({i,f:floorNow(),m:1});count()})}
  else if(t.id==='b-band')act(()=>setBand(t.value===''?null:+t.value));else if(q.q)act(()=>{const x=R[q.q];x.i=+t.value;delete x.q});else if(q.v)act(()=>{R[q.v].v=+t.value})});
 $('b-l').innerHTML=RL.map(r=>`<option value="${esc(r.n)}">`).join('');
 // 게임 아래 바에서 읽은 최근 6개와 전체 개수로 얻은 것과 없어진 것을 알아낸다
@@ -570,8 +761,8 @@ let lastBar=null;const seenAt=new Map(),hit=(k,r)=>r.c.includes(k.i)||!!k.q&&k.q
 const sawNames=l=>{for(const x of l)seenAt.set(x.n,Date.now())},fresh3=()=>[...seenAt].filter(([,t])=>Date.now()-t<18e4).map(([n])=>RL.findIndex(r=>r.n===n)).filter(i=>i>=0);
 const readBar=m=>{
  const p=lastBar;lastBar=m;S.barAt=Date.now();if(!p||p.count!==m.count||(p.unk||0)!==(m.unk||0)||p.list.length!==m.list.length||!m.list.every((r,i)=>r.c.some(x=>p.list[i].c.includes(x))))return; // 두 번 같게 읽혔을 때만 믿는다
- const old=JSON.stringify([S.rel,S.gone,S.relC,S.miss,S.parts,S.goldNow]),g0=S.goldNow,i0=JSON.stringify([S.items,S.itemQ,S.lostL,S.lostU]);if(m.parts&&p.parts&&p.parts[0]===m.parts[0]){if(S.parts&&m.parts[0]<S.parts[0])partsLost(S.parts[0]-m.parts[0]);S.parts=m.parts;if(!m.parts[0]){S.pending={};lossAt=0;for(const[i]of ITEMS)S.items[i]=0;S.itemQ=false}}if(m.est!=null&&p.est===m.est)S.est=m.est;if(m.gold!=null&&p.gold===m.gold)S.goldNow=m.gold;let nb=false;if(m.band!=null&&p.band===m.band&&S.bandA!==m.band){S.bandA=m.band;if(S.band!==m.band){setBand(m.band);nb=true}}
- const K=rel(),R=m.list,full=m.count<=(m.shown??6)&&!m.unk,was=S.relC;let at=null,from=R.length;
+ const old=JSON.stringify([S.rel,S.gone,S.relC,S.miss,S.parts,S.goldNow,S.est]),g0=S.goldNow,e0=S.est,p0=String(S.parts),i0=JSON.stringify([S.items,S.itemQ,S.lostL,S.lostU]);if(m.parts&&p.parts&&p.parts[0]===m.parts[0]){if(S.parts&&m.parts[0]<S.parts[0])partsLost(S.parts[0]-m.parts[0]);S.parts=m.parts;if(!m.parts[0]){if(!S.pins?.parts)S.bx=[];S.pending={};lossAt=0;for(const[i]of ITEMS)if(!S.pins?.[i])S.items[i]=0;S.itemQ=false}}if(m.est!=null&&p.est===m.est)S.est=m.est;if(m.gold!=null&&p.gold===m.gold)S.goldNow=m.gold;let nb=false;if(m.band!=null&&p.band===m.band&&S.bandA!==m.band){S.bandA=m.band;if(S.band!==m.band){setBand(m.band);nb=true}}
+ if(S.pins?.rel){S.relC=m.count;count();kitStatus();if(JSON.stringify([S.rel,S.gone,S.relC,S.miss,S.parts,S.goldNow,S.est])!==old||nb)all();return}const K=rel(),R=m.list,full=m.count<=(m.shown??6)&&!m.unk,was=S.relC;let at=null,from=R.length;
  for(let s=0;s<R.length&&!at;s++){const a=[];let k=0;for(let j=s;j<R.length;j++){while(k<K.length&&!hit(K[k],R[j]))k++;if(k===K.length)break;a.push(k++)}if(a.length===R.length-s){at=a;from=s}}
  const make=r=>{let c=r.c;if(c.length>1){const s=c.filter(i=>Date.now()-(seenAt.get(RL[i].n)||0)<6e5);if(s.length===1)c=s;else if(s.length)c=s}return c.length>1?{i:c.includes(r.i)?r.i:c[0],q:c,f:floorNow()}:{i:c[0],f:floorNow()}};
  const end=at?at[at.length-1]:-1,keep=new Set(at||[]);let rest=full?[]:K.filter((e,i)=>i>end||e.m&&!keep.has(i));if(!at&&!full&&K.length+R.length>m.count+3)rest=rest.filter(e=>e.m);
@@ -581,7 +772,7 @@ const readBar=m=>{
  S.relC=m.count;S.miss=Math.max(0,miss);
  // 아이콘으로 모르는 새 소장품은 방금 화면에서 본 이름 가운데 하나뿐일 때 그것으로 채운다
  if(was!=null&&m.count===was+1&&next.length<m.count){const c=fresh3().filter(i=>!S.rel.some(e=>e.i===i));if(c.length===1)S.rel.unshift({i:c[0],f:floorNow(),m:1})}
- if(JSON.stringify([S.rel,S.gone,S.relC,S.miss,S.parts,S.goldNow])!==old||nb){if(nb||S.goldNow!==g0||JSON.stringify([S.items,S.itemQ,S.lostL,S.lostU])!==i0)all();else{buff();persist()}}
+ if(JSON.stringify([S.rel,S.gone,S.relC,S.miss,S.parts,S.goldNow,S.est])!==old||nb){if(nb||S.goldNow!==g0||S.est!==e0||String(S.parts)!==p0||JSON.stringify([S.items,S.itemQ,S.lostL,S.lostU])!==i0)all();else{buff();persist()}}
 };
 const mini=(L,k)=>{const g=G[L+'-'+k],P=Object.values(g.c),W=Math.max(...P.map(p=>p[0])),H=Math.max(...P.map(p=>p[1])),s=M[L][k].s;return`<svg viewBox="-.5 -.5 ${W+1} ${H+1}" aria-hidden="true">${g.E.map(([p,q])=>{const a=g.c[p],b=g.c[q];return`<line x1="${a[0]}" y1="${H-a[1]}" x2="${b[0]}" y2="${H-b[1]}"/>`}).join('')}${P.map(p=>`<circle cx="${p[0]}" cy="${H-p[1]}" r=".17"/>`).join('')}${s?`<circle class="st" cx="${s[0]}" cy="${H-s[1]}" r=".36"/>`:''}</svg>`};
 function ui(){
@@ -590,8 +781,8 @@ function ui(){
  $('hint').textContent=L==7?'미태동의 요람은 게임 화면에서 읽은 칸만 보여 줘요.':L==6?'게임 화면과 같은 맵 모양을 고르세요. 모양 2가 3번 엔딩의 원류 교차지점입니다.':L<3?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치입니다.':L<5?'게임 화면과 같은 맵 모양을 고르세요. 하늘색 점이 시작 위치이고, %는 기이한 공간이 나올 확률이 높은 모양입니다.':'게임 화면과 같은 맵 모양을 고르세요. 시작 위치가 없는 모양은 직접 찍어 주세요.';
  $('shapes').innerHTML=L==7?'':Object.keys(M[L]).sort((a,b)=>(M[L][a].c||'')<(M[L][b].c||'')?-1:(M[L][a].c||'')>(M[L][b].c||'')?1:a-b).map(k=>{const c=M[L][k].c,o=ODDS[L]?.[c];return`<button data-s="${k}" aria-pressed="${k==cur}">${mini(L,k)}<span>${c?L+c:'모양 '+k}${o?` · <b>${o}%</b>`:''}</span></button>`}).join('');
  $('brush').innerHTML=`<button data-b="pos" aria-pressed="${S.brush==='pos'}"><i style="background:#f5f6f7"></i><span>현재 위치<small>YOU ARE HERE</small></span></button>`+Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<button data-b="${t}" aria-pressed="${S.brush===t}"><i style="background:${T[t][2]}"></i><span>${T[t][0]}<small>${T[t][1]}</small></span></button>`).join('')+`<button data-b="del" aria-pressed="${S.brush==='del'}"><span>지우개</span></button>`;
- $('ap').textContent=B().ap;$('gold').value=S.goldNow??'';$('root2').checked=S.root2;$('goal').value=S.goal;$('pre').value=S.pre;$('save').value=S.save;{const t=TIPS[L],s=t[t.length-1];$('tips').innerHTML=t.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');$('tl').href=YT(V3,s);$('th').textContent=(L==7?'미태동의 요람':L+'층')+' 운영 요령'}$('undo').disabled=!hist.length;
- {const own=ITEMS.filter(i=>S.items[i[0]]>0),g=$('gear');if(g)g.innerHTML=own.length?own.map(i=>`<span${S.pending?.[i[0]]||S.itemQ&&sureN(i[0])<S.items[i[0]]?' class="u"':''}>${esc(i[1].replace(/'/g,''))} <b>${S.items[i[0]]}</b></span>`).join('')+(S.itemQ?'<small class="q">상자를 끝까지 내려 확인</small>':S.itemsAt?`<small>${ago(S.itemsAt)} 확인</small>`:''):'<small>가공품은 부품 상자를 열면 읽어요</small>'}
+ $('ap').textContent=B().ap;$('gold').value=S.goldNow??'';$('root2').checked=S.root2;$('goal').value=S.goal;$('pre').value=S.pre;$('save').value=S.save;{const t=TIPS[L];$('tips').innerHTML=t.slice(0,-1).map(x=>`<li>${esc(x)}</li>`).join('');$('th').textContent=(L==7?'미태동의 요람':L+'층')+' 운영 요령'}$('undo').disabled=!hist.length;
+ {const own=ITEMS.filter(i=>S.items[i[0]]>0),g=$('gear');if(g)g.innerHTML=own.length?own.map(i=>`<span title="경로 계산 ${S.itemQ?sureN(i[0]):usable(i[0])}회 · 보유 추정 ${S.items[i[0]]}회"${S.pending?.[i[0]]||S.itemQ&&sureN(i[0])<S.items[i[0]]?' class="u"':''}>${esc(i[1].replace(/'/g,''))} <b>${(S.itemQ?sureN(i[0]):usable(i[0]))===S.items[i[0]]?S.items[i[0]]:(S.itemQ?sureN(i[0]):usable(i[0]))+'/'+S.items[i[0]]}</b></span>`).join('')+(S.itemQ?'<small class="q">상자를 끝까지 내려 확인</small>':S.itemsAt?`<small>${ago(S.itemsAt)} 확인</small>`:''):'<small>가공품은 부품 상자를 열면 읽어요</small>'}
  $('items').innerHTML=[...ITEMS].sort((p,q)=>(S.items[q[0]]>0)-(S.items[p[0]]>0)).map(i=>`<div class="it"><div>${esc(i[1])} <b class="t" style="background:${{S:'#23b8ff',A:'#f5f6f7',B:'#a3c7da',C:'#8f98a1'}[i[2]]||'#959ca3'}">${i[2]}</b><small>${i[3]}</small></div><div class="num"><button data-i="${i[0]}" data-d="-1" aria-label="${esc(i[1])} 줄이기">−</button><output>${S.items[i[0]]||0}</output><button data-i="${i[0]}" data-d="1" aria-label="${esc(i[1])} 늘리기">+</button></div></div>`).join('');
  $('vals').innerHTML=Object.keys(T).filter(t=>T[t][3]<=L).map(t=>`<label>${T[t][0]}<input id="v-${t}" type="number" min="0" step="0.5" placeholder="회피" value="${val(t)??''}"></label>`).join('');
 }
@@ -645,7 +836,7 @@ const owned=()=>ITEMS.filter(i=>S.items[i[0]]>0),partsLost=n=>{if(usedUp&&Date.n
    if(S.pending?.[i]&&S.items[i]>0){if(!--S.pending[i])confirmItem(i);use1(i);usedUp=Math.max(0,usedUp-1);n--}
  }
  if(n>0&&owned().length){lossAt=Date.now();if(Date.now()-boxAt>6e4)doubt(n,0)}};
-const use1=i=>{if(!S.items[i])return;S.items[i]--;if(S.conf?.[i])S.conf[i]--;eqNow=null;brokeAt=0;usedAt=Date.now();if(S.items[i]%USES[i]===0)usedUp++;if(lastMv)lastMv.used=1};
+const use1=i=>{if(!S.items[i])return;useUnit(i);S.items[i]--;if(S.conf?.[i])S.conf[i]--;eqNow=null;brokeAt=0;usedAt=Date.now();if(S.items[i]%USES[i]===0)usedUp++;if(lastMv)lastMv.used=1};
 const walk=(g,a,b,n)=>{const D={[a]:0},Q=[a],w=warpOf(n);while(Q.length){const k=Q.shift();if(k===b)return D[k];for(const[p,q]of w[k]?[...g.E,[k,k]]:g.E){const n0=p===k?q:q===k?p:null,n=n0&&(w[n0]||n0);if(n&&D[n]===undefined){D[n]=D[k]+1;Q.push(n)}}}return 99};
 // 칸을 옮긴 방법을 되짚어 쓴 가공품을 뺀다. 걸어서 갈 수 있는 이동이면 빼지 않는다
 const spend=(key,mv,ap)=>{
@@ -662,7 +853,7 @@ const spend=(key,mv,ap)=>{
    (i==='pig'?!HIT.includes(dest):COV[rule.cov](dx,dy))&&
    !(known&&(rule.not?.includes(dest)||rule.only&&!rule.only.includes(dest))));
  const consume=i=>{
-   use1(i);
+   use1(i);activateKit(mv.kind&&!["emp","unk"].includes(mv.kind)?mv.kind:dest);
    if(lost){
      lossAt=0;if(S.items[i]%USES[i]===0)usedUp=Math.max(0,usedUp-1);
      if(S.itemQ&&S.lostL>0){S.lostL--;if(!S.lostL&&!S.lostU)S.itemQ=false};
@@ -712,25 +903,50 @@ const myParts=()=>{const l=(S.bx||[]).filter(t=>{const m=ITEMS.find(i=>plain(i[1
 const V={use:'경로에 씀',keep:'아끼기',free:'버려도 됨'},rows=l=>l.reduce((o,t)=>{const e=o.find(e=>e.n===t.n&&e.why===t.why);e?e.c++:o.push({...t,c:1});return o},[]).map(t=>({n:t.n+(t.c>1?` ×${t.c}`:''),v:t.v,vt:V[t.v],why:t.why,d:PARTS[t.n].d}));
 const partList=()=>{const l=myParts();return{l:rows(judge(l)),old:S.bxAt,left:S.parts?S.parts[0]-l.length:0}};
 let lastSp=null;const advise=x=>{
- if(x.tiles?.length){const k=x.tiles.map(t=>({n:t.n,...(t.p!=null?{p:t.p}:{})}));if(JSON.stringify(k)!==JSON.stringify(S.bx)){S.bx=k;S.bxAt=Date.now();persist()}}
+ if(x.partNames?.length&&!S.pins?.parts){
+  const merged=x.partNames.map(id=>{
+   const n=ITEMS.find(r=>r[0]===id)?.[1]||id;
+   const t=x.tiles?.find(t=>plain(t.n)===plain(n))||S.bx?.find(t=>plain(t.n)===plain(n));
+   return {n,...(t?.p!=null?{p:t.p}:{})}
+  });
+  if(JSON.stringify(S.bx)!==JSON.stringify(merged)){S.bx=merged;S.bxAt=Date.now();persist()}
+ }else if(x.tiles?.length&&!S.pins?.parts&&(!S.bx||x.tiles.length>=S.bx.length||x.tiles.length===S.parts?.[0])){const k=x.tiles.map(t=>({n:t.n,...(t.p!=null?{p:t.p}:{})}));if(JSON.stringify(k)!==JSON.stringify(S.bx)){S.bx=k;S.bxAt=Date.now();persist()}}
  if(x.tiles&&x.over>0){const l=judge(x.tiles).slice(0,x.over);tell('drop',l.map((t,i)=>({n:t.n,x:t.x,y:t.y,t:(x.sell?'팔기 ':'버리기 ')+(i+1)})));window.onDrop?.({h:`부품 상자가 ${x.over}칸 넘쳤어요. 이걸 ${x.sell?'파세요':'버리세요'}`,l:rows(l),tip:!x.sell})}
  else if(x.spare){const on=x.spare.length>0,l=judge(on?x.spare:myParts().filter(t=>plain(t.n)!==plain('꼬마 팔계')),true),f=l[0];tell('drop',!f?[]:on?l.map((t,i)=>({n:t.n,x:t.x,y:t.y,t:i?t.v==='use'?'경로에 필요':`${i+1}순위`:'이걸 쓰세요',c:i?t.v==='use'?'#0a84c9':'#4a4f55':'',best:!i,say:i?t.v==='use'?`${t.n}: 경로에 써야 해요`:t.v==='keep'?`${t.n}: 아껴 두세요`:`${i+1}순위: ${t.n}`:`★ 이걸 고르세요: ${t.n}`})):[{opt:1,n:f.n,t:f.n}]);window.onDrop?.(f?{h:f.v==='use'?`모두 경로에 쓰는 가공품이에요. 그나마 ${f.n}부터 쓰세요`:`가공품 하나를 써야 해요. ${f.n}부터 쓰세요`,l:rows(l)}:null)}
  else{if(x.tiles||x.event)tell('drop',[]);window.onDrop?.(null)}};
-const readSense=x=>{if(x.farm)readFarm(x.farm);lastSp=x.spare||x.tiles&&x.over>0?x:null;advise(x);
- const old0=JSON.stringify([S.items,S.itemQ,S.pending]);if(x.shopNow||x.sell)shopAt=Date.now();if(x.broke&&Date.now()-usedAt>8e3){brokeAt=Date.now();if(lastMv&&!lastMv.used&&Date.now()-lastMv.at<3e4&&!S.b[lastMv.key]?.a?.mv&&G[lastMv.key])spend(lastMv.key,lastMv.mv,lastMv.ap)}if(x.shopNow){const b=B();if(b.pos&&isShop(b.n[b.pos])){visitShop(b,b.pos);persist()}}let msg='';
- for(const id of x.gain||[]){const i=ITEMS.find(i=>i[0]===id);S.items[id]=Math.min(9,(S.items[id]||0)+USES[id]);msg=`새 가공품: ${i[1]} · ${i[3]} · ${USES[id]}번 사용`}
- if(x.box){S.itemsAt=Date.now();if(x.box.full){for(const i in S.pending||{})if(USES[i]===1||!x.box.got[i])confirmItem(i);manualPig=null;lossAt=0;boxAt=S.fullAt=Date.now();S.itemQ=false}}if(x.box)for(const[id]of ITEMS){const n=x.box.got[id]||0,cur=S.items[id]||0;if(!n&&x.box.full)S.items[id]=0;else if(n&&!cur)S.items[id]=n*USES[id];else if(n>cur)S.items[id]=n;else if(n&&x.box.full&&cur>n*USES[id])S.items[id]=n*USES[id]}
- if(JSON.stringify([S.items,S.itemQ,S.pending])!==old0)all();return msg};
+const readSense=x=>{kitSense(x);const prior=JSON.stringify(S.bx),saved={...S.items};if(x.farm)readFarm(x.farm);lastSp=x.spare||x.tiles&&x.over>0?x:null;advise(x);
+ const old0=JSON.stringify([S.items,S.itemQ,S.pending,S.conf,S.units]);if(x.shopNow||x.sell)shopAt=Date.now();if(x.broke&&Date.now()-usedAt>8e3){brokeAt=Date.now();if(lastMv&&!lastMv.used&&Date.now()-lastMv.at<3e4&&!S.b[lastMv.key]?.a?.mv&&G[lastMv.key])spend(lastMv.key,lastMv.mv,lastMv.ap)}if(x.shopNow){const b=B();if(b.pos&&isShop(b.n[b.pos])){visitShop(b,b.pos);persist()}}let msg='';
+ for(const id of x.gain||[]){const i=ITEMS.find(i=>i[0]===id);if((S.items[id]||0)+USES[id]<=9)units(id).push(USES[id]);S.items[id]=Math.min(9,(S.items[id]||0)+USES[id]);msg=`새 가공품: ${i[1]} · ${i[3]} · ${USES[id]}번 사용`}
+ if(x.box){
+  const {got,full}=x.box;S.itemsAt=Date.now();
+  if(full){manualPig=null;lossAt=0;boxAt=S.fullAt=Date.now();S.itemQ=false;S.conf={};S.lostL=S.lostU=0}
+  for(const [i] of ITEMS){
+   if(S.pins?.[i])continue;
+   const count=Math.min(9,got[i]||0),cap=USES[i];
+   if(!count&&!full)continue;
+   // A visible copy guarantees at least one use. Never refill a partly used copy.
+   const u=units(i).slice().sort((a,b)=>a-b);
+   if(full&&u.length>count)u.length=count;
+   while(u.length<count)u.push(1);
+   S.units[i]=u;S.items[i]=Math.min(9,u.reduce((a,b)=>a+b,0));
+   if(usable(i)<count||!count||full&&cap===1){
+    const hold=Math.min(S.pending?.[i]||0,Math.max(0,S.items[i]-count));
+    if(hold)S.pending[i]=hold;else confirmItem(i)
+   }
+   if(S.itemQ)(S.conf??={})[i]=Math.max(count,S.conf[i]||0)
+  }
+ }
+ for(const [i] of ITEMS)if(S.pins?.[i]&&!x.gain?.includes(i))S.items[i]=saved[i]||0;if(prior!==JSON.stringify(S.bx)||JSON.stringify([S.items,S.itemQ,S.pending,S.conf,S.units])!==old0)all();return msg};
 const BT=['enc','gain','fight','fate'];
 const KEEP=['base','shop','secret','port','fate',...OUT]; // 주민이 들어가지 않는 노드
 const readMap=m=>{
  if(m.quick){m.nodes={};m.marks={};m.weak=[];m.vis=[]}
  const old=JSON.stringify(S),L=m.L,k=m.k,zone=L===7;if(zone&&lastL!==7&&!m.quick){const q=S.b['7-1'],same=q&&q.run===S.run&&Object.keys(m.nodes).filter(c=>q.n[c]===m.nodes[c]).length>Object.keys(m.nodes).length*.5;if(!same)S.b['7-1']={...fresh(7,1),run:S.run}}if(zone&&m.moved)S.b['7-1']={...fresh(7,1),run:S.run,ap:S.b['7-1']?.ap??4};
  if(L===1&&S.run===1&&!S.sample&&!S.fr&&S.k[1]&&S.k[1]!==k&&m.ap>=AP[1]&&m.pos&&m.pos===M[1][k].s?.join())newRun();S.fr=0;S.ph='';
- if(S.sample||!zone&&S.run&&L<S.run){S.frAt=Date.now();F.cnt=0;S.b={};S.k={};S.items={};S.pending={};manualPig=null;lossAt=0;S.ai={};S.end=0;S.eg={};if(S.run&&L<S.run){if(!(Date.now()-S.barAt<15e3))S.goldNow=S.est=null;S.gone=[];S.bx=null;S.rel=S.relC<=6?rel().map(e=>({i:e.i,...(e.q?{q:e.q}:{}),f:L})):[];if(!S.rel.length)S.relC=null;S.miss=0;S.run=0}S.sample=false;hist=[]}
+ if(S.sample||!zone&&S.run&&L<S.run){S.frAt=Date.now();F.cnt=0;resetKit();S.b={};S.k={};S.items={};S.pending={};manualPig=null;lossAt=0;S.ai={};S.end=0;S.eg={};if(S.run&&L<S.run){if(!(Date.now()-S.barAt<15e3))S.goldNow=S.est=null;S.gone=[];S.bx=null;S.rel=S.relC<=6?rel().map(e=>({i:e.i,...(e.q?{q:e.q}:{}),f:L})):[];if(!S.rel.length)S.relC=null;S.miss=0;S.run=0}S.sample=false;hist=[]}
  if(!zone&&S.run&&L>S.run)for(const e of rel())if(RL[e.i].s?.k==='zone')e.n=(e.n||0)+L-S.run;
  if(!zone){if(S.run&&L!==S.run){const n=(S.items.spring||0)+(S.items.pig||0);if(n){usedUp+=n;usedAt=Date.now()}S.items.spring=S.items.pig=0;confirmItem('pig');confirmItem('spring');manualPig=null;eqNow=null;gearNow=null;lossAt=0}S.run=L}const moved=lastL!==L||S.k[L]!==k;lastL=L;S.k[L]=k;if(moved)S.L=L;const key=L+'-'+k,start=M[L][k].s?.join();let b=S.b[key]||(S.b[key]=fresh(L,k));
- if(m.pos&&m.pos===start&&m.ap>=AP[L]&&b.done.length>1){b=S.b[key]=fresh(L,k);if(L===1){S.frAt=Date.now();F.cnt=0;S.items={};S.pending={};manualPig=null;lossAt=0;S.ai={};S.end=0;S.eg={}}}
+ if(m.pos&&m.pos===start&&m.ap>=AP[L]&&b.done.length>1){b=S.b[key]=fresh(L,k);if(L===1){S.frAt=Date.now();F.cnt=0;resetKit();S.items={};S.pending={};manualPig=null;lossAt=0;S.ai={};S.end=0;S.eg={}}}
  for(const c in m.marks)m.nodes[c]??='emp';
  if(m.ext){const x=b.ext||(b.ext={c:{},e:{}});for(const c of m.ext.cells)x.c[c]=1;for(const[p,q,v]of m.ext.edges){const i=x.e[p+'|'+q]?p+'|'+q:x.e[q+'|'+p]?q+'|'+p:p+'|'+q,o=x.e[i]||(x.e[i]=[0,0]);if(o[1]>=8){o[0]*=.75;o[1]*=.75}o[0]=+(o[0]+v).toFixed(2);o[1]++}build(key)}
  const pre={...b.n};const a=b.a||(b.a={n:{}}),ai=S.ai||(S.ai={});
@@ -741,7 +957,7 @@ const readMap=m=>{
  for(const c in m.marks)if(m.marks[c]==='wolf'&&G[key].c[c]&&!(b.rs||(b.rs={}))[c])b.rs[c]=b.done.length;
  for(const c in m.marks)if(m.marks[c]==='acorn')(b.m||(b.m={}))[c]=1;for(const c in b.m)if(m.vis.includes(c)&&m.marks[c]!=='acorn'&&++b.m[c]>2)delete b.m[c];
  if(m.roads&&roads(key,m.roads))build(key);
- if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={from:b.pos,to:m.pos,gear:gearNow,eq:eqNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}if(pre[m.pos]==='ahead'&&S.end===3&&!gotE(NEED[3][0]))(S.eg||(S.eg={})).sent=L;a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
+ if(m.pos&&a.pos!==m.pos){if(b.pos&&b.pos!==m.pos&&G[key].c[b.pos]){const s=S.L===L&&res?.path?.[0];if(G[key].c[m.pos])a.mv={kind:pre[m.pos],from:b.pos,to:m.pos,gear:gearNow,eq:eqNow,ap:b.ap,it:s&&(s.land||s.to)===m.pos?s.it||'':''}}if(pre[m.pos]==='ahead'&&S.end===3&&!gotE(NEED[3][0]))(S.eg||(S.eg={})).sent=L;a.pos=b.pos=m.pos;if(!b.done.includes(m.pos))b.done.push(m.pos)}
 
  if(a.mv&&m.ap==null&&!a.mv.g&&b.ap!=null){ // 숫자가 가려졌으면 움직인 거리로 계산한다. 다음에 읽히면 그 값으로 바꾼다
   const v=a.mv,[x1,y1]=G[key].c[v.from],[x2,y2]=G[key].c[warpOf(b.n)[v.to]||v.to],d=walk(G[key],v.from,v.to,b.n),j=S.L===L&&res?.path?res.path.findIndex(s=>(s.land||s.to)===v.to):-1,c=d>1?ITEMS.filter(i=>S.items[i[0]]>0&&COV[i[4].cov](Math.abs(x1-x2),Math.abs(y1-y2))):[];
@@ -749,15 +965,172 @@ const readMap=m=>{
  if(a.mv&&(m.ap!=null||a.mv.eq==='pig'||Date.now()-brokeAt<45000)){spend(key,a.mv,m.ap);delete a.mv}
  if(b.pos&&isShop(b.n[b.pos]))visitShop(b,b.pos);
  if(m.ap!=null&&(a.ap!==m.ap||b.ap!==m.ap)){a.ap=b.ap=m.ap;delete b.hand}
- const p=m.items,sig=p&&JSON.stringify([p.got,p.cut,p.top,p.bottom,p.joined,p.end]);if(m.quick);else if(!p){seenTop=seenEnd=null;panelSig=''}else if(p.n&&sig!==panelSig){panelSig=sig;S.itemsAt=Date.now();if(p.clean&&p.top)seenTop=p.got;if(p.clean&&p.bottom)seenEnd=p.got;const full=p.sum?p.joined&&p.end&&!p.cut.length:seenTop&&seenEnd;if(p.sum){seenTop=full?p.got:null;seenEnd=full?p.got:null}if(full||!owned().some(i=>!p.got[i[0]]&&!p.cut.includes(i[0])))S.itemQ=false;if(full){S.pending={};manualPig=null;lossAt=0;boxAt=S.fullAt=Date.now()}
+ const savedKit={...S.items};const p=m.items,sig=p&&JSON.stringify([p.copies,p.got,p.cut,p.top,p.bottom,p.joined,p.end]);if(m.quick);else if(!p){seenTop=seenEnd=null;panelSig=''}else if(p.n&&sig!==panelSig){panelSig=sig;S.itemsAt=Date.now();if(p.clean&&p.top)seenTop=p.got;if(p.clean&&p.bottom)seenEnd=p.got;const full=p.sum?p.joined&&p.end&&!p.cut.length:seenTop&&seenEnd;if(p.sum){seenTop=full?p.got:null;seenEnd=full?p.got:null}if(full||!owned().some(i=>!p.got[i[0]]&&!p.cut.includes(i[0])))S.itemQ=false;if(full){S.pending={};manualPig=null;lossAt=0;boxAt=S.fullAt=Date.now()}
   // 목록 전체를 봤으면 그대로 믿고, 일부만 보이면 횟수가 온전히 보인 종류만 고친다
   for(const[i]of ITEMS){const cut=p.cut.includes(i),n=Math.min(9,full?Math.max(seenTop[i]||0,seenEnd[i]||0):p.got[i]||0),cur=S.items[i]||0;if(!cut&&n>=cur&&n)confirmItem(i);if(full)S.items[i]=n;else if(cut)S.items[i]=Math.max(cur,n+1);else if(p.got[i]){if(p.sum&&n<cur){if(S.itemQ)(S.conf||(S.conf={}))[i]=Math.max(S.conf?.[i]||0,n);continue} /* 같은 가공품이 아래에 더 있을 수 있어 줄이지 않는다 */ S.items[i]=n;if(S.itemQ){(S.conf||(S.conf={}))[i]=n;if(n<cur){const k=Math.ceil((cur-n)/USES[i]);if((S.lostL??1)>0)S.lostL=(S.lostL??1)-k;else S.lostU=(S.lostU||0)-(cur-n)}}}}
   // 보인 것은 그 자리에서 확정한다. 줄어든 만큼 찾았거나 가진 것을 모두 봤으면 의심을 끝낸다
   if(S.itemQ&&((S.lostL??1)<=0&&(S.lostU||0)<=0||owned().every(i=>S.conf?.[i[0]]>=S.items[i[0]]))){S.itemQ=false;S.conf={}}}
- const g0=gearNow;if(m.gear)gearNow=m.gear;if(m.items?.eq)eqNow=m.items.eq;else if(m.gear==='foot')eqNow='foot';
+ for(const [i] of ITEMS)if(S.pins?.[i])S.items[i]=savedKit[i]||0;kitMap(m);const g0=gearNow;if(m.gear)gearNow=m.gear;if(m.items?.eq)eqNow=m.items.eq;else if(m.gear==='foot')eqNow='foot';
  if(JSON.stringify(S)!==old)all();else if(gearNow!==g0)panel();
 };
 if(window.overlay)window.guide={apPlan:()=>res&&res.path?res.path.map(s=>s.ap):[],apState:()=>{const b=B();return b.hand?'hand':b.a?.ap!=null&&b.a.ap===b.ap?'read':b.a?.mv?.g||b.a&&b.a.ap===null?'calc':'none'},readMap,readBar,sawNames,readSense,doubt:()=>!!S.itemQ&&owned().length>0,typeAt:k=>B().n[k],partList,relState:()=>({n:S.relC,miss:S.miss||0,ask:rel().filter(e=>e.q).length})};
+// Inventory evidence is scoped to a run. Keep transient battle state out of saved games.
+let confirmed=[],pages=[],syncNote='',temporary=null,undoBag=null,bagTimer,preview='',inCombat=false;
+const effects={
+ '도색된 리베리':['공격 속도 +35',35,1.2],
+ '도색된 페로':['소장품 +1',0,1.5],
+ '도색된 에기르':['소장품 +2',0,3],
+ '새 모형':['공격 속도 +50 · 전투 후 소장품 +1',50,2],
+ '개 모형':['소장품 +1',0,1.5],
+ '물고기 모형':['실드 +3',0,1]
+};
+function concepts(kind){
+ if(!kind||['emp','unk'].includes(kind))return [];
+ return (S.bx||[]).map(t=>t.n).filter(n=>Object.hasOwn(effects,n)&&(TRIG[n]===1||(!TRIG[n]?!['fight','emg'].includes(kind):TRIG[n].includes(kind))))
+}
+function bonusFor(kind){
+ const a=concepts(kind);if(!a.length)return {};
+ return {boost:a.filter(n=>!n.endsWith('모형')).reduce((s,n)=>s+effects[n][2],0),once:a.filter(n=>n.endsWith('모형')).map(n=>[n,effects[n][2]])}
+}
+function resetKit(){confirmed=[];S.units={};S.journal=[];S.pins={};S.bx=null;temporary=undoBag=null;pages=[];syncNote=preview='';inCombat=false}
+function logKit(s){(S.journal??=[]).unshift(floorNow()+'층 · '+s);S.journal.length=Math.min(30,S.journal.length)}
+function units(i){
+ const n=S.items[i]||0,u=((S.units??={})[i]??=[]),cap=USES[i]||1;
+ if(u.reduce((a,b)=>a+b,0)===n)return u;
+ const a=[];for(let j=n;j>0;j-=cap)a.unshift(Math.min(j,cap));
+ return S.units[i]=a
+}
+function useUnit(i){
+ const a=units(i);if(!a.length)return;const was=a.join(' / ');
+ if(!--a[0])a.shift();
+ logKit(ITEMS.find(r=>r[0]===i)[1]+' 사용 추정 · '+was+' → '+(a.join(' / ')||'0'));
+ delete S.pins?.[i];undoBag=null
+}
+function signalKit(s){
+ $('kitToast').textContent=s;clearTimeout(bagTimer);
+ bagTimer=setTimeout(()=>{$('kitToast').textContent=''},7000)
+}
+function activateKit(kind){
+ const a=concepts(kind);if(!a.length)return;
+ const msg=a.map(n=>n+' · '+effects[n][0]).join(' / ');
+ logKit('발동 추정 · '+msg);signalKit('개념체 발동 추정 · '+msg);
+ const speed=a.reduce((s,n)=>s+effects[n][1],0);
+ if(speed&&!temporary?.confirmed)temporary={speed,msg,time:Date.now(),at:B().pos,entered:inCombat};
+ S.bx=S.bx.filter(t=>!(a.includes(t.n)&&t.n.endsWith('모형')));
+ buff();kitStatus()
+}
+function kitStatus(){
+ const diff=S.relC==null?0:S.relC-rel().length,delta=S.parts?S.parts[0]-myParts().length:0;
+ $('kitLine').textContent=temporary?'이번 전투 · 공속 +'+temporary.speed+(temporary.confirmed?' 확인':' 추정'):preview||syncNote||[diff?'소장품 '+plus(diff):'',delta?'부품 '+plus(delta):'',S.itemQ?'잔여 확인 필요':''].filter(Boolean).join(' · ')||'소지품 관리';$('kitLine').classList.toggle('hot',!!(temporary||preview||diff||delta||S.itemQ));$('kitLine').title=$('kitLine').textContent
+}
+function kitRoute(){
+ const st=res?.path?.[0],a=st?.it?concepts(B().n[st.to]):[];
+ preview=a.length?'예상 · '+a.map(n=>n+' '+effects[n][0]).join(' / '):'';kitStatus()
+}
+function kitSense(x){
+ const z=x.inspect;if(!z)return;
+ inCombat=!!z.combat;
+ if(z.active?.length&&!z.finish){
+  const active=Object.keys(effects).filter(n=>z.active.includes(n.replace(/\s/g,''))&&!confirmed.includes(n));
+  if(active.length){
+   confirmed.push(...active);
+   const msg=active.map(n=>n+' · '+effects[n][0]).join(' / ');
+   logKit('발동 문구 확인 · '+msg);signalKit('발동 확인 · '+msg);
+   const boosts=confirmed.filter(n=>effects[n][1]);
+   if(boosts.length)temporary={confirmed:true,speed:boosts.reduce((s,n)=>s+effects[n][1],0),msg:boosts.join(' · '),time:Date.now(),entered:true};
+   if(S.bx)for(const n of active.filter(n=>n.endsWith('모형'))){const j=S.bx.findIndex(t=>t.n===n);if(j>=0)S.bx.splice(j,1)}
+   buff();persist()
+  }
+ }
+ if(z.finish){confirmed=[];temporary=null;buff();kitStatus()}
+ else if(inCombat){
+  if(temporary)temporary.entered=true;
+  else if((gearNow==='item'||eqNow&&eqNow!=='foot')&&concepts('fight').length){
+   const a=concepts('fight');if(!a.some(n=>effects[n][1]))return;temporary={speed:a.reduce((s,n)=>s+effects[n][1],0),msg:a.join(' · '),time:Date.now(),entered:true};
+   signalKit('장착 기준 발동 가능 · '+temporary.msg);buff();kitStatus()
+  }
+ }
+ if(!z.grid){pages=[];if(syncNote.includes('스크롤'))syncNote='';kitStatus();return}
+ const page=z.grid.map(n=>RL.findIndex(r=>r.n===n)).filter(i=>i>=0);
+ const total=z.total||S.relC;if(!page.length)return;
+ let overlap=Math.min(page.length,pages.length);
+ while(overlap&&!page.slice(0,overlap).every((i,k)=>pages[pages.length-overlap+k]===i))overlap--;
+ pages=overlap?pages.concat(page.slice(overlap)):page;
+ if(pages.length>RL.length)pages=page;
+ syncNote='소장품 '+pages.length+' / '+(total??'?')+' · '+(pages.length===total?'목록 확인':'천천히 스크롤');
+ if(total&&pages.length===total&&new Set(pages).size===total){
+  if(S.pins?.rel)syncNote+=' · 수동 유지';
+  else{
+   const old=rel(),next=pages.map(i=>old.find(e=>e.i===i&&!e.q)||{i,f:floorNow()});
+   if(old.length&&next.findIndex(e=>e.i===old[0].i)>next.length/2)next.reverse();
+   S.rel=next;S.relC=total;S.miss=0;syncNote='소장품 '+total+'개 동기화';buff();persist()
+  }
+ }
+ kitStatus();if($('kitBox').open)renderKit()
+}
+function kitMap(m){
+ if(m.quick&&!m.pos)return;confirmed=[];
+ if(temporary&&(temporary.entered||Date.now()-temporary.time>90000||m.pos&&temporary.at&&temporary.at!==m.pos)){temporary=null;buff();kitStatus()}
+ const p=m.items;if(!p?.copies||!p.joined||!p.end||p.cut.length)return;
+ for(const [i] of ITEMS){
+  const a=p.copies[i]||[];
+  if(!S.pins?.[i]&&a.every(n=>Number.isInteger(n)&&n>0&&n<=USES[i])&&a.reduce((s,n)=>s+n,0)===(S.items[i]||0))(S.units??={})[i]=a.slice()
+ }
+}
+let kitPage=0;
+function setKitPage(i){
+ kitPage=i;
+ [...$('kitNav').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ [...$('kitRows').children].forEach((a,j)=>a.hidden=j!==i)
+}
+;[...$('kitNav').children].forEach((b,i)=>b.onclick=()=>{setKitPage(i);$('kitRows').scrollTop=0});
+function lineKit(t,buttons,value,locked){
+ return '<div class="kitRow"><span>'+esc(t)+(locked?' <small>수동</small>':'')+'</span>'+(value==null?'':'<b class="'+(value==='0'?'zero':'')+'">'+esc(String(value))+'</b>')+buttons+'</div>'
+}
+function renderKit(){
+ const btn=(k,v,t)=>'<button data-kit="'+k+'" value="'+v+'">'+t+'</button>';
+ const pos=$('kitRows').scrollTop;
+ $('kitRows').innerHTML='<article><h3>가공품별 남은 횟수</h3><p>− / ＋로 횟수를 조정하세요. 자동 복귀를 누르면 화면에서 다시 읽습니다.</p>'+ITEMS.map(([i,n])=>lineKit(n,btn('sub',i,'−')+btn('inc',i,'＋'),units(i).join(' / ')||'0',S.pins?.[i])).join('')+'</article>'+
+ '<article><h3>개념체 보유 수량'+(S.pins?.parts?' · 수동':'')+'</h3><p>가공품으로 이동할 때 발동하는 효과를 경로 추천에 반영합니다.</p>'+Object.keys(effects).map(n=>lineKit(n,btn('less',n,'−')+btn('more',n,'＋'),String((S.bx||[]).filter(t=>t.n===n).length))).join('')+'</article>'+
+ '<article><h3>소장품 목록'+(S.pins?.rel?' · 수동':'')+'</h3><p>'+esc(syncNote||'게임에서 소장품 목록을 열고 한 줄씩 내려 주세요.')+'</p><select id="kitSelect" aria-label="소장품">'+opt(RL.map((r,i)=>[i,r.n]).sort((a,b)=>a[1].localeCompare(b[1],'ko')))+'</select>'+btn('add',0,'추가')+
+ rel().map((e,j)=>lineKit(RL[e.i].n+(e.q?' (?)':''),btn('remove',j,'삭제'))).join('')+'</article>'+
+ '<article><h3>최근 기록</h3>'+((S.journal||[]).map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>아직 사용 기록이 없습니다.</p>')+'</article>';
+ setKitPage(kitPage);$('kitRows').scrollTop=pos;
+ $('kitUndo').disabled=!undoBag;
+ $('kitCheck').textContent='부품 '+myParts().length+' / '+(S.parts?.[0]??'?')+' · 소장품 '+rel().length+' / '+(S.relC??'?')+(S.itemQ?' · 사용 횟수 확인 필요':'')
+}
+$('kitOpen').onclick=()=>{renderKit();$('kitBox').showModal()};
+$('kitClose').onclick=()=>$('kitBox').close();
+$('kitForm').onclick=()=>tell('feedback');
+$('kitBox').addEventListener('click',e=>{
+ const t=e.target.closest('[data-kit]');if(!t)return;
+ const k=t.dataset.kit,i=t.value;
+ const snapshot=()=>JSON.stringify([S.items,S.rel,S.units,S.bx,S.pins,S.pending,S.conf,S.journal,S.itemQ]);
+ if(k==='undo'){
+  if(!undoBag||undoBag.after!==snapshot()){undoBag=null;renderKit();signalKit('소지 기록이 변경되어 취소할 수 없어요');return}
+  [S.items,S.rel,S.units,S.bx,S.pins,S.pending,S.conf,S.journal,S.itemQ]=JSON.parse(undoBag.before);undoBag=null
+ }else{
+  undoBag={before:snapshot()};S.pins??={};
+  if(k==='auto'){S.pins={};panelSig='';syncNote='자동 확인 재개'}
+  if(k==='add'||k==='remove'){
+   S.pins.rel=true;
+   if(k==='add')rel().unshift({i:+$('kitSelect').value,f:floorNow(),m:1});else rel().splice(+i,1)
+  }
+  if(k==='more'||k==='less'){
+   S.pins.parts=true;const a=S.bx??=[],j=a.findIndex(t=>t.n===i);
+   if(k==='more'&&a.length<60)a.push({n:i});else if(j>=0)a.splice(j,1)
+  }
+  if(k==='inc'||k==='sub'){
+   const u=units(i);if(k==='inc'&&(S.items[i]||0)<9){if(!u.length||u.at(-1)>=USES[i])u.push(1);else u[u.length-1]++}else if(k==='sub'&&u.length&&!--u[u.length-1])u.pop();S.items[i]=u.reduce((a,b)=>a+b,0);S.pins[i]=true;
+   delete S.pending?.[i];if(S.conf)S.conf[i]=S.items[i];units(i)
+  }
+  logKit(k==='auto'?'자동 확인 재개':'수동 보정 · '+(ITEMS.find(r=>r[0]===i)?.[1]||(/add|remove/.test(k)?'소장품':i)))
+ }
+ count();S.sample=false;all();renderKit();if(undoBag)undoBag.after=snapshot()
+});
+setInterval(()=>{if(temporary&&Date.now()-temporary.time>1800000){temporary=null;buff();kitStatus()}},15000)
+
+
 const up=s=>{for(const k in s.fix||{})if(Object.keys(s.fix[k]).length>5)delete s.fix[k];s.goal??='exit';if(!KEO[s.pre]&&s.pre!=='cn')s.pre='base';for(const k in s.b){const[l,m]=k.split('-');if(!s.b[k].pos&&M[l]?.[m]?.s){s.b[k].pos=M[l][m].s.join();s.b[k].done.push(s.b[k].pos)}}return s};const view=v=>{for(const k of['buff','help']){document.body.classList.toggle(k,v===k);$(k).hidden=v!==k}for(const k of['map','buff','help'])$('t-'+k).setAttribute('aria-pressed',v===k);(document.querySelector('main').scrollTop=0,scrollTo(0,0))};for(const k of['map','buff','help'])$('t-'+k).onclick=()=>view(k);
 const start=d=>{if(ok(d))S=up(d);else try{const s=JSON.parse(localStorage.getItem('blackflow1'));if(ok(s))S=up(s)}catch(e){}all()};
 window.claude?.hot?.snapshot?.(()=>S);
@@ -847,4 +1220,32 @@ O?.onState(s=>{document.body.classList.toggle('mini',s.compact);document.body.cl
  $('w-compact').textContent=s.compact?'펼치기':'간단히';$('w-dock').setAttribute('aria-pressed',s.dock);$('w-tier').setAttribute('aria-pressed',s.tier);$('w-op').value=Math.round(s.opacity*100);$('w-size').value=Math.round(s.size*100);$('w-sz').textContent=Math.round(s.size*100)+'%';
  $('w-kb').innerHTML=Object.keys(names).map(k=>`<li><kbd></kbd><span></span></li>`).join('');Object.keys(names).forEach((k,i)=>{const l=$('w-kb').children[i];l.children[0].textContent=s.keys[k];l.children[1].textContent={moved:'추천대로 이동했다고 알리기',toggle:'보조창 내리기, 다시 열기',tier:'화면 인식과 게임 안 표시 켜고 끄기',compact:'간단히 보기, 펼치기'}[k]+(s.failed.includes(k)?' (다른 앱이 사용 중)':'')});
  $('w-keys').textContent=Object.keys(names).map(k=>s.keys[k]+' '+names[k]+(s.failed.includes(k)?' (다른 앱이 사용 중)':'')).join(' · ')});
-}</script></body></html>
+}</script><script>{
+ const id=k=>document.getElementById('upd'+k),box=id('Box'),doIt=k=>window.overlay?.do('update',k);
+ const close=()=>box.close();
+ id('Badge').onclick=()=>doIt('open');id('X').onclick=close;
+ for(const k of ['Check','Install','Web','Cancel','Skip','Later'])id(k).onclick=()=>{
+  if(k==='Install')id(k).disabled=true;
+  doIt(k.toLowerCase());if(k==='Skip'||k==='Later')close()
+ };
+ id('Manual').onclick=()=>doIt('check');
+ id('Auto').onchange=id('Pref').onchange=()=>doIt('toggle');
+ window.overlay?.onUpdate?.(s=>{
+  const active=s.phase==='download',available=!!s.latest&&!s.busy;
+  id('Current').textContent='현재 v'+s.installed;
+  id('Auto').checked=id('Pref').checked=s.auto;
+  id('Versions').textContent='v'+s.installed+(s.latest?' → v'+s.latest:'');
+  id('Badge').hidden=!s.notify&&!active&&s.phase!=='verify';
+  id('Badge').textContent=active?s.progress+'%':s.phase==='verify'?'검증 중':s.phase==='error'?'업데이트 확인':'새 버전';
+  id('Msg').textContent=s.message+(active?' · '+s.progress+'%':'');
+  id('Notes').hidden=!s.notes;id('Notes').textContent=s.notes||'';
+  id('Progress').hidden=!active;id('Progress').value=s.progress;
+  id('Install').hidden=!available||!s.canInstall;id('Install').disabled=s.busy;
+  id('Skip').hidden=id('Later').hidden=!available;
+  id('Check').hidden=s.busy||available&&s.canInstall&&s.phase!=='error';
+  id('Web').hidden=s.busy;id('Cancel').hidden=!active;
+  if(s.open&&!box.open)box.showModal()
+ });
+ if(window.overlay?.onUpdate)doIt('ready')
+}
+</script></body></html>

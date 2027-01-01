@@ -9,6 +9,7 @@ const KEYS = { moved: 'F7', toggle: 'F8', tier: 'F9', compact: 'F10' };
 const DEFAULTS = { keys: KEYS, opacity: 1, size: 1, compact: false, dock: true, tier: true, pick: null, open: false, tabY: 0.5, full: { width: 560, height: 760 }, mini: { width: 400, height: 460 } };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const at = f => path.join(__dirname, f), file = () => path.join(app.getPath('userData'), 'settings.json');
+let updater;
 let win, scan, tab, tray, cfg, failed = [], saveTimer, floor = 1;
 
 /* ---------- 설정 ---------- */
@@ -206,6 +207,7 @@ function menus() {
     { label: '게임 창 옆에 붙이기', type: 'checkbox', checked: cfg.dock, click: () => setDock(!cfg.dock) },
     { label: `간단히 보기 (${cfg.keys.compact})`, type: 'checkbox', checked: cfg.compact, click: () => setCompact(!cfg.compact) },
     { type: 'separator' }, { label: '창 위치와 크기 되돌리기', click: reset },
+    { label: '업데이트 확인', click: () => { show(); updater.action('check'); } },
     { label: '설정 폴더 열기 (단축키, 기록)', click: () => { save(); shell.openPath(app.getPath('userData')); } },
     { type: 'separator' }, { label: '끝내기', click: () => app.quit() } ]));
   // 작업 표시줄 아이콘을 오른쪽 클릭했을 때 나오는 메뉴
@@ -228,6 +230,7 @@ else {
     // 화면 읽기 권한은 티어 표시창에만 준다
     const mine = (w, p, o) => { const ok = (p === 'media' || p === 'display-capture') && (alive(scan) && w === scan.webContents || !w && /^bf:\/\/app\/?$/.test(o || '')); if (!ok) log('denied', p, o); return ok; };
     session.defaultSession.setPermissionRequestHandler((w, p, cb, d) => cb(mine(w, p, d && (d.securityOrigin || d.requestingUrl)))); session.defaultSession.setPermissionCheckHandler((w, p, o) => mine(w, p, o));
+    updater = require('./update').start({app,cfg,save,game,log,send: data => { if(alive(win)) win.webContents.send('update', data); }});
     create(); hotkeys();
     try { tray = new Tray(at('icon.png')); tray.setToolTip('구조적 원리'); tray.on('click', show); } catch (e) { log('tray', e); }
     menus(); if (!fs.existsSync(file())) save();
@@ -237,9 +240,11 @@ else {
   });
   ipcMain.on('do', (e, what, v) => {
     if (!alive(win) || e.sender !== win.webContents) return;
+    if (what === 'update') { updater?.action(v); return; }
     if (what === 'hide') { self = false; if (wide) setOpen(false); else win.minimize(); } else if (what === 'quit') app.quit();
     else if (what === 'compact') setCompact(!cfg.compact); else if (what === 'dock') setDock(!cfg.dock); else if (what === 'tier') setTier(!cfg.tier);
     else if (what === 'floor') { floor = clamp(Number(v) || 1, 1, 6); feed(); }
+    else if (what === 'feedback') shell.openExternal('https://docs.google.com/forms/d/e/1FAIpQLSd0FH184CvxFIwvReaCwMxXKrYs4BdJ491AlgxW5Y23lxBADQ/viewform');
     else if (what === 'route' || what === 'hint' || what === 'ask' || what === 'drop' || what === 'flow' || what === 'farm') { if (what !== 'drop') kept[what] = v; if (alive(scan)) scan.webContents.send(what, v); }
     else if (what === 'size') { cfg.size = clamp(Number(v) || 1, 0.7, 1.5); const f = !docked; layout(); if (f && !docked && !win.isMinimized()) { const s = cfg[slot()]; apply(floating(s), ratio(area(display(s)))); } push(); later(); }
     else if (what === 'opacity') { cfg.opacity = clamp(Number(v) || 1, 0.35, 1); win.setOpacity(cfg.opacity); later(); }
@@ -261,7 +266,7 @@ else {
     else if (k === 'sense') { if (alive(win)) win.webContents.send('sense', x || null); }
     else if (k === 'bar') { if (alive(win) && x && Array.isArray(x.list)) win.webContents.send('bar', x); }
     else if (k === 'map') { if (alive(win)) win.webContents.send('map', x || null); }
-    else if (k === 'status') { scanStatus = String(x); log('scan', scanStatus); push(); }
+    else if (k === 'status') { scanStatus = String(x); if(scanStatus==='ready') updater?.ready('ready'); log('scan', scanStatus); push(); }
     else if (k === 'lost') { source = null; retryAt = Date.now() + 1500; setTimeout(feed, 1600); }
     else if (k === 'black' && mode === 'window') { mode = 'screen'; log('black frames, using screen'); scan.setContentProtection(true); win.setContentProtection(true); tab.setContentProtection(true); source = null; feed(); }
   });
